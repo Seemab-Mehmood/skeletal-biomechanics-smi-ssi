@@ -14,6 +14,7 @@ Covers:
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Tuple
@@ -33,10 +34,12 @@ from src.morphometrics.analyzer import (
     analyze_bone_mesh,
     load_bone_mesh,
 )
+from src.morphometrics.database_loader import load_vtp_mesh, sha256_file
 from src.morphometrics.indices import (
     SCHEMA_COLUMNS,
     compute_biomechanical_indices,
 )
+from src.morphometrics.literature_benchmarks import EMPIRICAL_CT_CORTICAL_PROFILES
 from src.morphometrics.synthetic_bones import (
     build_elliptical_tube_mesh,
     build_hollow_tube_mesh,
@@ -417,14 +420,21 @@ def test_generated_skeletal_metrics_csv_and_meshes() -> None:
         assert full_path.exists(), f"Referenced mesh missing: {full_path}"
         assert full_path.stat().st_size > 0
 
-    # Verify companion OBJ test mesh exists and matches femur STL
+    # Verify companion OBJ test mesh exists and matches femur STL in both modes
     obj_sample = meshes_dir / "femur_sample.obj"
     assert obj_sample.exists(), f"Missing OBJ test mesh: {obj_sample}"
-    femur_obj_metrics = analyze_bone_mesh(obj_sample)
+    femur_pct_ca = EMPIRICAL_CT_CORTICAL_PROFILES["femur"].pct_ca
+    femur_obj_ct = analyze_bone_mesh(
+        obj_sample, cortical_mode="ct_cortical", target_cortical_ratio=femur_pct_ca
+    )
+    femur_stl_peri = analyze_bone_mesh(meshes_dir / "femur.stl", cortical_mode="subperiosteal")
+    femur_obj_peri = analyze_bone_mesh(obj_sample, cortical_mode="subperiosteal")
     femur_row = df.loc[df["bone_id"] == "femur"].iloc[0]
-    assert np.isclose(femur_obj_metrics.L_mm, femur_row["L_mm"], rtol=1e-3)
-    assert np.isclose(femur_obj_metrics.A_mm2, femur_row["A_mm2"], rtol=1e-3)
-    assert np.isclose(femur_obj_metrics.I_mm4, femur_row["I_mm4"], rtol=1e-3)
+    assert np.isclose(femur_obj_ct.L_mm, femur_row["L_mm"], rtol=1e-3)
+    assert np.isclose(femur_obj_ct.A_mm2, femur_row["A_mm2"], rtol=1e-3)
+    assert np.isclose(femur_obj_ct.I_mm4, femur_row["I_mm4"], rtol=1e-3)
+    assert np.isclose(femur_obj_peri.A_mm2, femur_stl_peri.A_mm2, rtol=1e-3)
+    assert np.isclose(femur_obj_peri.I_mm4, femur_stl_peri.I_mm4, rtol=1e-3)
 
     # Biomechanical ordering checks:
     # Axial reference bones must be more stable (higher SSI / lower SMI) than appendicular limbs
@@ -440,3 +450,199 @@ def test_generated_skeletal_metrics_csv_and_meshes() -> None:
     # Hollow long bones should show cortical_ratio < 0.85, solid vertebrae ~ 1.0
     assert float(df.loc[df["bone_id"] == "femur", "cortical_ratio"].iloc[0]) < 0.80
     assert float(df.loc[df["bone_id"] == "lumbar_l3", "cortical_ratio"].iloc[0]) > 0.99
+
+
+# ---------------------------------------------------------------------------
+# 6. Phase 3 Tests: Dual-Mode Cortical Physics, VTP Parser, Real Meshes,
+#    Multi-Database Concordance & Published Human CT Validation
+# ---------------------------------------------------------------------------
+
+
+def test_conformal_endosteal_cavity_exact_theorem() -> None:
+    """Dual-mode subperiosteal vs ct_cortical obeys exact closed-form scaling laws."""
+    L = 400.0
+    R = 14.0
+    pct_ca = 0.70
+    kappa2 = 1.0 - pct_ca  # 0.30
+    mesh = build_solid_cylinder_mesh(length_mm=L, radius_mm=R, n_rings=24, n_theta=128)
+
+    m_peri = analyze_bone_mesh(mesh, cortical_mode="subperiosteal")
+    m_cort = analyze_bone_mesh(
+        mesh, cortical_mode="ct_cortical", target_cortical_ratio=pct_ca
+    )
+
+    assert np.isclose(m_peri.cortical_ratio, 1.0, atol=1e-6)
+    assert np.isclose(m_cort.cortical_ratio, pct_ca, rtol=1e-3)
+    assert np.isclose(m_cort.A_mm2 / m_peri.A_mm2, pct_ca, rtol=1e-3)
+    assert np.isclose(m_cort.I_mm4 / m_peri.I_mm4, 1.0 - kappa2 ** 2, rtol=1e-3)
+    assert np.isclose(m_cort.r_g_mm / m_peri.r_g_mm, np.sqrt(1.0 + kappa2), rtol=1e-3)
+    assert np.isclose(
+        m_cort.slenderness / m_peri.slenderness,
+        1.0 / np.sqrt(1.0 + kappa2),
+        rtol=1e-3,
+    )
+    phi_peri = m_peri.I_mm4 / (m_peri.A_mm2 ** 2)
+    phi_cort = m_cort.I_mm4 / (m_cort.A_mm2 ** 2)
+    assert np.isclose(
+        phi_cort / phi_peri, (1.0 + kappa2) / (1.0 - kappa2), rtol=1e-3
+    )
+
+
+def test_vtp_parser_meters_to_mm_conversion(tmp_path: Path) -> None:
+    """ASCII VTK PolyData (.vtp) in meters parses accurately into millimeters."""
+    L_mm, R_mm = 250.0, 12.0
+    cyl = build_solid_cylinder_mesh(
+        length_mm=L_mm, radius_mm=R_mm, n_rings=16, n_theta=64
+    )
+    verts_m = cyl.vertices / 1000.0
+    faces = cyl.faces
+
+    pts_str = " ".join(f"{x:.7f} {y:.7f} {z:.7f}" for x, y, z in verts_m)
+    conn_str = " ".join(f"{a} {b} {c}" for a, b, c in faces)
+    offs_str = " ".join(str(3 * (i + 1)) for i in range(len(faces)))
+
+    vtp_xml = f"""<?xml version="1.0"?>
+<VTKFile type="PolyData" version="0.1" byte_order="LittleEndian">
+  <PolyData>
+    <Piece NumberOfPoints="{len(verts_m)}" NumberOfPolys="{len(faces)}">
+      <Points>
+        <DataArray type="Float32" NumberOfComponents="3" format="ascii">{pts_str}</DataArray>
+      </Points>
+      <Polys>
+        <DataArray type="Int32" Name="connectivity" format="ascii">{conn_str}</DataArray>
+        <DataArray type="Int32" Name="offsets" format="ascii">{offs_str}</DataArray>
+      </Polys>
+    </Piece>
+  </PolyData>
+</VTKFile>
+"""
+    vtp_file = tmp_path / "cylinder_m.vtp"
+    vtp_file.write_text(vtp_xml, encoding="utf-8")
+
+    parsed = load_vtp_mesh(vtp_file, scale_to_mm=1000.0)
+    res = analyze_bone_mesh(parsed)
+    assert np.isclose(res.L_mm, L_mm, rtol=1e-3)
+    assert np.isclose(res.A_mm2, np.pi * R_mm ** 2, rtol=1e-2)
+    assert np.isclose(res.I_mm4, 0.25 * np.pi * R_mm ** 4, rtol=2e-2)
+
+
+def test_real_anatomical_meshes_and_provenance() -> None:
+    """Verify real anatomical BodyParts3D STL meshes, complexity, size, and SHA-256 provenance."""
+    prov_path = _PROJECT_ROOT / "data" / "database_provenance.json"
+    meshes_dir = _PROJECT_ROOT / "data" / "meshes"
+
+    assert prov_path.exists(), f"Missing {prov_path}"
+    prov = json.loads(prov_path.read_text(encoding="utf-8"))
+
+    # Total data/meshes/ size must stay compact (<= 15 MB) for GitHub Pages
+    total_bytes = sum(f.stat().st_size for f in meshes_dir.glob("*"))
+    assert total_bytes <= 15_000_000, f"data/meshes/ too large: {total_bytes / 1e6:.2f} MB"
+
+    # Must document BodyParts3D, OpenSim_NMBL, VerSe_BP3D_Remeshed, Imperial_ICL_35_MR, and CT literature
+    for db_key in (
+        "BodyParts3D",
+        "OpenSim_NMBL",
+        "VerSe_BP3D_Remeshed",
+        "Imperial_ICL_35_MR",
+        "Published_Human_CT_Lit",
+    ):
+        assert db_key in prov["databases"], f"Missing database record: {db_key}"
+
+    bones_prov = prov["bones"]
+    assert len(bones_prov) == 17
+
+    # Every bone must be a genuine high-resolution anatomical mesh matching its SHA-256
+    for bid, meta in bones_prov.items():
+        stl_path = _PROJECT_ROOT / meta["output_mesh_file"]
+        assert stl_path.exists()
+        assert sha256_file(stl_path) == meta["output_sha256"]
+        assert meta["vertices"] >= 1000, f"{bid} vertex count too low for real anatomy"
+        assert meta["faces"] >= 2000, f"{bid} face count too low for real anatomy"
+        assert meta["primary_database"] == "BodyParts3D"
+        assert len(meta["fma_ids"]) >= 1
+        assert len(meta["anatomical_world_pos_mm"]) == 3
+
+    # Verify realistic adult human millimeter lengths from primary CSV
+    df = pd.read_csv(_PROJECT_ROOT / "data" / "skeletal_metrics.csv").set_index("bone_id")
+    assert 400.0 <= df.loc["femur", "L_mm"] <= 500.0
+    assert 310.0 <= df.loc["tibia", "L_mm"] <= 420.0
+    assert 270.0 <= df.loc["humerus", "L_mm"] <= 360.0
+    assert 200.0 <= df.loc["radius", "L_mm"] <= 280.0
+    assert 120.0 <= df.loc["clavicle", "L_mm"] <= 185.0
+
+
+def test_multi_database_and_ct_literature_validation() -> None:
+    """Verify multi_database_validation.csv, literature_ct_benchmarks.csv, and concordance stats."""
+    multi_path = _PROJECT_ROOT / "data" / "multi_database_validation.csv"
+    lit_path = _PROJECT_ROOT / "data" / "literature_ct_benchmarks.csv"
+    stats_path = _PROJECT_ROOT / "data" / "validation_summary_stats.json"
+
+    for p in (multi_path, lit_path, stats_path):
+        assert p.exists(), f"Missing Phase 3 validation artifact: {p}"
+
+    multi_df = pd.read_csv(multi_path)
+    lit_df = pd.read_csv(lit_path)
+    stats = json.loads(stats_path.read_text(encoding="utf-8"))
+
+    # Exact reciprocity SMI * SSI == 1.0 across EVERY row of EVERY database
+    recip = multi_df["SMI"].to_numpy(dtype=np.float64) * multi_df["SSI"].to_numpy(
+        dtype=np.float64
+    )
+    assert np.allclose(recip, 1.0, rtol=1e-12, atol=1e-12)
+
+    # All numeric validation values must be finite and strictly positive
+    for col in (
+        "L_mm",
+        "A_mm2",
+        "I_mm4",
+        "I_min_mm4",
+        "I_max_mm4",
+        "I_anisotropy",
+        "r_g_mm",
+        "slenderness",
+        "SMI",
+        "SSI",
+        "HBCSR",
+        "HBCSR_axial",
+        "HBCSR_flexural",
+        "cortical_ratio",
+        "phi_shape_factor",
+    ):
+        arr = multi_df[col].to_numpy(dtype=np.float64)
+        assert np.all(np.isfinite(arr)), f"Non-finite values in multi_db {col}"
+        assert np.all(arr > 0.0), f"Non-positive values in multi_db {col}"
+
+    # Verify all required database cohorts exist
+    expected_dbs = {
+        "BodyParts3D_CT_Cortical",
+        "BodyParts3D_Subperiosteal",
+        "OpenSim_NMBL_CT_Cortical",
+        "OpenSim_NMBL_Subperiosteal",
+        "VerSe_BP3D_Remeshed",
+        "Imperial_ICL_35_MR_CT_Cortical",
+        "Imperial_ICL_35_MR_Subperiosteal",
+        "Published_Human_CT_Lit",
+    }
+    assert expected_dbs.issubset(set(multi_df["source_database"].unique()))
+    assert len(lit_df) >= 8
+    assert lit_df["doi"].notna().all()
+
+    # Cross-database rank & log-log concordance thresholds
+    bp_vs_os = stats["pairwise_concordance"]["BodyParts3D_CT_vs_OpenSim_CT"]
+    assert bp_vs_os["spearman_rho_SMI"] >= 0.90
+    assert bp_vs_os["pearson_log10_r_SMI"] >= 0.95
+
+    bp_vs_lit = stats["pairwise_concordance"]["BodyParts3D_CT_vs_Published_Human_CT_All9"]
+    assert bp_vs_lit["spearman_rho_SMI"] >= 0.90
+    assert bp_vs_lit["pearson_log10_r_SMI"] >= 0.95
+
+    # Differential sensitivity: SMI shifts modestly (<25%) while HBCSR amplifies strongly (>50%)
+    ps = stats["periosteal_vs_endosteal_sensitivity"]
+    assert abs(ps["mean_SMI_shift_pct"]) < 25.0
+    assert ps["mean_HBCSR_shift_pct"] > 50.0
+
+    # Imperial 35-subject cohort: dimensionless SMI reduces CV by >2.5x compared to raw I_mm4
+    icl = stats["imperial_35_subject_cohort"]
+    for bid in ("femur", "tibia", "fibula"):
+        assert icl[bid]["n_subjects"] >= 30
+        assert icl[bid]["cv_reduction_I_to_SMI_factor"] >= 2.5

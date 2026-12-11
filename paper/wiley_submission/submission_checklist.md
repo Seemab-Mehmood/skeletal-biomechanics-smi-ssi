@@ -1,6 +1,6 @@
 # Wiley Research Exchange / ScholarOne Submission Checklist
 
-**Manuscript:** *A Dimensionless Skeletal Mobility–Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton*  
+**Manuscript:** *A Dimensionless Skeletal Mobility–Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton: Multi-Database 3D Validation and Human CT Benchmarking*  
 **Short Running Title:** `Skeletal Mobility-Stability Index (SMI/SSI)` (43 characters; limit $\le 50$)  
 **Target Journals:** *Journal of Orthopaedic Research* (JOR) or *International Journal for Numerical Methods in Biomedical Engineering* (IJNMBE) — John Wiley & Sons  
 **GitHub Repository:** <https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi>  
@@ -10,14 +10,14 @@
 
 ## 1. Pre-Submission Personalization Fields (Complete Before Clicking Submit)
 
-Before uploading to Wiley Research Exchange, update the following bracketed personal details in `paper/wiley_submission/title_page.tex`, `paper/wiley_submission/cover_letter.tex`, and `paper/wiley_submission/cover_letter.md` (then re-run `pdflatex` on `title_page.tex` and `cover_letter.tex` and re-zip `wiley_latex_source.zip`):
+Before uploading to Wiley Research Exchange, update the following bracketed personal details in `paper/wiley_submission/title_page.tex`, `paper/wiley_submission/cover_letter.tex`, and `paper/wiley_submission/cover_letter.md` (then recompile with `pdflatex` and re-zip `wiley_latex_source.zip`):
 
 - [ ] **Verified ORCID iD** (`title_page.tex` — required by Wiley for all corresponding authors)
-- [ ] **Department, Institution, City, Postal Code, and Country** (`title_page.tex`, `cover_letter.tex`, `cover_letter.md`, and optionally `\author` in `paper/main.tex` if submitting to a single-blind track)
+- [ ] **Department, Institution, City, Postal Code, and Country** (`title_page.tex`, `cover_letter.tex`, `cover_letter.md`)
 - [ ] **Institutional Email Address** (`title_page.tex`, `cover_letter.tex`, `cover_letter.md`)
 - [ ] **Co-Authors (if any):** Add any additional co-authors to `title_page.tex`, CRediT statement in `main.tex`, and `CITATION.cff`
-- [ ] **Target Journal Selection:** Select either *Journal of Orthopaedic Research* or *International Journal for Numerical Methods in Biomedical Engineering* in the cover letter header so only the chosen journal name appears
-- [ ] **Suggested / Opposed Reviewers:** Prepare 3–5 independent biomechanical/orthopaedic computational reviewers with institutional emails for the ScholarOne / Research Exchange portal step
+- [ ] **Target Journal Selection:** Select either *Journal of Orthopaedic Research* or *International Journal for Numerical Methods in Biomedical Engineering* in the cover letter header
+- [ ] **Suggested / Opposed Reviewers:** Prepare 3–5 independent computational/orthopaedic biomechanics reviewers with institutional emails for the portal step
 
 ---
 
@@ -25,49 +25,42 @@ Before uploading to Wiley Research Exchange, update the following bracketed pers
 
 | Submission Portal Slot | Local File Path | Notes |
 | --- | --- | --- |
-| **Main Document (Manuscript PDF)** | `paper/main.pdf` | Structured abstract ($\le 250$ words), Clinical & Biomechanical Significance box, continuous line numbers (`lineno`), 1.5$\times$ review spacing, embedded Tables 1–3 & Figures 1–2, mandatory Wiley end-matter |
-| **LaTeX Source Files (Required for Production)** | `paper/wiley_submission/wiley_latex_source.zip` | Self-contained clean archive (`main.tex`, `title_page.tex`, `tables/*.tex`); compiles directly via 2-pass `pdflatex` with zero temp clutter |
-| **Title Page (Separate File)** | `paper/wiley_submission/title_page.pdf` | Full title, 43-char running title, author/ORCID/affiliation block, corresponding author, word/figure/table counts, disclosures |
-| **Cover Letter** | `paper/wiley_submission/cover_letter.pdf` (or paste from `cover_letter.md`) | Highlights novelty, exact `SMI * SSI = 1` & `HBCSR` closure invariants, synthetic validation transparency + CT drop-in protocol, and live GitHub/Pages URLs |
-| **Highlights / Key Points & Clinical Significance** | `paper/wiley_submission/highlights_and_graphical_summary.md` | Paste the 5 bulleted Key Points and Clinical Significance statement into the corresponding Wiley portal text fields |
-| **Supplementary Code & Data Link** | <https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi> | Referenced in Data & Code Availability Statement (MIT code, CC-BY-4.0 synthetic meshes/CSV) |
+| **Main Document (Manuscript PDF)** | `paper/main.pdf` | 20-page Wiley review manuscript: Structured Abstract ($\le 250$ words), Clinical Significance box, continuous line numbers (`lineno`), 1.5$\times$ spacing, Tables 1–4, Figures 1–3, 36 Crossref-verified references, mandatory Wiley end-matter |
+| **LaTeX Source Files (Production)** | `paper/wiley_submission/wiley_latex_source.zip` | Self-contained clean archive (`main.tex`, `title_page.tex`, all 8 `tables/*.tex`); compiles directly via 2-pass `pdflatex` with zero temp clutter |
+| **Title Page (Separate File)** | `paper/wiley_submission/title_page.pdf` | 1-page Wiley Title Page with 43-char running title, author/ORCID block, statistics (3 figures, 4 tables, 36 refs), and full disclosures |
+| **Cover Letter** | `paper/wiley_submission/cover_letter.pdf` (or `cover_letter.md`) | 1-page editorial cover letter highlighting Theorems 1–2, 5-source human 3D/CT validation, and live GitHub/Pages URLs |
+| **Highlights / Key Points & Clinical Significance** | `paper/wiley_submission/highlights_and_graphical_summary.md` | Paste the 5 bulleted Key Points and Clinical Significance statement into the Wiley portal text fields |
+| **Open Code, Meshes & Provenance** | <https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi> | Includes `data/database_provenance.json` (URLs, SHA-256 checksums, CC-BY-SA-2.1-JP / CC-BY-4.0 / Apache-2.0 attributions) |
 
 ---
 
-## 3. Step-by-Step Upload Workflow
+## 3. Reproducible Rebuild Workflow
 
-1. **Regenerate & Verify Metrics (if `data/skeletal_metrics.csv` changes):**
-   ```powershell
-   python paper/generate_tables.py
-   ```
-   Confirm `17` bones processed and `max |SMI*SSI - 1| <= 1e-12` (currently `1.110e-16`).
-2. **Recompile PDFs (after personalizing ORCID/affiliation/email):**
-   ```powershell
-   cd paper
-   pdflatex -interaction=nonstopmode -halt-on-error main.tex
-   pdflatex -interaction=nonstopmode -halt-on-error main.tex
-   cd wiley_submission
-   pdflatex -interaction=nonstopmode -halt-on-error title_page.tex
-   pdflatex -interaction=nonstopmode -halt-on-error cover_letter.tex
-   ```
-3. **Open Wiley Research Exchange:** Navigate to the journal's Author Guidelines / Submit portal (JOR or IJNMBE), sign in with your ORCID-linked Wiley account, and upload `paper/main.pdf` first so Research Exchange auto-parses title, abstract, and keywords.
-4. **Upload Separate Files:** Attach `title_page.pdf`, `cover_letter.pdf`, and `wiley_latex_source.zip` in their designated slots.
-5. **Paste Portal Metadata:**
-   - Copy the 5 bullets from `highlights_and_graphical_summary.md` into the **Key Points / Highlights** field.
-   - Copy the **Clinical and Biomechanical Significance** paragraph into the journal's Clinical Significance field (required for *JOR*).
-   - Paste the **Data and Code Availability Statement** citing both the GitHub repo URL and live GitHub Pages 3D viewer URL.
-6. **Review Compiled Proof:** Inspect the portal's generated submission proof PDF to confirm every equation, Table 1–3, Figure 1–2, line number, and URL renders cleanly before final approval.
+```powershell
+# 1. Verify morphometrics unit & real-database tests (15/15 passing)
+pytest -v src/morphometrics/
+
+# 2. Regenerate all 8 synchronized LaTeX tables, macros, and TikZ figures
+python paper/generate_tables.py
+
+# 3. Compile manuscript, title page, and cover letter (2 passes each)
+cd paper
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+cd wiley_submission
+pdflatex -interaction=nonstopmode -halt-on-error title_page.tex
+pdflatex -interaction=nonstopmode -halt-on-error cover_letter.tex
+```
 
 ---
 
-## 4. Automated Quality & Consistency Checks (Verified)
+## 4. Automated Phase 3 Scientific & Formatting Audit (Verified)
 
 - [x] Structured Abstract strictly $\le 250$ words (**Background/Objective**, **Methods**, **Results**, **Conclusions**)
-- [x] 6 MeSH/biomechanics Keywords + framed **Clinical and Biomechanical Significance** box
-- [x] Continuous line numbers (`lineno`) and clean running headers (`fancyhdr`)
-- [x] All inline numbers, Tables 1–3, and Figures 1–2 auto-synchronized from `data/skeletal_metrics.csv` (17 bones, 4 axial ref., $\lambda_{\mathrm{ref}} = 5.60$, $\mathrm{SMI} \in [0.86, 17.77]$, $20.6\times$ range, $8.89\times$ appendicular elevation, max reciprocity error $1.11 \times 10^{-16}$)
-- [x] Explicit parametric synthetic validation cohort disclosure + 4-step empirical CT/micro-CT drop-in protocol
-- [x] All 5 mandatory Wiley end-matter sections present (CRediT, Acknowledgments & Funding, Conflict of Interest, Ethics, Data & Code Availability)
-- [x] Live GitHub repository and GitHub Pages URLs embedded consistently across `main.tex`, `title_page.tex`, `cover_letter.tex`, `cover_letter.md`, `highlights_and_graphical_summary.md`, and `submission_checklist.md`
-- [x] Zero LaTeX compilation errors, zero warnings, zero overfull `\hbox`, zero undefined `??` references
-- [x] `wiley_latex_source.zip` contains clean self-contained sources with zero `.aux`/`.log`/`.out` build artifacts
+- [x] 6 Keywords + framed **Clinical and Biomechanical Significance** box + continuous line numbers (`lineno`)
+- [x] All 4 Tables (including Table 4 Multi-Database & Human CT Cross-Validation) and 3 vector TikZ Figures (including Figure 3 Concordance & Medullary Sensitivity) auto-generated from live `data/` outputs
+- [x] Multi-database evidence verified: BodyParts3D (17 bones), OpenSim NMBL (15 bones, $\rho = 0.9964$), Imperial 35-adult MR cohort (104 bones, $3.1\times$–$5.0\times$ CV collapse), VerSe remeshed vertebrae, and 9 verbatim Human CT/pQCT benchmarks (non-axial $\mathrm{MAPE}_{\mathrm{SMI}} = 9.0\%$, $\max|\mathrm{SMI}\cdot\mathrm{SSI}-1| = 1.11 \times 10^{-16}$)
+- [x] Analytical & empirical Theorem 2 Differential Medullary Sensitivity ($-13.52\%$ bounded $\mathrm{SMI}$ vs. $+129.5\%$ $\mathrm{HBCSR}$) and candid Discussion of neural-arch ($2.35\times$) and flat-plate ($\mathcal{A}_I = 37.6$) anomalies included
+- [x] All 36 references verified via Crossref publisher metadata (exact authors, journals, volumes, issues, pages, DOIs)
+- [x] Zero LaTeX errors, zero warnings, zero overfull `\hbox`, zero undefined `??` references across `main.tex`, `title_page.tex`, `cover_letter.tex`, and extracted `wiley_latex_source.zip`
+- [x] Zero leftover `.aux`/`.log`/`.out` files inside `paper/` or `paper/wiley_submission/`

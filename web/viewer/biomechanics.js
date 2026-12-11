@@ -1,7 +1,8 @@
 /**
  * biomechanics.js
- * Pure mathematical utilities for skeletal morphometrics, PCA mesh alignment,
- * real-time osteological deformation, scientific color gradients, and CSV I/O.
+ * Pure mathematical utilities for skeletal morphometrics, vertex-welded smooth shading,
+ * PCA basis extraction, real-time osteological deformation, scientific color gradients,
+ * multi-database validation CSV parsing, and AI dataset CSV export.
  */
 
 export const SCHEMA_COLUMNS = [
@@ -38,11 +39,13 @@ export const DEFORMED_EXTRA_COLUMNS = [
 ];
 
 const NUMERIC_FIELDS = new Set([
+  "n_specimens",
   "L_mm",
   "A_mm2",
   "I_mm4",
   "I_min_mm4",
   "I_max_mm4",
+  "I_anisotropy",
   "r_g_mm",
   "slenderness",
   "SMI",
@@ -51,6 +54,7 @@ const NUMERIC_FIELDS = new Set([
   "HBCSR_axial",
   "HBCSR_flexural",
   "cortical_ratio",
+  "phi_shape_factor",
 ]);
 
 /**
@@ -81,7 +85,7 @@ function splitCSVLine(line) {
 }
 
 /**
- * Parse skeletal_metrics.csv text into typed bone metric records.
+ * Parse skeletal_metrics.csv or multi_database_validation.csv text into typed records.
  */
 export function parseMetricsCSV(csvText) {
   const lines = csvText
@@ -116,12 +120,15 @@ export function parseMetricsCSV(csvText) {
       }
     }
 
-    // Defensive derived fallback if a custom CSV omits a derived column
+    // Defensive derived fields if omitted by a custom CSV
     if (!record.r_g_mm && record.I_mm4 > 0 && record.A_mm2 > 0) {
       record.r_g_mm = Math.sqrt(record.I_mm4 / record.A_mm2);
     }
     if (!record.slenderness && record.L_mm > 0 && record.r_g_mm > 0) {
       record.slenderness = record.L_mm / record.r_g_mm;
+    }
+    if (!record.I_anisotropy && record.I_max_mm4 > 0 && record.I_min_mm4 > 0) {
+      record.I_anisotropy = record.I_max_mm4 / record.I_min_mm4;
     }
     if (!record.cortical_ratio || record.cortical_ratio <= 0) {
       record.cortical_ratio = 0.5;
@@ -165,8 +172,8 @@ export function computeAxialReference(rows) {
 
 /**
  * Infer whether cortical_ratio in the loaded dataset represents:
- * - "thickness_or_area": higher value = thicker/denser cortex (e.g. axial/solid >= 0.85, long bones ~0.3-0.7)
- * - "hollow_ratio": r_in / r_out where solid = 0 and hollow = 0.5-0.8
+ * - "cortical_fraction": A_cortical / A_outer (solid = 1.0, hollow long bones ~0.35-0.78)
+ * - "medullary_ratio": r_in / r_out (solid = 0.0, hollow ~0.5-0.8)
  */
 export function inferCorticalConvention(rows) {
   const axial = rows.filter((r) => r.is_axial_ref);
@@ -174,7 +181,6 @@ export function inferCorticalConvention(rows) {
   if (axial.length > 0 && appendicular.length > 0) {
     const meanAx = axial.reduce((s, r) => s + (r.cortical_ratio || 0), 0) / axial.length;
     const meanApp = appendicular.reduce((s, r) => s + (r.cortical_ratio || 0), 0) / appendicular.length;
-    // If axial solid bones have LOWER cortical_ratio than hollow long bones, it's r_in/r_out.
     if (meanAx < 0.25 && meanApp > meanAx + 0.15) {
       return "medullary_ratio";
     }
@@ -191,6 +197,10 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
   const shorteningPct = Math.max(0, Math.min(40, Number(params.shorteningPct) || 0));
   const thinningPct = Math.max(0, Math.min(60, Number(params.thinningPct) || 0));
 
+  const baseAniso =
+    baseline.I_anisotropy ||
+    (baseline.I_min_mm4 > 0 ? baseline.I_max_mm4 / baseline.I_min_mm4 : 1.0);
+
   // Exact identity at zero deformation so baseline matches CSV to machine precision
   if (bowingPct === 0 && shorteningPct === 0 && thinningPct === 0) {
     const smi = baseline.SMI;
@@ -201,6 +211,7 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
       I_mm4: baseline.I_mm4,
       I_min_mm4: baseline.I_min_mm4,
       I_max_mm4: baseline.I_max_mm4,
+      I_anisotropy: baseAniso,
       r_g_mm: baseline.r_g_mm,
       slenderness: baseline.slenderness,
       SMI: smi,
@@ -226,12 +237,10 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
 
   // 2. Cortical wall thinning (hollow annulus scaling + modest periosteal narrowing)
   const rawKappa = Math.max(0.02, Math.min(0.999, baseline.cortical_ratio || 0.5));
-  let k0; // inner/outer radius ratio r_i / r_o in [0, 0.94]
+  let k0;
   if (corticalConvention === "medullary_ratio") {
     k0 = Math.max(0, Math.min(0.92, rawKappa));
   } else {
-    // cortical_ratio = cortical area fraction (1 - k^2) or wall fraction (1 - k)
-    // Treat >= 0.98 as nearly solid (k0 = 0.05)
     k0 = rawKappa >= 0.98 ? 0.05 : Math.sqrt(Math.max(0.01, 1 - rawKappa));
   }
 
@@ -239,7 +248,6 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
   const wallNew = Math.max(0.05, wall0 * (1 - 0.85 * t));
   const kNew = Math.min(0.95, 1 - wallNew);
 
-  // Periosteal outer diameter narrows modestly alongside endosteal thinning
   const alphaR = 1 - 0.28 * t;
   const areaScale = (alphaR ** 2) * ((1 - kNew ** 2) / Math.max(1 - k0 ** 2, 1e-6));
   const thinIScale = (alphaR ** 4) * ((1 - kNew ** 4) / Math.max(1 - k0 ** 4, 1e-6));
@@ -252,6 +260,7 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
   const I_mm4 = Math.max(1e-6, baseline.I_mm4 * iFactor);
   const I_min_mm4 = Math.max(1e-6, baseline.I_min_mm4 * iFactor);
   const I_max_mm4 = Math.max(1e-6, baseline.I_max_mm4 * iFactor);
+  const I_anisotropy = I_max_mm4 / Math.max(I_min_mm4, 1e-12);
 
   // 4. Dimensionless biomechanics indices relative to healthy axial reference
   const r_g_mm = Math.sqrt(I_mm4 / A_mm2);
@@ -270,7 +279,6 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
     cortical_ratio = Math.max(0.05, 1 - kNew * kNew);
   }
 
-  // Approximate total midshaft curvature angle (degrees) for clinician readout
   const bowingAngleDeg = (2 * Math.atan(0.7 * b) * 180) / Math.PI;
 
   return {
@@ -279,6 +287,7 @@ export function computeDeformedMetrics(baseline, params, ref, corticalConvention
     I_mm4,
     I_min_mm4,
     I_max_mm4,
+    I_anisotropy,
     r_g_mm,
     slenderness,
     SMI,
@@ -310,7 +319,6 @@ function eigenSymmetric3x3(m00, m01, m02, m11, m12, m22) {
   ];
 
   for (let iter = 0; iter < 24; iter++) {
-    // Find largest off-diagonal element
     let p = 0;
     let q = 1;
     let maxOff = Math.abs(A[0][1]);
@@ -367,34 +375,91 @@ function eigenSymmetric3x3(m00, m01, m02, m11, m12, m22) {
 }
 
 /**
- * Align a Three.js BufferGeometry into its canonical local PCA frame:
- *   local Y = PC1 (principal longitudinal axis)
- *   local X = PC2 (primary transverse axis)
- *   local Z = PC3 (secondary transverse axis, right-handed frame)
- * Centered around the bounding-box midpoint so y in [-extentY/2, +extentY/2].
- * Mutates geometry positions in place and returns { basePositions, bounds }.
+ * Weld coincident vertices in a raw STL/OBJ triangle-soup BufferGeometry into a
+ * shared-vertex indexed BufferGeometry, then compute smooth vertex normals.
+ * Dramatically improves shading quality on real anatomical meshes AND speeds up
+ * real-time slider deformation ~6x.
  */
-export function canonicalizeGeometryPCA(geometry) {
-  const posAttr = geometry.getAttribute("position");
-  const count = posAttr.count;
-  const arr = posAttr.array;
+export function weldBufferGeometry(rawGeometry, THREE, precision = 10000) {
+  const srcPos = rawGeometry.getAttribute("position");
+  const srcIndex = rawGeometry.getIndex();
+  const srcArr = srcPos.array;
+  const totalRefs = srcIndex ? srcIndex.count : srcPos.count;
 
-  // 1. Centroid
-  let cx = 0;
-  let cy = 0;
-  let cz = 0;
+  const vertMap = new Map();
+  const uniqueCoords = [];
+  const indices = new Uint32Array(totalRefs);
+  let uniqueCount = 0;
+
+  for (let i = 0; i < totalRefs; i++) {
+    const vi = srcIndex ? srcIndex.getX(i) : i;
+    const j = vi * 3;
+    const x = srcArr[j];
+    const y = srcArr[j + 1];
+    const z = srcArr[j + 2];
+
+    const kx = Math.round(x * precision);
+    const ky = Math.round(y * precision);
+    const kz = Math.round(z * precision);
+    const key = `${kx}_${ky}_${kz}`;
+
+    let mapped = vertMap.get(key);
+    if (mapped === undefined) {
+      mapped = uniqueCount++;
+      vertMap.set(key, mapped);
+      uniqueCoords.push(x, y, z);
+    }
+    indices[i] = mapped;
+  }
+
+  const welded = new THREE.BufferGeometry();
+  welded.setAttribute("position", new THREE.BufferAttribute(new Float32Array(uniqueCoords), 3));
+  welded.setIndex(new THREE.BufferAttribute(indices, 1));
+  welded.computeVertexNormals();
+  welded.computeBoundingBox();
+  welded.computeBoundingSphere();
+  return welded;
+}
+
+/**
+ * Compute right-handed PCA basis (pc1, pc2, pc3) and local bounding extents
+ * WITHOUT mutating vertex positions (preserves real anatomical MRI orientation!).
+ *   pc1: principal longitudinal shaft axis (deterministic sign preferring +Y/+Z/+X)
+ *   pc2: primary transverse axis (bowing direction)
+ *   pc3: secondary transverse axis
+ */
+export function computePCABasis(geometry) {
+  const posAttr = geometry.getAttribute("position");
+  const arr = posAttr.array;
+  const count = posAttr.count;
+
+  // Centroid & axis-aligned native bounds
+  let cx = 0, cy = 0, cz = 0;
+  let minAX = Infinity, maxAX = -Infinity;
+  let minAY = Infinity, maxAY = -Infinity;
+  let minAZ = Infinity, maxAZ = -Infinity;
+
   for (let i = 0; i < count; i++) {
     const j = i * 3;
-    cx += arr[j];
-    cy += arr[j + 1];
-    cz += arr[j + 2];
+    const x = arr[j];
+    const y = arr[j + 1];
+    const z = arr[j + 2];
+    cx += x;
+    cy += y;
+    cz += z;
+    if (x < minAX) minAX = x;
+    if (x > maxAX) maxAX = x;
+    if (y < minAY) minAY = y;
+    if (y > maxAY) maxAY = y;
+    if (z < minAZ) minAZ = z;
+    if (z > maxAZ) maxAZ = z;
   }
   const invN = 1 / Math.max(1, count);
   cx *= invN;
   cy *= invN;
   cz *= invN;
 
-  // 2. Covariance matrix
+  // Covariance matrix
   let m00 = 0, m01 = 0, m02 = 0, m11 = 0, m12 = 0, m22 = 0;
   for (let i = 0; i < count; i++) {
     const j = i * 3;
@@ -410,72 +475,108 @@ export function canonicalizeGeometryPCA(geometry) {
   }
 
   const eig = eigenSymmetric3x3(m00, m01, m02, m11, m12, m22);
-  const pc1 = eig[0].vec; // longitudinal -> local Y
-  const pc2 = eig[1].vec; // transverse -> local X
-  let pc3 = eig[2].vec;   // transverse -> local Z
+  let pc1 = [...eig[0].vec];
+  let pc2 = [...eig[1].vec];
+  let pc3 = [...eig[2].vec];
 
-  // Enforce right-handed basis (X=pc2, Y=pc1, Z=pc3): cross(X, Y) . Z > 0
+  // Deterministic superior/anterior sign for pc1 so Comparative Lineup puts proximal end UP
+  const absX = Math.abs(pc1[0]);
+  const absY = Math.abs(pc1[1]);
+  const absZ = Math.abs(pc1[2]);
+  if ((absY >= absX && absY >= absZ && pc1[1] < 0) ||
+      (absZ > absY && absZ >= absX && pc1[2] < 0) ||
+      (absX > absY && absX > absZ && pc1[0] < 0)) {
+    pc1 = [-pc1[0], -pc1[1], -pc1[2]];
+  }
+
+  // Prefer pc2 pointing anteriorly (+Z) or laterally (-X) for realistic bowing plane
+  if (Math.abs(pc2[2]) >= Math.abs(pc2[0])) {
+    if (pc2[2] < 0) pc2 = [-pc2[0], -pc2[1], -pc2[2]];
+  } else if (pc2[0] > 0) {
+    pc2 = [-pc2[0], -pc2[1], -pc2[2]];
+  }
+
+  // Enforce right-handed basis (X=pc2, Y=pc1, Z=pc3): cross(pc2, pc1) . pc3 > 0
   const crossX = pc2[1] * pc1[2] - pc2[2] * pc1[1];
   const crossY = pc2[2] * pc1[0] - pc2[0] * pc1[2];
   const crossZ = pc2[0] * pc1[1] - pc2[1] * pc1[0];
-  const det = crossX * pc3[0] + crossY * pc3[1] + crossZ * pc3[2];
-  if (det < 0) {
+  if (crossX * pc3[0] + crossY * pc3[1] + crossZ * pc3[2] < 0) {
     pc3 = [-pc3[0], -pc3[1], -pc3[2]];
   }
 
-  // Deterministic vertical sign: align pc1 with +Z or +Y if largely aligned
-  if (pc1[2] < -0.5 || (Math.abs(pc1[2]) <= 0.5 && pc1[1] < 0)) {
-    pc1[0] = -pc1[0];
-    pc1[1] = -pc1[1];
-    pc1[2] = -pc1[2];
-    pc3 = [-pc3[0], -pc3[1], -pc3[2]];
-  }
-
-  // 3. Project vertices into canonical frame
-  const projected = new Float32Array(count * 3);
-  let minX = Infinity, maxX = -Infinity;
-  let minY = Infinity, maxY = -Infinity;
-  let minZ = Infinity, maxZ = -Infinity;
+  // Compute principal bounding extents along pc1, pc2, pc3
+  let min1 = Infinity, max1 = -Infinity;
+  let min2 = Infinity, max2 = -Infinity;
+  let min3 = Infinity, max3 = -Infinity;
 
   for (let i = 0; i < count; i++) {
     const j = i * 3;
-    const dx = arr[j] - cx;
-    const dy = arr[j + 1] - cy;
-    const dz = arr[j + 2] - cz;
-
-    const lx = dx * pc2[0] + dy * pc2[1] + dz * pc2[2];
-    const ly = dx * pc1[0] + dy * pc1[1] + dz * pc1[2];
-    const lz = dx * pc3[0] + dy * pc3[1] + dz * pc3[2];
-
-    projected[j] = lx;
-    projected[j + 1] = ly;
-    projected[j + 2] = lz;
-
-    if (lx < minX) minX = lx;
-    if (lx > maxX) maxX = lx;
-    if (ly < minY) minY = ly;
-    if (ly > maxY) maxY = ly;
-    if (lz < minZ) minZ = lz;
-    if (lz > maxZ) maxZ = lz;
+    const x = arr[j];
+    const y = arr[j + 1];
+    const z = arr[j + 2];
+    const u1 = x * pc1[0] + y * pc1[1] + z * pc1[2];
+    const u2 = x * pc2[0] + y * pc2[1] + z * pc2[2];
+    const u3 = x * pc3[0] + y * pc3[1] + z * pc3[2];
+    if (u1 < min1) min1 = u1;
+    if (u1 > max1) max1 = u1;
+    if (u2 < min2) min2 = u2;
+    if (u2 > max2) max2 = u2;
+    if (u3 < min3) min3 = u3;
+    if (u3 > max3) max3 = u3;
   }
 
-  // Center around bounding-box midpoint
-  const midX = 0.5 * (minX + maxX);
-  const midY = 0.5 * (minY + maxY);
-  const midZ = 0.5 * (minZ + maxZ);
+  return {
+    pc1,
+    pc2,
+    pc3,
+    mid1: 0.5 * (min1 + max1),
+    mid2: 0.5 * (min2 + max2),
+    mid3: 0.5 * (min3 + max3),
+    extent1: Math.max(1e-3, max1 - min1),
+    extent2: Math.max(1e-3, max2 - min2),
+    extent3: Math.max(1e-3, max3 - min3),
+    nativeBounds: {
+      minX: minAX,
+      maxX: maxAX,
+      minY: minAY,
+      maxY: maxAY,
+      minZ: minAZ,
+      maxZ: maxAZ,
+      extentX: Math.max(1e-3, maxAX - minAX),
+      extentY: Math.max(1e-3, maxAY - minAY),
+      extentZ: Math.max(1e-3, maxAZ - minAZ),
+    },
+  };
+}
+
+/**
+ * Legacy helper for custom uploaded STL/OBJ meshes without anatomical provenance:
+ * centers and aligns geometry into canonical PCA frame (local +Y = PC1).
+ */
+export function canonicalizeGeometryPCA(geometry) {
+  const basis = computePCABasis(geometry);
+  const posAttr = geometry.getAttribute("position");
+  const arr = posAttr.array;
+  const count = posAttr.count;
+  const { pc1, pc2, pc3, mid1, mid2, mid3 } = basis;
+
   const basePositions = new Float32Array(count * 3);
-
   for (let i = 0; i < count; i++) {
     const j = i * 3;
-    const x = projected[j] - midX;
-    const y = projected[j + 1] - midY;
-    const z = projected[j + 2] - midZ;
-    basePositions[j] = x;
-    basePositions[j + 1] = y;
-    basePositions[j + 2] = z;
-    arr[j] = x;
-    arr[j + 1] = y;
-    arr[j + 2] = z;
+    const x = arr[j];
+    const y = arr[j + 1];
+    const z = arr[j + 2];
+
+    const lx = x * pc2[0] + y * pc2[1] + z * pc2[2] - mid2;
+    const ly = x * pc1[0] + y * pc1[1] + z * pc1[2] - mid1;
+    const lz = x * pc3[0] + y * pc3[1] + z * pc3[2] - mid3;
+
+    basePositions[j] = lx;
+    basePositions[j + 1] = ly;
+    basePositions[j + 2] = lz;
+    arr[j] = lx;
+    arr[j + 1] = ly;
+    arr[j + 2] = lz;
   }
 
   posAttr.needsUpdate = true;
@@ -485,22 +586,37 @@ export function canonicalizeGeometryPCA(geometry) {
 
   return {
     basePositions,
-    bounds: {
-      extentX: Math.max(1e-3, maxX - minX),
-      extentY: Math.max(1e-3, maxY - minY),
-      extentZ: Math.max(1e-3, maxZ - minZ),
+    pcaBasis: {
+      pc1: [0, 1, 0],
+      pc2: [1, 0, 0],
+      pc3: [0, 0, 1],
+      mid1: 0,
+      mid2: 0,
+      mid3: 0,
+      extent1: basis.extent1,
+      extent2: basis.extent2,
+      extent3: basis.extent3,
+      nativeBounds: {
+        minX: -0.5 * basis.extent2,
+        maxX: 0.5 * basis.extent2,
+        minY: -0.5 * basis.extent1,
+        maxY: 0.5 * basis.extent1,
+        minZ: -0.5 * basis.extent3,
+        maxZ: 0.5 * basis.extent3,
+        extentX: basis.extent2,
+        extentY: basis.extent1,
+        extentZ: basis.extent3,
+      },
     },
   };
 }
 
 /**
  * Apply real-time 3D vertex deformation non-destructively from basePositions
- * into outPositions (Float32Array).
- *   - Shortening: compresses local Y (PC1)
- *   - Cortical thinning: smooth diaphyseal radial slimming in (X, Z)
- *   - Shaft bowing: smooth half-cosine transverse curvature along +X (PC2)
+ * along the bone's true PCA principal axis frame (pc1 = shaft, pc2 = bow plane, pc3 = lateral),
+ * preserving the bone's native anatomical coordinate frame!
  */
-export function applyVertexDeformation(basePositions, bounds, params, outPositions) {
+export function applyVertexDeformationInPCABasis(basePositions, pcaBasis, params, outPositions) {
   const b = Math.max(0, Math.min(40, Number(params.bowingPct) || 0)) / 100;
   const s = Math.max(0, Math.min(40, Number(params.shorteningPct) || 0)) / 100;
   const t = Math.max(0, Math.min(60, Number(params.thinningPct) || 0)) / 100;
@@ -510,31 +626,41 @@ export function applyVertexDeformation(basePositions, bounds, params, outPositio
     return;
   }
 
-  const L0 = bounds.extentY;
+  const { pc1, pc2, pc3, mid1, mid2, mid3, extent1, extent2 } = pcaBasis;
+  const L0 = extent1;
   const halfL = Math.max(1e-4, 0.5 * L0);
-  const widthEst = Math.max(1e-4, bounds.extentX);
+  const widthEst = Math.max(1e-4, extent2);
   const Lshort = L0 * (1 - s);
   const bowAmp = 0.35 * b * Lshort;
-  const maxTilt = Math.min(0.42, (0.35 * Lshort) / widthEst);
+  const maxTilt = Math.min(0.40, (0.32 * Lshort) / widthEst);
+
+  const p1x = pc1[0], p1y = pc1[1], p1z = pc1[2];
+  const p2x = pc2[0], p2y = pc2[1], p2z = pc2[2];
+  const p3x = pc3[0], p3y = pc3[1], p3z = pc3[2];
 
   for (let i = 0; i < basePositions.length; i += 3) {
     const x0 = basePositions[i];
     const y0 = basePositions[i + 1];
     const z0 = basePositions[i + 2];
 
-    const xi = Math.max(-1, Math.min(1, y0 / halfL));
+    // Project into bone's principal axis frame
+    const u1 = x0 * p1x + y0 * p1y + z0 * p1z - mid1; // longitudinal
+    const u2 = x0 * p2x + y0 * p2y + z0 * p2z - mid2; // bowing transverse
+    const u3 = x0 * p3x + y0 * p3y + z0 * p3z - mid3; // orthogonal transverse
+
+    const xi = Math.max(-1, Math.min(1, u1 / halfL));
     const cosHalfPi = Math.cos(0.5 * Math.PI * xi);
-    const diaphysealWeight = cosHalfPi * cosHalfPi; // 1 at midshaft, 0 at epiphyses
+    const diaphysealWeight = cosHalfPi * cosHalfPi;
 
     // 1. Shortening along PC1
-    const yShort = y0 * (1 - s);
+    let d1 = u1 * (1 - s);
 
     // 2. Cortical radial thinning (strongest along diaphysis, preserves articular ends)
     const rScale = 1 - 0.36 * t * (0.28 + 0.72 * diaphysealWeight);
-    const xThin = x0 * rScale;
-    const zThin = z0 * rScale;
+    let d2 = u2 * rScale;
+    const d3 = u3 * rScale;
 
-    // 3. Smooth shaft bowing along +X with gentle tangent-consistent section tilt
+    // 3. Smooth shaft bowing along PC2 with tangent-consistent section tilt
     if (b > 0) {
       const bowOffset = bowAmp * cosHalfPi;
       const slope = -((Math.PI * bowAmp) / Math.max(Lshort, 1e-4)) * Math.sin(0.5 * Math.PI * xi);
@@ -543,14 +669,20 @@ export function applyVertexDeformation(basePositions, bounds, params, outPositio
       const cosT = Math.cos(tilt);
       const sinT = Math.sin(tilt);
 
-      outPositions[i] = bowOffset + xThin * cosT;
-      outPositions[i + 1] = yShort - xThin * sinT;
-      outPositions[i + 2] = zThin;
-    } else {
-      outPositions[i] = xThin;
-      outPositions[i + 1] = yShort;
-      outPositions[i + 2] = zThin;
+      const newD2 = bowOffset + d2 * cosT;
+      const newD1 = d1 - d2 * sinT;
+      d2 = newD2;
+      d1 = newD1;
     }
+
+    // Reconstruct back into bone's anatomical local frame
+    const q1 = d1 + mid1;
+    const q2 = d2 + mid2;
+    const q3 = d3 + mid3;
+
+    outPositions[i] = q1 * p1x + q2 * p2x + q3 * p3x;
+    outPositions[i + 1] = q1 * p1y + q2 * p2y + q3 * p3y;
+    outPositions[i + 2] = q1 * p1z + q2 * p2z + q3 * p3z;
   }
 }
 
@@ -558,31 +690,31 @@ export function applyVertexDeformation(basePositions, bounds, params, outPositio
  * Estimate baseline morphometrics directly from an uploaded custom STL/OBJ mesh
  * when no matching row exists in skeletal_metrics.csv.
  */
-export function estimateMetricsFromGeometry(geometry, bounds, boneId, boneName, ref) {
+export function estimateMetricsFromGeometry(geometry, pcaBasis, boneId, boneName, ref) {
   const pos = geometry.getAttribute("position").array;
-  const L_mm = bounds.extentY;
-  const halfL = 0.5 * L_mm;
+  const L_mm = pcaBasis.extent1;
+  const { pc1, pc2, pc3, mid1, mid2, mid3 } = pcaBasis;
 
-  // Collect vertices within midshaft band (|y| <= 0.12 * L)
   let rSum = 0;
   let rCount = 0;
-  let rxMax = 0;
-  let rzMax = 0;
+  let r2Max = 0;
+  let r3Max = 0;
   for (let i = 0; i < pos.length; i += 3) {
-    if (Math.abs(pos[i + 1]) <= 0.14 * L_mm) {
-      const x = pos[i];
-      const z = pos[i + 2];
-      rSum += Math.hypot(x, z);
-      rxMax = Math.max(rxMax, Math.abs(x));
-      rzMax = Math.max(rzMax, Math.abs(z));
+    const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+    const u1 = x * pc1[0] + y * pc1[1] + z * pc1[2] - mid1;
+    if (Math.abs(u1) <= 0.14 * L_mm) {
+      const u2 = x * pc2[0] + y * pc2[1] + z * pc2[2] - mid2;
+      const u3 = x * pc3[0] + y * pc3[1] + z * pc3[2] - mid3;
+      rSum += Math.hypot(u2, u3);
+      r2Max = Math.max(r2Max, Math.abs(u2));
+      r3Max = Math.max(r3Max, Math.abs(u3));
       rCount++;
     }
   }
-  const rx = rCount > 10 ? rxMax : 0.5 * bounds.extentX;
-  const rz = rCount > 10 ? rzMax : 0.5 * bounds.extentZ;
+  const rx = rCount > 10 ? r2Max : 0.5 * pcaBasis.extent2;
+  const rz = rCount > 10 ? r3Max : 0.5 * pcaBasis.extent3;
   const rMean = rCount > 10 ? rSum / rCount : 0.5 * (rx + rz);
 
-  // Assume representative cortical wall (k = r_in/r_out = 0.55 for hollow long bone)
   const k = L_mm / Math.max(2 * rMean, 1e-3) > 3.0 ? 0.55 : 0.15;
   const aSemi = Math.max(1.0, rx);
   const bSemi = Math.max(1.0, rz);
@@ -596,10 +728,10 @@ export function estimateMetricsFromGeometry(geometry, bounds, boneId, boneName, 
   const slenderness = L_mm / r_g_mm;
 
   const activeRef = ref || {
-    lambda_ref: 4.5,
-    I_over_A2_ref: 0.08,
-    A_over_L2_ref: 0.5,
-    I_over_L4_ref: 0.02,
+    lambda_ref: 6.0,
+    I_over_A2_ref: 0.41,
+    A_over_L2_ref: 0.067,
+    I_over_L4_ref: 0.0019,
   };
 
   const SMI = slenderness / activeRef.lambda_ref;
@@ -616,6 +748,7 @@ export function estimateMetricsFromGeometry(geometry, bounds, boneId, boneName, 
     I_mm4,
     I_min_mm4,
     I_max_mm4,
+    I_anisotropy: I_max_mm4 / Math.max(I_min_mm4, 1e-12),
     r_g_mm,
     slenderness,
     SMI,
@@ -639,11 +772,11 @@ export const METRIC_CONFIG = {
     lowDesc: "Axial Stability (Low SMI)",
     highDesc: "Appendicular Mobility (High SMI)",
     stops: [
-      { t: 0.0, rgb: [37, 99, 235] },   // Cobalt Blue
-      { t: 0.25, rgb: [6, 182, 212] },  // Cyan
-      { t: 0.5, rgb: [16, 185, 129] },  // Emerald
-      { t: 0.75, rgb: [245, 158, 11] }, // Amber
-      { t: 1.0, rgb: [244, 63, 94] },   // Coral Crimson
+      { t: 0.0, rgb: [37, 99, 235] },
+      { t: 0.25, rgb: [6, 182, 212] },
+      { t: 0.5, rgb: [16, 185, 129] },
+      { t: 0.75, rgb: [245, 158, 11] },
+      { t: 1.0, rgb: [244, 63, 94] },
     ],
   },
   SSI: {
@@ -654,11 +787,11 @@ export const METRIC_CONFIG = {
     lowDesc: "Lower Axial Stability",
     highDesc: "High Axial Stability",
     stops: [
-      { t: 0.0, rgb: [244, 63, 94] },   // Coral
-      { t: 0.25, rgb: [245, 158, 11] }, // Amber
-      { t: 0.5, rgb: [16, 185, 129] },  // Emerald
-      { t: 0.75, rgb: [6, 182, 212] },  // Cyan
-      { t: 1.0, rgb: [37, 99, 235] },   // Cobalt Blue
+      { t: 0.0, rgb: [244, 63, 94] },
+      { t: 0.25, rgb: [245, 158, 11] },
+      { t: 0.5, rgb: [16, 185, 129] },
+      { t: 0.75, rgb: [6, 182, 212] },
+      { t: 1.0, rgb: [37, 99, 235] },
     ],
   },
   HBCSR: {
@@ -667,13 +800,13 @@ export const METRIC_CONFIG = {
     formula: "(I/A²) / (I_ref/A_ref²)",
     useLogScale: false,
     lowDesc: "Compact Section",
-    highDesc: "Hollow Flexural Efficiency",
+    highDesc: "High Structural Ratio",
     stops: [
-      { t: 0.0, rgb: [99, 102, 241] },  // Indigo
-      { t: 0.3, rgb: [56, 189, 248] },  // Sky Cyan
-      { t: 0.55, rgb: [20, 184, 166] }, // Teal
-      { t: 0.8, rgb: [250, 204, 21] },  // Gold
-      { t: 1.0, rgb: [249, 115, 22] },  // Vivid Orange
+      { t: 0.0, rgb: [99, 102, 241] },
+      { t: 0.3, rgb: [56, 189, 248] },
+      { t: 0.55, rgb: [20, 184, 166] },
+      { t: 0.8, rgb: [250, 204, 21] },
+      { t: 1.0, rgb: [249, 115, 22] },
     ],
   },
 };

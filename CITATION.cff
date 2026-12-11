@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "A Dimensionless Skeletal Mobility-Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton"
-message: "If you use this software, synthetic 3D osteological dataset, or dimensionless biomechanical framework, please cite it using the metadata from this file."
+message: "If you use this software, multi-database 3D osteological morphometrics pipeline, or dimensionless biomechanical framework, please cite this work and attribute the upstream open anatomical databases listed in LICENSE and data/database_provenance.json."
 type: software
 authors:
   - family-names: Mehmood
@@ -9,8 +9,15 @@ authors:
 repository-code: "https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi"
 url: "https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/"
 license: MIT
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-11"
+abstract: >-
+  Dimensionless Buckingham-Pi skeletal structural framework defining the Skeletal Mobility Index (SMI),
+  Skeletal Stability Index (SSI = 1/SMI), and Human Bone Comparative Structural Ratios (HBCSR, HBCSR_axial,
+  HBCSR_flexural), validated across BodyParts3D adult human MRI bone meshes (17 articulated elements),
+  OpenSim/SimTK NMBL musculoskeletal geometry (15 bones), the Imperial College London 35-volunteer adult MR
+  lower-limb cohort (104 bones), VerSe remeshed vertebral templates, and published Human CT/pQCT literature
+  benchmarks, paired with an interactive zero-CDN Three.js 3D osteological deformation workbench.
 keywords:
   - skeletal biomechanics
   - dimensional analysis
@@ -19,8 +26,10 @@ keywords:
   - Skeletal Stability Index
   - cross-sectional geometry
   - computational morphometrics
-  - osteological deformation
-  - synthetic AI datasets
+  - BodyParts3D
+  - OpenSim
+  - Human CT validation
+  - Three.js
 preferred-citation:
   type: article
   title: "A Dimensionless Skeletal Mobility-Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton"
@@ -30,3 +39,66 @@ preferred-citation:
     - name: "Computational Skeletal Biomechanics Consortium"
   year: 2026
   url: "https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi"
+references:
+  - type: article
+    title: "BodyParts3D: 3D structure database for anatomical concepts"
+    authors:
+      - family-names: Mitsuhashi
+        given-names: Nobutaka
+      - family-names: Fujieda
+        given-names: Kaori
+      - family-names: Tamura
+        given-names: Takashi
+      - family-names: Kawamoto
+        given-names: Shoko
+      - family-names: Takagi
+        given-names: Toshihisa
+      - family-names: Okubo
+        given-names: Kousaku
+    journal: "Nucleic Acids Research"
+    volume: 37
+    pages: "D782-D785"
+    year: 2009
+    doi: "10.1093/nar/gkn613"
+  - type: article
+    title: "Full-Body Musculoskeletal Model for Muscle-Driven Simulation of Human Gait"
+    authors:
+      - family-names: Rajagopal
+        given-names: Apoorva
+      - family-names: Dembia
+        given-names: Christopher L.
+      - family-names: DeMers
+        given-names: Matthew S.
+      - family-names: Delp
+        given-names: Deniz D.
+      - family-names: Hicks
+        given-names: Jennifer L.
+      - family-names: Delp
+        given-names: Scott L.
+    journal: "IEEE Transactions on Biomedical Engineering"
+    volume: 63
+    issue: 10
+    pages: "2068-2079"
+    year: 2016
+    doi: "10.1109/TBME.2016.2586891"
+  - type: article
+    title: "Non-linear scaling of a musculoskeletal model of the lower limb using statistical shape models"
+    authors:
+      - family-names: Nolte
+        given-names: Daniel
+      - family-names: Tsang
+        given-names: Chui Kit
+      - family-names: Zhang
+        given-names: Kai Yu
+      - family-names: Ding
+        given-names: Ziyun
+      - family-names: Kedgley
+        given-names: Angela E.
+      - family-names: Bull
+        given-names: Anthony M. J.
+    journal: "Journal of Biomechanics"
+    volume: 49
+    issue: 14
+    pages: "3576-3581"
+    year: 2016
+    doi: "10.1016/j.jbiomech.2016.09.005"

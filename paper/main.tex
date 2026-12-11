@@ -24,7 +24,7 @@
 \newcommand{\LiveViewerURL}{https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/}
 \newcommand{\RunningTitle}{Skeletal Mobility--Stability Index (SMI/SSI)}
 
-% Color palette for anatomical regions (used in auto-generated TikZ figures)
+% Color palette for anatomical regions & validation series (used in TikZ figures)
 \definecolor{regAxial}{HTML}{1B4F72}
 \definecolor{regGirdle}{HTML}{7D3C98}
 \definecolor{regUpper}{HTML}{1E8449}
@@ -75,10 +75,10 @@
 \newtheorem{corollary}{Corollary}
 \newtheorem{remark}{Remark}
 
-% Load synchronized summary macros auto-generated from data/skeletal_metrics.csv
+% Load synchronized summary macros auto-generated from live data/ outputs
 \input{tables/metrics_macros.tex}
 
-\title{\textbf{A Dimensionless Skeletal Mobility--Stability Index (\texorpdfstring{$\mathrm{SMI}/\mathrm{SSI}$}{SMI/SSI}) and Comparative Structural Ratios Across the Human Skeleton}}
+\title{\textbf{A Dimensionless Skeletal Mobility--Stability Index (\texorpdfstring{$\mathrm{SMI}/\mathrm{SSI}$}{SMI/SSI}) and Comparative Structural Ratios Across the Human Skeleton: Multi-Database 3D Validation and Human CT Benchmarking}}
 
 \author{Seemab Mehmood$^{1,*}$ \\[4pt]
 \small $^{1}$Computational Skeletal Biomechanics Laboratory \\
@@ -96,47 +96,48 @@
 
 \begin{abstract}
 \noindent\textbf{Background/Objective:}
-Raw dimensional morphometrics---length $L$, midshaft cortical area $A$, and effective bending second moment $I$---span orders of magnitude across human bones, confounding scale-free comparisons of mobility and structural stability. We developed a dimensionless biomechanical index system and open computational workbench quantifying this spectrum and synthesizing deformed 3D datasets.
+Dimensional osteological metrics ($L$, $A$, $I$) vary over orders of magnitude across bones and statures, confounding comparisons of skeletal mobility and stability. We formulated a dimensionless index system and validated it across open human 3D bone databases and published Human CT literature.
 
 \smallskip
 \noindent\textbf{Methods:}
-Using Buckingham-$\Pi$ dimensional analysis anchored to load-bearing axial reference bones, we defined the Skeletal Mobility Index ($\mathrm{SMI} = \lambda/\lambda_{\mathrm{ref}}$), Skeletal Stability Index ($\mathrm{SSI} = \lambda_{\mathrm{ref}}/\lambda$), and Human Bone Comparative Structural Ratio family ($\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, $\mathrm{HBCSR}_{\mathrm{flexural}}$). An automated Python pipeline extracts $(L, A, I)$ from 3D STL/OBJ meshes via surface-area-weighted PCA alignment, midshaft slicing, and Green's theorem polygon moments with medullary subtraction. A browser-based WebGL viewer simulates shaft bowing, shortening, and cortical thinning with live metric updates and STL/OBJ/CSV export.
+Via Buckingham-$\Pi$ analysis normalized to axial reference elements, we defined the Skeletal Mobility Index ($\mathrm{SMI} = \lambda/\lambda_{\mathrm{ref}}$), Skeletal Stability Index ($\mathrm{SSI} = \lambda_{\mathrm{ref}}/\lambda$), and Human Bone Comparative Structural Ratio ($\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, $\mathrm{HBCSR}_{\mathrm{flexural}}$). An automated PCA/Green's-theorem pipeline analyzed 17 adult human BodyParts3D meshes, 15 OpenSim NMBL meshes, \ImpTotalBones{} Imperial College MR lower-limb meshes (35 adults, 155--193~cm), 3 VerSe remeshed vertebrae, and 9 verbatim Human CT/pQCT benchmarks in both subperiosteal and cortical modes, paired with a WebGL deformity simulator.
 
 \smallskip
 \noindent\textbf{Results:}
-We proved three exact invariants: $\mathrm{SMI}\cdot\mathrm{SSI} \equiv 1$, $\mathrm{HBCSR}_{\mathrm{flexural}} \equiv \mathrm{HBCSR}_{\mathrm{axial}}^2\cdot\mathrm{HBCSR}$, and $\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$. Across \NumBones{} parametric synthetic human skeletal meshes normalized to \NumAxialRef{} axial references ($\lambda_{\mathrm{ref}} = \RefLambda$), $\mathrm{SMI}$ spanned a \SMIDynamicRange-fold range from \MinSMIBone{} ($\mathrm{SMI} = \MinSMIVal$, $\mathrm{SSI} = \MaxSSIVal$) to \MaxSMIBone{} ($\mathrm{SMI} = \MaxSMIVal$, $\mathrm{SSI} = \MinSSIVal$), with appendicular limbs showing \AppendicularToAxialSMIRatio$\times$ higher mobility and reciprocity error \MaxReciprocityErr{}.
+Exact reciprocity ($\mathrm{SMI}\cdot\mathrm{SSI} = 1$) held across all \NumValidationRows{} database--element entries (max error \MaxRecipErrAllDB{}). BodyParts3D and OpenSim showed $\rho = \BPvsOpenSimRho$ ($r_{\log} = \BPvsOpenSimR$), with $\lambda_{\mathrm{ref}}$ agreeing within $\LambdaRefDiffPct\%$ despite $77.7\%$ raw $I$ MAPE; non-axial Human CT concordance reached $\mathrm{MAPE}_{\mathrm{SMI}} = \BPvsCTNonAxialMAPESMI\%$ ($r_{\log} = \BPvsCTNonAxialR$). Across 35 adults, $\mathrm{SMI}$ reduced inter-individual variance \ImpTibiaCVFactor$\times$--\ImpFemurCVFactor$\times$ compared with raw $I$. Analytically and empirically, medullary hollowing shifted $\mathrm{SMI}$ modestly ($\TubularMeanSMIShift\%$, bounded above $-29.3\%$) but amplified $\mathrm{HBCSR}$ by $+\TubularMeanHBCSRShift\%$, while posterior neural arches created a \WholeVsBodyLambdaRatio$\times$ baseline offset vs.\ vertebral-body CT.
 
 \smallskip
 \noindent\textbf{Conclusions:}
-The $\mathrm{SMI}/\mathrm{SSI}/\mathrm{HBCSR}$ system decouples axial robusticity from shape efficiency without body-mass estimation, supporting comparative osteology, deformity tracking, and labeled 3D medical AI datasets.
+$\mathrm{SMI}/\mathrm{SSI}$ enables scale-free mobility--stability quantification even from external 3D scans, whereas $\mathrm{HBCSR}$ provides a high-gain endosteal cortical thinning marker requiring CT segmentation.
 \end{abstract}
 
 \smallskip
-\noindent\textbf{Keywords:} skeletal biomechanics; dimensional analysis; cross-sectional geometry; computational morphometrics; osteological deformation; synthetic medical imaging datasets.
+\noindent\textbf{Keywords:} skeletal biomechanics; dimensional analysis; cross-sectional geometry; multi-database 3D morphometrics; human CT validation; osteological deformation.
 
 \medskip
 \begin{significancebox}
 \noindent\textbf{Clinical and Biomechanical Significance:}
-Evaluating bone stability across patients, pediatric growth stages, or anatomical regions using dimensional properties ($A$, $I$) is confounded by body size and stature. By normalizing Euler--Bernoulli slenderness and cross-sectional shape efficiency against an organism's own load-bearing axial baseline, the $\mathrm{SMI}/\mathrm{SSI}/\mathrm{HBCSR}$ framework separates axial compressive stockiness from tubular cortical distribution efficiency in a scale-free, exact algebraic system. Clinically, tracking $(\mathrm{HBCSR}_{\mathrm{axial}}, \mathrm{HBCSR}, \mathrm{SMI})$ distinguishes periosteal adaptation from osteoporotic endosteal thinning and quantifies progressive angular or length deformities without body-mass regression error, while the open-source WebGL deformation workbench generates biomechanically ground-truthed 3D meshes to train orthopaedic fracture-risk and dysplasia AI models.
+Raw diaphyseal area ($A$) and bending moment ($I$) exhibit $50\%$ inter-individual variability across healthy adults due to stature and body size. Evaluated across four open human 3D osteological repositories and peer-reviewed Human CT/pQCT cohorts, axial-normalized $\mathrm{SMI}/\mathrm{SSI}$ collapses stature-driven variance up to \ImpFemurCVFactor-fold without requiring body-mass regressions and agrees closely across independent 3D atlases ($\rho = \BPvsOpenSimRho$) and clinical limb CT ($\mathrm{MAPE} = \BPvsCTNonAxialMAPESMI\%$). Crucially, our closed-form Medullary Sensitivity Theorem proves that $\mathrm{SMI}$ remains robust on surface-only 3D scans (bounded within $-29.3\%$), whereas $\mathrm{HBCSR}$ is $\ge 4/f_c$ times more sensitive to endosteal resorption---making $\mathrm{HBCSR}$ a high-gain CT biomarker for osteoporotic cortical thinning while underscoring the need to separate vertebral centra from posterior neural arches and flat girdle plates.
 \end{significancebox}
 
 \section{Introduction}
 \label{sec:intro}
 
-The human skeleton resolves a fundamental mechanical antagonism between \emph{mobility} and \emph{stability}~\cite{currey2002bones,biewener2005biomechanical,martin2015skeletal}. Elements of the appendicular skeleton---such as the humerus, radius, ulna, femur, and fibula---act as elongated biomechanical levers optimized for angular excursion, kinematic reach, and low rotational inertia per unit reach. By contrast, elements of the load-bearing axial column---such as cervical, thoracic, and lumbar vertebrae and the sacrum---transmit sustained gravitational, muscular, and postural loads while protecting the spinal cord, prioritizing resistance to axial compression and Euler column buckling~\cite{currey2002bones,ruff2000body}. Functional adaptation governed by Wolff's law and Frost's mechanostat dynamically redistributes cortical and trabecular bone tissue in response to habitual mechanical strain histories~\cite{frost2003bone,huiskes2000effects}.
+The human skeleton resolves a persistent mechanical antagonism between \emph{mobility} and \emph{stability}~\cite{currey2002bones,biewener2005biomechanical,martin2015skeletal}. Appendicular long bones---such as the humerus, radius, ulna, femur, tibia, and fibula---act as elongated biomechanical levers supporting rapid angular excursion, wide kinematic reach, and low rotational inertia per unit reach. By contrast, elements of the load-bearing axial column---cervical, thoracic, and lumbar vertebrae and the sacrum---transmit sustained gravitational, muscular, and postural forces while shielding the spinal cord, prioritizing axial compressive strength and resistance to Euler column buckling~\cite{currey2002bones,ruff2000body,panjabi1991cervical,panjabi1992lumbar}. Throughout life, bone functional adaptation dynamically remodels periosteal and endosteal surfaces in response to habitual mechanical strain~\cite{frost2003bone,huiskes2000effects,ruff2006wolff}.
 
-Quantifying this mobility--stability spectrum rigorously across the whole skeleton remains challenging when analyses rely on raw dimensional morphometrics. Cross-sectional geometric (CSG) descriptors such as cortical area $A$ ($\mathrm{mm}^2$), second moments of area $I_{\min}, I_{\max}$ ($\mathrm{mm}^4$), and polar section modulus scale with the second, fourth, and third powers of linear size, respectively~\cite{ruff2008biomechanical,ruff2018biomechanical}. Direct dimensional comparisons between a \ShortestL~mm short element and a \LongestL~mm long bone are therefore dominated by geometric scale rather than intrinsic structural design. Classical allometric normalizations divide cross-sectional properties by powers of bone length or estimated body mass~\cite{ruff2000body,stock2007which}, yet body mass is often unavailable in isolated osteological specimens, paleoanthropological remains, or pure 3D surface scan repositories, and disparate indices rarely form a closed algebraic system.
+Quantifying this whole-skeleton mobility--stability continuum rigorously remains obstructed by geometric scaling. Classical cross-sectional geometric (CSG) properties---cortical area $A$ ($\mathrm{mm}^2$), principal second moments of area $I_{\min}, I_{\max}$ ($\mathrm{mm}^4$), and polar second moment $J = I_{\min} + I_{\max}$---scale with the second and fourth powers of linear bone size~\cite{ruff1983pecos,ruff2008biomechanical,ruff2018biomechanical}. Consequently, raw $I$ varies by roughly $50\%$ across healthy adult humans of differing stature and spans over three orders of magnitude between a metatarsal or rib and an adult femur or sacrum. Traditional allometric corrections normalize $A$ and $J$ by body mass and bone length~\cite{ruff2000body,stock2007which}, yet body mass is rarely available in isolated museum specimens, fossil remains, or open 3D anatomical scan repositories, and empirical regression ratios do not form a closed algebraic system.
 
-A second bottleneck arises in modern clinical and computational orthopedics: machine learning and geometric deep learning models for fracture-risk assessment, skeletal dysplasia screening, and osteoporosis detection require large, quantitatively labeled 3D bone mesh cohorts spanning controlled pathological deformities (such as rachitic shaft bowing, achondroplastic shortening, and osteoporotic cortical thinning). Acquiring matched, segmented clinical CT datasets across the full deformity continuum is constrained by radiation exposure, privacy governance, and class imbalance.
+A closely related methodological debate concerns whether external subperiosteal 3D surface meshes (from laser scanners, structured light, or anatomical MRI/surface atlases such as BodyParts3D~\cite{mitsuhashi2009bodyparts3d} and OpenSim~\cite{delp2007opensim,rajagopal2016fullbody}) can validly substitute for dual-surface computed tomography (CT/pQCT) when endosteal medullary cavities are unsegmented. Landmark empirical studies by Stock and Shaw~\cite{stock2007which}, Sparacello and Pearson~\cite{sparacello2010medullary}, Davies et al.~\cite{davies2012laser}, and Macintosh et al.~\cite{macintosh2013periosteal} demonstrated that external periosteal contours correlate strongly with true CT bending properties in healthy limb shafts yet introduce systematic error whenever cortical wall thickness varies substantially. However, a compact closed-form mechanical law quantifying \emph{which} dimensionless structural indices remain invariant to medullary omission and \emph{which} diverge has not been established across the whole human skeleton.
 
-To address both challenges simultaneously, this work makes three coupled contributions:
+To resolve these gaps simultaneously and bridge theoretical biomechanics with clinical simulation and geometric medical AI, this study makes four coupled contributions:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Dimensionless Theoretical Framework:} Using Buckingham-$\Pi$ dimensional analysis, we derive a complete, scale-free pair of reciprocal structural indices---the Skeletal Mobility Index ($\mathrm{SMI}$) and Skeletal Stability Index ($\mathrm{SSI}$)---together with the Human Bone Comparative Structural Ratio ($\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, and $\mathrm{HBCSR}_{\mathrm{flexural}}$), anchored to the load-bearing axial skeleton and linked by exact algebraic closure identities (Section~\ref{sec:math}).
-  \item \textbf{Automated 3D Computational Morphometrics:} We detail a deterministic, orientation-invariant pipeline extracting $L$, $A$, $I_{\min}$, $I_{\max}$, and $I$ directly from watertight 3D STL/OBJ bone meshes via surface-area-weighted principal component analysis (PCA), midshaft orthogonal slicing, and Green's theorem contour integration with medullary cavity subtraction (Section~\ref{sec:pipeline}), validated on a \NumBones-bone parametric synthetic cohort with a zero-code drop-in protocol for empirical CT/micro-CT cohorts.
-  \item \textbf{Interactive Parametric Deformation \& AI Data Synthesis:} We integrate the dimensionless metrics into a zero-CDN WebGL biomechanics viewer enabling real-time shaft bowing, longitudinal shortening, and cortical thinning with instantaneous metric recomputation and paired STL/OBJ/CSV export for downstream AI training pipelines (Section~\ref{sec:deformation}).
+  \item \textbf{Closed Dimensionless Framework \& Sensitivity Theory (Section~\ref{sec:math}):} Via Buckingham-$\Pi$ dimensional analysis anchored to the axial skeleton, we formulate the Skeletal Mobility Index ($\mathrm{SMI}$), Skeletal Stability Index ($\mathrm{SSI}$), and Human Bone Comparative Structural Ratio family ($\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, $\mathrm{HBCSR}_{\mathrm{flexural}}$), proving exact structural closure invariants (Theorem~\ref{thm:invariants}) and a closed-form \emph{Differential Medullary Sensitivity Theorem} (Theorem~\ref{thm:medullary}) together with directional principal anisotropy bounds for flat and curved bones.
+  \item \textbf{Dual-Mode 3D Morphometrics Pipeline (Section~\ref{sec:pipeline}):} We implement an orientation-invariant Python pipeline ingesting STL, OBJ, VTP, and PLY meshes via surface-area-weighted PCA alignment, midshaft orthogonal slicing, Green's theorem polygon moments, and dual \texttt{subperiosteal} vs.\ \texttt{ct\_cortical} medullary modeling, verified against analytical ground-truth primitives (\texttt{pytest}, 15/15 passing).
+  \item \textbf{Multi-Database \& Published Human CT Cross-Validation (Section~\ref{sec:results}):} We evaluate \NumValidationRows{} database--element entries across four open human 3D repositories---BodyParts3D (17 full-skeleton adult meshes), OpenSim NMBL (15 musculoskeletal meshes), the Imperial College London 35-adult MR cohort (\ImpTotalBones{} real lower-limb bones~\cite{nolte2016nonlinear}), and VerSe uniformly remeshed vertebrae~\cite{sekuboyina2021verse}---benchmarked directly against 9 verbatim peer-reviewed Human CT/pQCT osteological studies~\cite{busscher2010spine,panjabi1991cervical,panjabi1991thoracic,zhou2000lumbar,murach2017rib,weatherholt2015humeral,sventeckis2024bone,wilks2009pqct,macintosh2019athletes}.
+  \item \textbf{Real-Anatomy WebGL Deformity Workbench (Section~\ref{sec:deformation}):} We deploy a zero-CDN Three.js biomechanics viewer rendering the articulated real human BodyParts3D skeleton with live multi-database/CT benchmark comparison, real-time shaft bowing, shortening, and cortical thinning sliders, and paired STL/OBJ/CSV dataset export for 3D orthopaedic AI training.
 \end{enumerate}
 
-All quantitative tables, inline numerical citations, and vector morphospace figures in Section~\ref{sec:results} are generated programmatically from the live pipeline dataset (\texttt{data/\allowbreak{}skeletal\_\allowbreak{}metrics.csv}), guaranteeing end-to-end numerical reproducibility between code and manuscript.
+Every quantitative table, inline statistic, and vector morphospace figure in this manuscript is auto-generated directly from live repository outputs (\nolinkurl{data/skeletal_metrics.csv}, \nolinkurl{data/multi_database_validation.csv}, and \nolinkurl{data/validation_summary_stats.json}) via \nolinkurl{paper/generate_tables.py}.
 
 \section{Mathematical Formulation and Dimensional Analysis}
 \label{sec:math}
@@ -144,78 +145,67 @@ All quantitative tables, inline numerical citations, and vector morphospace figu
 \subsection{Beam-Theoretic Geometric Observables}
 \label{sec:observables}
 
-Consider a skeletal element modeled as a slender or stocky structural beam aligned along its primary anatomical axis $\mathbf{e}_1 \in \mathbb{R}^3$. Let $L > 0$ denote its principal anatomical length along $\mathbf{e}_1$, let $A > 0$ denote its representative midshaft cross-sectional area in the transverse plane orthogonal to $\mathbf{e}_1$, and let $I_{\min} > 0$ and $I_{\max} > 0$ denote the minimum and maximum principal second moments of area about the cross-sectional centroid. To summarize omnidirectional flexural resistance by a single orientation-invariant scalar proportional to the polar second moment $J = I_{\min} + I_{\max}$, we define the effective bending second moment of area and corresponding cross-sectional radius of gyration as
+Consider a skeletal element aligned along its principal anatomical axis $\mathbf{e}_1 \in \mathbb{R}^3$. Let $L > 0$ denote its longitudinal extent along $\mathbf{e}_1$, let $A > 0$ denote its representative midshaft cross-sectional area orthogonal to $\mathbf{e}_1$, and let $I_{\min} > 0$ and $I_{\max} > 0$ denote the minimum and maximum principal second moments of area about the cross-sectional centroid. To summarize omnidirectional flexural resistance by a single transverse-rotation-invariant scalar proportional to the polar second moment $J = I_{\min} + I_{\max}$, we define the effective bending second moment of area, radius of gyration, and principal bending anisotropy ratio:
 \begin{equation}
-  I = \frac{1}{2}\left(I_{\min} + I_{\max}\right), \qquad r_g = \sqrt{\frac{I}{A}}.
+  I = \frac{1}{2}\left(I_{\min} + I_{\max}\right), \qquad r_g = \sqrt{\frac{I}{A}}, \qquad \mathcal{A}_I = \frac{I_{\max}}{I_{\min}} \ge 1.
   \label{eq:moments}
 \end{equation}
-From Euler--Bernoulli beam and column mechanics~\cite{gere2012mechanics}, the intrinsic geometric slenderness ratio $\lambda$ is the ratio of anatomical length to radius of gyration:
+From Euler--Bernoulli beam and column mechanics~\cite{gere2012mechanics}, the intrinsic geometric slenderness ratio $\lambda$ is
 \begin{equation}
   \lambda = \frac{L}{r_g} = L \sqrt{\frac{A}{I}}.
   \label{eq:slenderness}
 \end{equation}
-Physically, $\lambda$ governs critical compressive buckling stress under an effective elastic modulus $E$ and end-constraint factor $K$:
+Under effective elastic modulus $E$ and end-constraint factor $K$, critical Euler compressive buckling stress obeys
 \begin{equation}
   P_{\mathrm{cr}} = \frac{\pi^2 E I}{(K L)^2} \implies \sigma_{\mathrm{cr}} = \frac{P_{\mathrm{cr}}}{A} = \frac{\pi^2 E}{(K \lambda)^2}.
   \label{eq:buckling}
 \end{equation}
-Equation~\eqref{eq:buckling} establishes the direct mechanical duality between $\lambda$ and $\lambda^{-1}$: elements with small $\lambda$ exhibit high critical buckling stress $\sigma_{\mathrm{cr}} \propto \lambda^{-2}$ and superior intrinsic structural stability, whereas elements with large $\lambda$ maximize kinematic lever arm $L$ per unit cross-sectional gyration radius $r_g$, lowering rotational inertia relative to reach and favoring rapid multi-planar mobility.
+Equation~\eqref{eq:buckling} establishes the physical duality between $\lambda$ and $\lambda^{-1}$: low $\lambda$ maximizes buckling stress $\sigma_{\mathrm{cr}} \propto \lambda^{-2}$ and compressive stability, whereas high $\lambda$ maximizes kinematic lever reach $L$ per unit gyration radius $r_g$, lowering rotational inertia relative to reach and favoring rapid multi-planar mobility.
 
 \subsection{Buckingham-\texorpdfstring{$\Pi$}{Pi} Dimensional Analysis}
 \label{sec:buckingham}
 
-The geometric state of any bone element is described by $n = 3$ dimensional observables $(L, A, I)$ sharing $k = 1$ fundamental physical dimension, length $\mathsf{L}$, with dimensional exponents $[L] = \mathsf{L}^1$, $[A] = \mathsf{L}^2$, and $[I] = \mathsf{L}^4$. By the Buckingham-$\Pi$ theorem~\cite{buckingham1914physically,barenblatt1996scaling}, every scale-free geometric law relating $(L, A, I)$ can be expressed in terms of exactly $n - k = 2$ independent dimensionless monomials.
-
-Consider a general dimensionless monomial $\Pi = L^{\alpha} A^{\beta} I^{\gamma}$. Dimensional homogeneity requires
+Three geometric observables $(L, A, I)$ share $k = 1$ fundamental dimension, length $\mathsf{L}$, with $[L] = \mathsf{L}^1$, $[A] = \mathsf{L}^2$, and $[I] = \mathsf{L}^4$. By the Buckingham-$\Pi$ theorem~\cite{buckingham1914physically,barenblatt1996scaling}, every scale-free geometric law in $(L, A, I)$ depends on exactly $n - k = 2$ independent dimensionless monomials. For $\Pi = L^{\alpha} A^{\beta} I^{\gamma}$, homogeneity requires $\alpha + 2\beta + 4\gamma = 0$, spanned cleanly by
 \begin{equation}
-  [\Pi] = \mathsf{L}^{\alpha + 2\beta + 4\gamma} = \mathsf{L}^0 \iff \alpha + 2\beta + 4\gamma = 0.
-\end{equation}
-Choosing $\beta = 1, \gamma = 0$ (so $\alpha = -2$) and $\alpha = 0, \gamma = 1$ (so $\beta = -2$) yields a physically transparent basis spanning the entire two-dimensional null space:
-\begin{equation}
-  \Pi_1 = \frac{A}{L^2}, \qquad \Pi_2 = \frac{I}{A^2}.
+  \Pi_1 = \frac{A}{L^2}, \qquad \Pi_2 \equiv \Phi = \frac{I}{A^2}.
   \label{eq:pi_basis}
 \end{equation}
-These two basis groups decouple \emph{gross robusticity} from \emph{cross-sectional architecture}:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item $\Pi_1 = A / L^2$ measures \emph{axial robusticity}---how thickly bone tissue is stocked per unit length squared, directly governing axial compressive capacity at fixed body length.
-  \item $\Pi_2 = I / A^2$ is a pure \emph{cross-sectional shape efficiency factor}, strictly independent of bone length $L$ and invariant under uniform isometric scaling $(L, A, I) \mapsto (sL, s^2 A, s^4 I)$.
-\end{itemize}
+Here $\Pi_1 = A/L^2$ quantifies \emph{axial robusticity} (tissue cross-section relative to length squared), whereas $\Phi = I/A^2$ is a pure \emph{cross-sectional shape efficiency factor}, independent of bone length $L$ and strictly invariant under uniform isometric scaling $(L, A, I) \mapsto (sL, s^2 A, s^4 I)$.
 
-To interpret $\Pi_2$ anatomically, consider a hollow circular cortical diaphysis with periosteal radius $r_o$, endosteal medullary radius $r_i = \kappa r_o$ ($\kappa \in [0, 1)$), and cortical area fraction $f_c = A_{\mathrm{cort}} / (\pi r_o^2) = 1 - \kappa^2$ (stored as \texttt{cortical\_ratio}, with $f_c = 1$ for solid sections and $0 < f_c < 1$ for hollow cortical shafts). Its exact area and second moment are $A = \pi r_o^2 (1 - \kappa^2) = \pi r_o^2 f_c$ and $I = \frac{\pi}{4} r_o^4 (1 - \kappa^4)$, yielding
+For an idealized hollow circular cortical shaft with periosteal radius $r_o$, endosteal medullary radius $r_i = \kappa r_o$ ($\kappa \in [0, 1)$), and cortical area fraction $f_c = A_{\mathrm{cort}} / (\pi r_o^2) = 1 - \kappa^2$ (stored as \texttt{cortical\_ratio}), exact integration yields $A = \pi r_o^2 (1 - \kappa^2) = \pi r_o^2 f_c$ and $I = \frac{\pi}{4} r_o^4 (1 - \kappa^4)$, giving
 \begin{equation}
-  \Pi_2(\kappa) = \frac{I}{A^2} = \frac{1}{4\pi}\frac{1 + \kappa^2}{1 - \kappa^2} = \frac{1}{4\pi}\frac{2 - f_c}{f_c}.
+  \Phi(\kappa) = \frac{I}{A^2} = \frac{1}{4\pi}\frac{1 + \kappa^2}{1 - \kappa^2} = \frac{1}{4\pi}\frac{2 - f_c}{f_c}.
   \label{eq:annulus}
 \end{equation}
-A solid circular bone ($\kappa = 0$, $f_c = 1$) achieves the minimum circular value $\Pi_2(0) = (4\pi)^{-1} \approx 0.0796$. Shape efficiency $\Pi_2$ rises above this baseline through two distinct anatomical mechanisms: (i)~peripheral cortical redistribution around a hollow medullary canal ($f_c < 1$, e.g., a circular shaft with $f_c = 0.66$ reaches $\Pi_2 \approx 2.03/(4\pi)$, more than doubling bending stiffness per unit cortical area squared~\cite{currey2002bones}), and (ii)~cross-sectional eccentricity or planar blade geometry ($I_{\max} \gg I_{\min}$, as in the scapular blade).
-
-Any other dimensionless power-law observable in $(L, A, I)$ is necessarily a monomial in $(\Pi_1, \Pi_2)$. In particular, dimensionless flexural robusticity $\Pi_3 = I / L^4$ and slenderness $\lambda = L\sqrt{A/I}$ satisfy
+A solid circular rod ($\kappa = 0$, $f_c = 1$) achieves the circular minimum $\Phi(0) = (4\pi)^{-1} \approx 0.0796$. By contrast, a solid thin rectangular blade of width $b$ and thickness $h \ll b$ ($f_c = 1$, $A = bh$, $I_{\min} = \frac{1}{12}bh^3$, $I_{\max} = \frac{1}{12}hb^3$, $\mathcal{A}_I = (b/h)^2$) yields
 \begin{equation}
-  \Pi_3 = \frac{I}{L^4} = \Pi_1^2 \Pi_2, \qquad \lambda = L\sqrt{\frac{A}{I}} = \left(\Pi_1 \Pi_2\right)^{-1/2}.
+  \Phi_{\mathrm{plate}} = \frac{I}{A^2} = \frac{1}{24}\left(\frac{h}{b} + \frac{b}{h}\right) \approx \frac{b}{24 h} \qquad (b \gg h).
+  \label{eq:plate}
 \end{equation}
+Equations~\eqref{eq:annulus} and~\eqref{eq:plate} reveal two physically distinct mechanisms that elevate $\Phi = I/A^2$ above a solid circular disk: (i)~peripheral cortical redistribution around a hollow medullary canal ($f_c < 1$) in tubular long shafts and ribs~\cite{currey2002bones}, and (ii)~extreme cross-sectional eccentricity or multi-process geometry ($\mathcal{A}_I \gg 1$) in flat girdle blades and complete vertebrae with posterior neural arches.
+
+Any other dimensionless power-law observable in $(L, A, I)$ lies in the monomial lattice of $(\Pi_1, \Phi)$; specifically, flexural robusticity $\Pi_3 = I/L^4 = \Pi_1^2 \Phi$ and slenderness $\lambda = L\sqrt{A/I} = (\Pi_1 \Phi)^{-1/2}$.
 
 \subsection{Axial Reference Normalization: \texorpdfstring{$\mathrm{SMI}$, $\mathrm{SSI}$, and $\mathrm{HBCSR}$}{SMI, SSI, and HBCSR}}
 \label{sec:indices}
 
-While $\lambda$, $\Pi_1$, $\Pi_2$, and $\Pi_3$ are already dimensionless, anatomical interpretation benefits from anchoring them to an intrinsic physiological reference state within the same organism. Because the load-bearing axial column represents the primary stability-dominated architectural baseline of the vertebrate body plan, let $\mathcal{R}_{\mathrm{ax}}$ denote the designated axial reference subset (\texttt{is\_axial\_ref = True}). We define the axial reference triplet $(L_{\mathrm{ref}}, A_{\mathrm{ref}}, I_{\mathrm{ref}})$ as the arithmetic means over $\mathcal{R}_{\mathrm{ax}}$ and the associated reference slenderness as
+Anchoring $(\lambda, \Pi_1, \Phi, \Pi_3)$ to an organism's own load-bearing axial column removes inter-subject stature and scale offsets without external body-mass regressions. Let $\mathcal{R}_{\mathrm{ax}}$ denote the designated axial reference set (\texttt{is\_axial\_ref = True}). Defining the reference triplet as the arithmetic means over $\mathcal{R}_{\mathrm{ax}}$,
 \begin{equation}
   L_{\mathrm{ref}} = \frac{1}{|\mathcal{R}_{\mathrm{ax}}|}\sum_{j \in \mathcal{R}_{\mathrm{ax}}} L_j, \quad
   A_{\mathrm{ref}} = \frac{1}{|\mathcal{R}_{\mathrm{ax}}|}\sum_{j \in \mathcal{R}_{\mathrm{ax}}} A_j, \quad
   I_{\mathrm{ref}} = \frac{1}{|\mathcal{R}_{\mathrm{ax}}|}\sum_{j \in \mathcal{R}_{\mathrm{ax}}} I_j, \quad
-  \lambda_{\mathrm{ref}} = L_{\mathrm{ref}} \sqrt{\frac{A_{\mathrm{ref}}}{I_{\mathrm{ref}}}}.
+  \lambda_{\mathrm{ref}} = L_{\mathrm{ref}} \sqrt{\frac{A_{\mathrm{ref}}}{I_{\mathrm{ref}}}},
   \label{eq:axial_ref}
 \end{equation}
-
-Normalizing each skeletal element against this axial baseline yields the \textbf{Skeletal Mobility Index ($\mathrm{SMI}$)} and \textbf{Skeletal Stability Index ($\mathrm{SSI}$)}:
+we define the \textbf{Skeletal Mobility Index ($\mathrm{SMI}$)} and \textbf{Skeletal Stability Index ($\mathrm{SSI}$)}:
 \begin{equation}
   \mathrm{SMI} = \frac{\lambda}{\lambda_{\mathrm{ref}}} = \frac{L \sqrt{A / I}}{L_{\mathrm{ref}} \sqrt{A_{\mathrm{ref}} / I_{\mathrm{ref}}}}, \qquad
-  \mathrm{SSI} = \frac{\lambda_{\mathrm{ref}}}{\lambda} = \mathrm{SMI}^{-1}.
+  \mathrm{SSI} = \frac{\lambda_{\mathrm{ref}}}{\lambda} = \mathrm{SMI}^{-1},
   \label{eq:smi_ssi}
 \end{equation}
-Values $\mathrm{SMI} > 1$ ($\mathrm{SSI} < 1$) indicate elements mechanically biased toward slender lever mobility relative to the axial baseline, whereas $\mathrm{SMI} < 1$ ($\mathrm{SSI} > 1$) identify elements structurally specialized for compressive and buckling stability.
-
-To decompose \emph{how} each bone achieves its mobility--stability balance, we define the \textbf{Human Bone Comparative Structural Ratio ($\mathrm{HBCSR}$)} alongside its axial and flexural companion ratios:
+and the \textbf{Human Bone Comparative Structural Ratio ($\mathrm{HBCSR}$)} family:
 \begin{equation}
-  \mathrm{HBCSR} = \frac{I / A^2}{I_{\mathrm{ref}} / A_{\mathrm{ref}}^2}, \qquad
+  \mathrm{HBCSR} = \frac{I / A^2}{I_{\mathrm{ref}} / A_{\mathrm{ref}}^2} = \frac{\Phi}{\Phi_{\mathrm{ref}}}, \qquad
   \mathrm{HBCSR}_{\mathrm{axial}} = \frac{A / L^2}{A_{\mathrm{ref}} / L_{\mathrm{ref}}^2}, \qquad
   \mathrm{HBCSR}_{\mathrm{flexural}} = \frac{I / L^4}{I_{\mathrm{ref}} / L_{\mathrm{ref}}^4}.
   \label{eq:hbcsr}
@@ -223,8 +213,6 @@ To decompose \emph{how} each bone achieves its mobility--stability balance, we d
 
 \subsection{Exact Algebraic Closure Invariants}
 \label{sec:invariants}
-
-Because $\mathrm{SMI}$, $\mathrm{SSI}$, $\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, and $\mathrm{HBCSR}_{\mathrm{flexural}}$ are all generated by a two-dimensional Buckingham-$\Pi$ basis, they obey three exact, parameter-free algebraic invariants across every bone in any dataset:
 
 \begin{theorem}[Exact Structural Closure Invariants]
 \label{thm:invariants}
@@ -241,199 +229,214 @@ For any skeletal element with strictly positive $(L, A, I)$ normalized to positi
 \end{theorem}
 
 \begin{proof}
-Identity~\eqref{eq:inv_recip} follows immediately from Eq.~\eqref{eq:smi_ssi}: $\mathrm{SMI}\cdot\mathrm{SSI} = (\lambda/\lambda_{\mathrm{ref}})(\lambda_{\mathrm{ref}}/\lambda) = 1$. For~\eqref{eq:inv_flex}, expanding the right-hand side via Eq.~\eqref{eq:hbcsr} yields
+Identity~\eqref{eq:inv_recip} is immediate from Eq.~\eqref{eq:smi_ssi}. Expanding~\eqref{eq:inv_flex} via Eq.~\eqref{eq:hbcsr} gives
 \begin{align*}
   \mathrm{HBCSR}_{\mathrm{axial}}^2 \cdot \mathrm{HBCSR}
   &= \left(\frac{A / L^2}{A_{\mathrm{ref}} / L_{\mathrm{ref}}^2}\right)^2
-     \left(\frac{I / A^2}{I_{\mathrm{ref}} / A_{\mathrm{ref}}^2}\right) \\
-  &= \frac{(A^2/L^4)(I/A^2)}{(A_{\mathrm{ref}}^2/L_{\mathrm{ref}}^4)(I_{\mathrm{ref}}/A_{\mathrm{ref}}^2)}
+     \left(\frac{I / A^2}{I_{\mathrm{ref}} / A_{\mathrm{ref}}^2}\right)
    = \frac{I/L^4}{I_{\mathrm{ref}}/L_{\mathrm{ref}}^4}
    = \mathrm{HBCSR}_{\mathrm{flexural}}.
 \end{align*}
-Similarly, for~\eqref{eq:inv_factor},
+Likewise, for~\eqref{eq:inv_factor},
 \begin{align*}
   \mathrm{HBCSR} \cdot \mathrm{HBCSR}_{\mathrm{axial}}
   &= \frac{I/A^2}{I_{\mathrm{ref}}/A_{\mathrm{ref}}^2} \cdot \frac{A/L^2}{A_{\mathrm{ref}}/L_{\mathrm{ref}}^2}
-   = \frac{I/(A L^2)}{I_{\mathrm{ref}}/(A_{\mathrm{ref}} L_{\mathrm{ref}}^2)} \\
-  &= \left(\frac{r_g/L}{r_{g,\mathrm{ref}}/L_{\mathrm{ref}}}\right)^2
-   = \left(\frac{\lambda_{\mathrm{ref}}}{\lambda}\right)^2 = \mathrm{SSI}^2.
+   = \frac{I/(A L^2)}{I_{\mathrm{ref}}/(A_{\mathrm{ref}} L_{\mathrm{ref}}^2)}
+   = \left(\frac{\lambda_{\mathrm{ref}}}{\lambda}\right)^2 = \mathrm{SSI}^2,
 \end{align*}
-Taking the positive square root gives $\mathrm{SSI} = \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$, and combining with~\eqref{eq:inv_recip} and~\eqref{eq:inv_flex} gives $\mathrm{SMI} = \mathrm{SSI}^{-1} = \sqrt{\mathrm{HBCSR}_{\mathrm{axial}}/\mathrm{HBCSR}_{\mathrm{flexural}}}$.
+and taking positive square roots yields $\mathrm{SSI} = \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$ and $\mathrm{SMI} = \mathrm{SSI}^{-1} = \sqrt{\mathrm{HBCSR}_{\mathrm{axial}}/\mathrm{HBCSR}_{\mathrm{flexural}}}$.
 \end{proof}
 
-\begin{remark}[Biomechanical Meaning of Theorem~\ref{thm:invariants}]
-Taking logarithms of Eq.~\eqref{eq:inv_factor} yields
-\begin{equation}
-  \log \mathrm{SMI} = -\frac{1}{2}\log \mathrm{HBCSR}_{\mathrm{axial}} - \frac{1}{2}\log \mathrm{HBCSR}.
-\end{equation}
-Thus, contours of constant mobility ($\mathrm{SMI}$) and constant stability ($\mathrm{SSI}$) form exact straight lines of slope $-1$ in the $(\log \mathrm{HBCSR}_{\mathrm{axial}}, \log \mathrm{HBCSR})$ structural morphospace. Two bones can therefore share identical slenderness while employing diametrically opposite biological designs: either a stout solid architecture (high $\mathrm{HBCSR}_{\mathrm{axial}}$, low $\mathrm{HBCSR}$) or an elongated hollow-tube architecture (low $\mathrm{HBCSR}_{\mathrm{axial}}$, elevated $\mathrm{HBCSR}$). Moreover, Eqs.~\eqref{eq:inv_recip}--\eqref{eq:inv_factor} serve as exact numerical verification invariants for both the morphometrics pipeline and real-time deformation engines.
-\end{remark}
+\subsection{Differential Medullary Sensitivity and Directional Anisotropy Bounds}
+\label{sec:medullary_theorem}
 
-\section{Computational Morphometrics Pipeline}
+A central practical question in 3D osteology is how strongly dimensionless indices shift when computed from \emph{subperiosteal external surface scans} ($\kappa = 0$, $f_c = 1$) versus \emph{true hollow cortical CT cross-sections} ($\kappa \in (0, 1)$, $f_c = 1 - \kappa^2$). Consider any conformally hollowed cross-section whose interior endosteal contour is a concentric scaling of the periosteal boundary by linear factor $\kappa \in [0, 1)$ about the section centroid (which applies exactly to circular, elliptical, and arbitrary star-shaped cortical rings). By homogeneity of area ($A \propto r^2$) and second moments ($I \propto r^4$), $A_{\mathrm{cort}} = (1 - \kappa^2)A_{\mathrm{peri}}$ and $I_{\mathrm{cort}} = (1 - \kappa^4)I_{\mathrm{peri}}$, establishing our second main theoretical result:
+
+\begin{theorem}[Differential Medullary Sensitivity]
+\label{thm:medullary}
+For any conformally hollowed cortical cross-section with medullary ratio $\kappa = \sqrt{1 - f_c} \in [0, 1)$ evaluated at fixed axial reference $(\lambda_{\mathrm{ref}}, \Phi_{\mathrm{ref}})$, switching from external subperiosteal geometry ($\kappa = 0$) to true hollow cortical geometry ($\kappa > 0$) transforms $r_g$, $\mathrm{SMI}$, $\mathrm{SSI}$, and $\mathrm{HBCSR}$ identically as
+\begin{subequations}
+\label{eq:medullary_theorem}
+\begin{align}
+  \frac{r_g(\kappa)}{r_g(0)} &= \frac{\mathrm{SSI}_{\mathrm{cort}}}{\mathrm{SSI}_{\mathrm{peri}}} = \sqrt{1 + \kappa^2} = \sqrt{2 - f_c} \in \bigl[1, \sqrt{2}\bigr), \label{eq:med_rg} \\
+  \frac{\mathrm{SMI}_{\mathrm{cort}}}{\mathrm{SMI}_{\mathrm{peri}}} &= \frac{1}{\sqrt{1 + \kappa^2}} = \frac{1}{\sqrt{2 - f_c}} \in \left(\frac{1}{\sqrt{2}}, 1\right], \label{eq:med_smi} \\
+  \frac{\mathrm{HBCSR}_{\mathrm{cort}}}{\mathrm{HBCSR}_{\mathrm{peri}}} &= \frac{\Phi(\kappa)}{\Phi(0)} = \frac{1 + \kappa^2}{1 - \kappa^2} = \frac{2 - f_c}{f_c} \in [1, \infty). \label{eq:med_hbcsr}
+\end{align}
+\end{subequations}
+Furthermore, the relative log-sensitivity (elasticity) of $\mathrm{HBCSR}$ to endosteal medullary expansion strictly exceeds that of $\mathrm{SMI}$ by a factor of at least four:
+\begin{equation}
+  \frac{\left|\partial \ln \mathrm{HBCSR} / \partial \kappa\right|}{\left|\partial \ln \mathrm{SMI} / \partial \kappa\right|}
+  = \frac{4\kappa / (1 - \kappa^4)}{\kappa / (1 + \kappa^2)}
+  = \frac{4}{1 - \kappa^2} = \frac{4}{f_c} \ge 4.
+  \label{eq:elasticity_gain}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $1 - \kappa^4 = (1 - \kappa^2)(1 + \kappa^2)$, the area factor $(1 - \kappa^2)$ cancels identically in $r_g(\kappa)/r_g(0) = \sqrt{(1 - \kappa^4)/(1 - \kappa^2)} = \sqrt{1 + \kappa^2}$, giving Eqs.~\eqref{eq:med_rg}--\eqref{eq:med_smi}. In $\Phi = I/A^2$, the numerator scales by $(1 - \kappa^4)$ while the denominator scales by $(1 - \kappa^2)^2$, yielding $\Phi(\kappa)/\Phi(0) = (1 + \kappa^2)/(1 - \kappa^2) = (2 - f_c)/f_c$. Differentiating $\ln \mathrm{HBCSR}(\kappa) = \ln(1 + \kappa^2) - \ln(1 - \kappa^2) + \mathrm{const}$ and $\ln \mathrm{SMI}(\kappa) = -\frac{1}{2}\ln(1 + \kappa^2) + \mathrm{const}$ with respect to $\kappa$ yields $4\kappa/(1-\kappa^4)$ and $-\kappa/(1+\kappa^2)$, whose magnitude ratio simplifies identically to $4/(1-\kappa^2) = 4/f_c \ge 4$.
+\end{proof}
+
+Finally, to diagnose directional bending compliance in strongly anisotropic non-tubular elements ($\mathcal{A}_I = I_{\max}/I_{\min} \gg 1$), we define directional principal mobility bounds from $r_{g,\min} = \sqrt{I_{\min}/A}$ and $r_{g,\max} = \sqrt{I_{\max}/A}$:
+\begin{equation}
+  \mathrm{SMI}_{\max} = \frac{L/r_{g,\min}}{\lambda_{\mathrm{ref}}} = \mathrm{SMI}\sqrt{\frac{1 + \mathcal{A}_I}{2}}, \qquad
+  \mathrm{SMI}_{\min} = \frac{L/r_{g,\max}}{\lambda_{\mathrm{ref}}} = \mathrm{SMI}\sqrt{\frac{1 + \mathcal{A}_I^{-1}}{2}}.
+  \label{eq:directional_smi}
+\end{equation}
+For nearly circular shafts ($\mathcal{A}_I \approx 1$), $\mathrm{SMI}_{\min} \approx \mathrm{SMI} \approx \mathrm{SMI}_{\max}$; for thin flat blades ($\mathcal{A}_I \gg 1$), isotropic $I$ tracks the stiff in-plane axis $I_{\max}$, whereas $\mathrm{SMI}_{\max}$ exposes out-of-plane compliance.
+
+\section{Computational Morphometrics Pipeline and Open 3D Databases}
 \label{sec:pipeline}
 
-To compute $(L, A, I_{\min}, I_{\max}, I)$ reproducibly from arbitrary 3D osteological meshes without manual landmarking, we engineered a modular Python pipeline (\texttt{src/morphometrics/}) built on \texttt{trimesh}, \texttt{numpy}, and \texttt{pandas}.
-
-\subsection{Mesh Ingestion and PCA Anatomical Alignment}
+\subsection{Multi-Format Mesh Ingestion and Surface-Area-Weighted PCA Alignment}
 \label{sec:pca}
 
-The pipeline ingests watertight 3D triangulated surface meshes in both standard STL (\texttt{.stl}) and Wavefront OBJ (\texttt{.obj}) encodings. Because raw medical segmentations and digitized osteological scans arrive in arbitrary scanner coordinate frames, each mesh is canonically oriented via surface-area-weighted principal component analysis (PCA). Given triangular surface elements with centroids $\{\mathbf{x}_i\}_{i=1}^{N} \subset \mathbb{R}^3$ and positive face-area weights $w_i$ summing to $\sum_i w_i = 1$ (preventing triangulation-density bias), let $\bar{\mathbf{x}} = \sum_{i=1}^{N} w_i \mathbf{x}_i$. We assemble the symmetric covariance matrix
+The Python pipeline (\nolinkurl{src/morphometrics/}) ingests triangulated 3D bone meshes in STL (\texttt{.stl}), Wavefront OBJ (\texttt{.obj}), VTK XML PolyData (\texttt{.vtp}, parsed directly via our pure-Python loader \texttt{load\_vtp\_mesh} with meter-to-millimeter unit normalization), and PLY (\texttt{.ply}) formats. To guarantee invariance to arbitrary scanner frames and irregular triangulation densities, each mesh is canonically oriented by surface-area-weighted PCA over triangular face centroids $\{\mathbf{x}_i\}_{i=1}^{N}$ with normalized face-area weights $w_i$ ($\sum_i w_i = 1$) and centroid $\bar{\mathbf{x}} = \sum_i w_i \mathbf{x}_i$:
 \begin{equation}
   \mathbf{C} = \sum_{i=1}^{N} w_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\top = \mathbf{Q}\,\mathrm{diag}(\sigma_1^2, \sigma_2^2, \sigma_3^2)\,\mathbf{Q}^\top,
 \end{equation}
-with $\sigma_1^2 \ge \sigma_2^2 \ge \sigma_3^2$ and right-handed orthogonal frame $\mathbf{Q} = [\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3] \in \mathrm{SO}(3)$. Transforming all vertices via $\tilde{\mathbf{x}}_k = \mathbf{Q}^\top(\mathbf{x}_k - \bar{\mathbf{x}})$ aligns the longitudinal shaft axis with the primary coordinate (PC1) and places transverse cross-sections in the orthogonal (PC2--PC3) plane. Principal anatomical length is extracted directly as the longitudinal bounding extent along PC1:
-\begin{equation}
-  L = \max_{k} \tilde{z}_k - \min_{k} \tilde{z}_k.
-\end{equation}
-Because eigenvalues of $\mathbf{C}$ are strictly invariant under rigid rotations and translations $\mathbf{x} \mapsto \mathbf{R}\mathbf{x} + \mathbf{t}$ ($\mathbf{R}\in\mathrm{SO}(3)$), all downstream morphometric quantities are invariant to scan orientation.
+with $\sigma_1^2 \ge \sigma_2^2 \ge \sigma_3^2$ and $\mathbf{Q} = [\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3] \in \mathrm{SO}(3)$. Transforming vertices via $\tilde{\mathbf{x}}_k = \mathbf{Q}^\top(\mathbf{x}_k - \bar{\mathbf{x}})$ aligns PC1 with the anatomical longitudinal axis and yields principal length $L = \max_k \tilde{z}_k - \min_k \tilde{z}_k$.
 
-\subsection{Midshaft Orthogonal Slicing and Green's Theorem Moments}
+\subsection{Midshaft Slicing, Green's Theorem Moments, and Dual-Mode Cortical Physics}
 \label{sec:greens}
 
-Rather than relying on a single fragile plane at $50\%$ length---which may intersect local anatomical landmarks such as the deltoid tuberosity or nutrient foramina---the pipeline slices the PCA-aligned mesh orthogonally to $\mathbf{e}_1$ at multiple uniformly spaced stations across the central midshaft band ($45\%$--$55\%$ of $L$). Each plane--mesh intersection is projected onto the local 2D transverse frame, yielding one or more closed polygonal loops representing the periosteal exterior contour(s) and, for hollow tubular long bones, any interior endosteal medullary boundary loop(s).
-
-For any simple closed 2D polygon having ordered vertices $\{(x_k, y_k)\}_{k=0}^{m-1}$ with cyclic closure $(x_m, y_m) \equiv (x_0, y_0)$, Green's theorem converts area integrals over the enclosed region $\Omega$ into exact boundary sums~\cite{steger1996calculation}:
+Each PCA-aligned mesh is sliced orthogonally to $\mathbf{e}_1$ across the central midshaft band ($45\%$--$55\%$ of $L$). Intersection contours are projected into 2D polygons $\{(x_k, y_k)\}_{k=0}^{m-1}$, where Green's theorem computes exact area and origin-referenced second moments~\cite{steger1996calculation}:
 \begin{align}
   A_{\Omega} &= \frac{1}{2}\sum_{k=0}^{m-1} d_k, \qquad d_k \coloneqq x_k y_{k+1} - x_{k+1} y_k, \label{eq:greens_area} \\
-  \bar{x}_{\Omega} &= \frac{1}{6 A_{\Omega}}\sum_{k=0}^{m-1} (x_k + x_{k+1}) d_k, \qquad
-  \bar{y}_{\Omega} = \frac{1}{6 A_{\Omega}}\sum_{k=0}^{m-1} (y_k + y_{k+1}) d_k, \\
   I_{xx}^{(0)} &= \frac{1}{12}\sum_{k=0}^{m-1} (y_k^2 + y_k y_{k+1} + y_{k+1}^2) d_k, \quad
   I_{yy}^{(0)} = \frac{1}{12}\sum_{k=0}^{m-1} (x_k^2 + x_k x_{k+1} + x_{k+1}^2) d_k, \label{eq:greens_moments} \\
   I_{xy}^{(0)} &= \frac{1}{24}\sum_{k=0}^{m-1} (x_k y_{k+1} + 2 x_k y_k + 2 x_{k+1} y_{k+1} + x_{k+1} y_k) d_k.
 \end{align}
-For hollow cortical sections containing an interior medullary cavity $\Omega_{\mathrm{in}} \subset \Omega_{\mathrm{ext}}$, the net cortical area and origin-referenced moments are obtained cleanly by signed superposition ($A = A_{\mathrm{ext}} - A_{\mathrm{in}}$, $I_{\alpha\beta}^{(0)} = I_{\alpha\beta,\mathrm{ext}}^{(0)} - I_{\alpha\beta,\mathrm{in}}^{(0)}$), which corresponds naturally to counterclockwise exterior loops and clockwise hole loops. Translating to the net cortical centroid $(c_x, c_y)$ via the parallel-axis theorem gives the central inertia tensor:
-\begin{equation}
-  I_{xx} = I_{xx}^{(0)} - A c_y^2, \qquad
-  I_{yy} = I_{yy}^{(0)} - A c_x^2, \qquad
-  I_{xy} = I_{xy}^{(0)} - A c_x c_y.
-\end{equation}
-Diagonalizing this symmetric $2\times 2$ tensor yields the exact principal second moments of area:
-\begin{equation}
-  I_{\max,\min} = \frac{I_{xx} + I_{yy}}{2} \pm \sqrt{\left(\frac{I_{xx} - I_{yy}}{2}\right)^2 + I_{xy}^2},
-\end{equation}
-from which $I = \frac{1}{2}(I_{\min} + I_{\max}) = \frac{1}{2}(I_{xx} + I_{yy})$ is averaged over all clean midshaft slices. Notice that $I = \frac{1}{2}(I_{xx} + I_{yy}) = \frac{1}{2} J$ is strictly invariant under any 2D rotation within the transverse plane.
+Signed superposition subtracts interior endosteal loops when dual-surface cortical CT meshes are supplied, followed by parallel-axis translation to the centroid $(c_x, c_y)$ and $2\times 2$ inertia diagonalization yielding $I_{\min}$, $I_{\max}$, $I = \frac{1}{2}(I_{\min} + I_{\max})$, and $\mathcal{A}_I = I_{\max}/I_{\min}$.
 
-\subsection{Parametric Synthetic Validation Cohort and Empirical CT/Micro-CT Drop-In Protocol}
+Because most public full-skeleton 3D anatomical atlases distribute single-shell external subperiosteal surfaces without an explicit inner medullary mesh, \nolinkurl{analyzer.py} evaluates every bone in \textbf{two explicit modes}:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Mode 1 (\texttt{subperiosteal}):} Direct Green's theorem integration of the raw external 3D bone surface ($TA, I_{\mathrm{peri}}, f_c = 1.0$).
+  \item \textbf{Mode 2 (\texttt{ct\_cortical}):} Physiological load-bearing cortical section subtracting either true segmented endosteal loops (when present in the mesh) or bone-specific empirical human CT midshaft cortical area fractions ($f_c = CA/TA$, conformal cavity ratio $\kappa = \sqrt{1 - f_c}$ sourced from published pQCT/CT benchmarks: e.g., $f_c = 0.722$ femur, $0.720$ tibia/radius, $0.740$ fibula/ulna, $0.680$ humerus/metacarpal~III, $0.780$ clavicle, $0.386$ first metatarsal, $0.358$ seventh rib, and $1.00$ for trabecular-filled axial/flat elements).
+\end{enumerate}
+
+\subsection{Analytical Ground-Truth Unit Verification}
 \label{sec:validation}
 
-Before evaluating full anatomical cohorts, the pipeline is verified via automated unit tests (\texttt{pytest}, 11/11 tests passing) on synthetic primitive geometries with closed-form analytical solutions: (i)~solid circular cylinders ($A = \pi R^2$, $I = \frac{\pi}{4} R^4$), (ii)~hollow cortical tubes ($A = \pi(r_o^2 - r_i^2)$, $I = \frac{\pi}{4}(r_o^4 - r_i^4)$), and (iii)~anisotropic elliptical cortical tubes, subjected to arbitrary 3D $\mathrm{SO}(3)$ rotations and translations and serialized in both STL and OBJ formats. Analytical accuracy for $L$, $A$, $I_{\min}$, $I_{\max}$, and $I$ and machine-precision satisfaction of Theorem~\ref{thm:invariants} are verified automatically.
+Before evaluating real human anatomical databases, automated unit tests (\texttt{pytest}, 15/15 passing in \nolinkurl{src/morphometrics/test_morphometrics.py}) verify the pipeline on synthetic analytical primitives with exact closed-form solutions: solid circular cylinders ($A = \pi R^2$, $I = \frac{\pi}{4}R^4$), hollow cortical tubes ($A = \pi(r_o^2 - r_i^2)$, $I = \frac{\pi}{4}(r_o^4 - r_i^4)$), and anisotropic elliptical cortical tubes under arbitrary 3D $\mathrm{SO}(3)$ rotations and translations in both STL and OBJ encodings, alongside live multi-database invariance and reciprocity assertions.
 
-For transparent, privacy-free whole-skeleton benchmarking, we explicitly note that the evaluated dataset in Section~\ref{sec:results} is a \textbf{parametric synthetic osteological validation cohort} rather than patient-derived clinical CT imaging. A deterministic mesh generator (\nolinkurl{src/morphometrics/synthetic_bones.py}) constructs \NumBones{} watertight 3D bone meshes in millimeter coordinates spanning four canonical anatomical divisions: load-bearing and thoracic axial elements (\NumAxial{} elements, of which \NumAxialRef{} vertebral/sacral elements define $\mathcal{R}_{\mathrm{ax}}$), pectoral and pelvic girdles (\NumGirdle{} elements), upper limb bones (\NumUpperLimb{} elements), and lower limb bones (\NumLowerLimb{} elements). Long bones incorporate hollow cortical shafts with anatomically flared metaphyses and epiphyses, whereas vertebral bodies and flat girdle elements capture characteristic stocky or plate-like cross-sectional proportions. All extracted metrics are exported to the canonical shared schema \nolinkurl{data/skeletal_metrics.csv}.
+\subsection{Official Open 3D Human Bone Databases and Published Human CT Benchmarks}
+\label{sec:databases}
 
-\paragraph{Drop-In Protocol for Empirical Clinical CT and Micro-CT Cohorts.}
-Because the extraction engine operates purely on triangulated surface geometry without parametric priors, investigators can apply the identical codebase to segmented human, cadaveric, or comparative primate CT/micro-CT osteological cohorts with zero source modifications:
+A reproducible downloader and provenance logger (\nolinkurl{src/morphometrics/database_loader.py}, recording exact HTTPS URLs, SHA-256 hashes, FMA/mesh identifiers, face counts, and licenses in \nolinkurl{data/database_provenance.json}) ingested five independent empirical human datasets totaling \NumValidationRows{} summary database--element entries across \NumDatabases{} source/mode cohorts:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Segmentation and Watertight Export:} Segment cortical bone (capturing both periosteal and endosteal boundaries for hollow diaphyses) from clinical CT or micro-CT stacks (e.g., 3D Slicer, Materialise Mimics, or Amira) and export each skeletal element in millimeter units as a watertight \texttt{.stl} or \texttt{.obj} mesh.
-  \item \textbf{Subject-Level Metadata Manifest:} Map each mesh file to its \texttt{bone\_id}, \texttt{bone\_name}, canonical \texttt{region}, and \texttt{is\_axial\_ref} flag designating intact load-bearing vertebral/sacral reference elements for intra-subject normalization.
-  \item \textbf{Automated Morphometric Extraction:} Run the Python analyzer and index modules ({\small\nolinkurl{src/morphometrics/analyzer.py}} and {\small\nolinkurl{indices.py}}, or execute {\small\texttt{python -m}} {\small\nolinkurl{src.morphometrics.pipeline}}) to perform identical surface-area-weighted PCA alignment, $45\%$--$55\%$ midshaft slicing, Green's theorem contour moments, and $\mathrm{SMI}/\mathrm{SSI}/\mathrm{HBCSR}$ normalization, producing an identical 18-column CSV.
-  \item \textbf{Reproducible Manuscript and Visual Audit:} Pass the empirical CSV to the table generator ({\small\texttt{python}} {\small\nolinkurl{paper/generate_tables.py}} {\small\texttt{--csv}} {\small\texttt{<cohort.csv>}}) to regenerate all publication tables and morphospace figures automatically, or load the segmented STL/OBJ meshes and CSV directly into the WebGL viewer for interactive clinical inspection.
+  \item \textbf{BodyParts3D / Anatomography (Primary 17-Bone Full-Skeleton Atlas):} FMA-indexed adult human MRI anatomical meshes from the Database Center for Life Science (DBCLS, Japan; CC-BY-SA-2.1-JP~\cite{mitsuhashi2009bodyparts3d}). All \NumBones{} canonical elements (\texttt{cervical\_c4} through \texttt{metatarsal\_i}, 2,804--24,000 faces each; four high-polygon meshes quadric-error decimated via \texttt{pyfqmr} with $<0.04\%$ geometric deviation, total directory $10.58$~MB) are stored in \nolinkurl{data/meshes/*.stl} in anatomical Y-up millimeter coordinates with articulated MRI world poses preserved in \nolinkurl{data/database_provenance.json}.
+  \item \textbf{OpenSim / SimTK NMBL Musculoskeletal Geometry:} 15 individual adult human CT/laser-digitized \texttt{.vtp} bone meshes from the Stanford Neuromuscular Biomechanics Laboratory (\nolinkurl{opensim-org/opensim-models}, Apache-2.0/SimTK~\cite{delp2007opensim,rajagopal2016fullbody}), evaluated independently in both \texttt{ct\_cortical} and \texttt{subperiosteal} modes.
+  \item \textbf{Imperial College London 35-Adult Human MR Cohort:} 104 individual real adult lower-limb MR meshes ($n = \ImpFemurN$ right femora, $n = \ImpFemurN$ right tibiae, $n = \ImpFibulaN$ right fibulae; 22~males, 13~females, stature 155--193~cm; Zenodo \texttt{10.5281/zenodo.167808}, CC-BY-4.0~\cite{nolte2016nonlinear}), enabling direct subject-level quantification of inter-individual stature-variance cancellation.
+  \item \textbf{VerSe Uniformly Remeshed Vertebra Templates:} Loop-subdivided C4, T7, and L3 human vertebra meshes (Zenodo \texttt{10.5281/zenodo.22940731}, CC-BY-4.0~\cite{sekuboyina2021verse}) testing robustness to surface remeshing and triangulation topology.
+  \item \textbf{Published Human CT / pQCT Literature Benchmarks ({\small\nolinkurl{data/literature_ct_benchmarks.csv}}):} Nine canonical skeletal elements extracted verbatim from peer-reviewed human CT and pQCT studies: cervical/thoracic/lumbar vertebral bodies (Busscher et al.~\cite{busscher2010spine}, Panjabi et al.~\cite{panjabi1991cervical,panjabi1991thoracic}, Zhou et al.~\cite{zhou2000lumbar}), mid-thoracic seventh rib (Murach et al.~\cite{murach2017rib}, corroborated by Mohr et al.~\cite{mohr2007rib} and Kemper et al.~\cite{kemper2007rib}), humeral midshaft pQCT (Weatherholt et al.~\cite{weatherholt2015humeral}), radial diaphysis HR-pQCT/pQCT (Sventeckis et al.~\cite{sventeckis2024bone}, Wilks et al.~\cite{wilks2009pqct}), and femoral, tibial, and first-metatarsal 50\% midshaft pQCT controls (Macintosh and Stock~\cite{macintosh2019athletes}).
 \end{enumerate}
+
+Investigators wishing to evaluate new institutional CT or micro-CT cohorts simply export millimeter-scale \texttt{.stl}/\texttt{.obj} meshes with a short metadata manifest ({\small\texttt{bone\_id}}, {\small\texttt{region}}, {\small\texttt{is\_axial\_ref}}), run the extraction pipeline ({\small\texttt{python -m}} {\small\nolinkurl{src.morphometrics.pipeline}}), and regenerate all manuscript tables and figures automatically via {\small\texttt{python}} {\small\nolinkurl{paper/generate_tables.py}}.
 
 \section{Interactive Deformation Modeling and AI Dataset Synthesis}
 \label{sec:deformation}
 
-To bridge dimensionless structural analysis with clinical simulation and geometric machine learning, the computational ecosystem includes a 100\% local, zero-CDN WebGL biomechanics viewer (\texttt{web/viewer/}) built on vendored Three.js and deployed live via GitHub Pages. The viewer loads \texttt{data/\allowbreak{}skeletal\_\allowbreak{}metrics.csv} and every 3D bone mesh in \texttt{data/meshes/}, rendering the skeleton in either an articulated \emph{Anatomical View} or a side-by-side \emph{Comparative Lineup}, dynamically color-coded along continuous perceptual colormaps for $\mathrm{SMI}$, $\mathrm{SSI}$, or $\mathrm{HBCSR}$.
+To couple real-anatomy dimensionless biomechanics with interactive clinical exploration and synthetic AI dataset generation, our local, zero-CDN WebGL biomechanics viewer (\nolinkurl{web/viewer/}, built on vendored Three.js and deployed live via GitHub Pages) renders all \NumBones{} real anatomical BodyParts3D bone meshes in either an articulated MRI-posed \emph{Anatomical View} or a side-by-side \emph{Comparative Lineup}, dynamically color-coded by $\mathrm{SMI}$, $\mathrm{SSI}$, or $\mathrm{HBCSR}$. Selecting any bone displays its complete morphometric profile, principal bending anisotropy $\mathcal{A}_I = I_{\max}/I_{\min}$, database provenance (FMA ID and source license), and a live \textbf{Multi-Database \& Human CT Benchmark Comparison} card contrasting BodyParts3D, OpenSim NMBL, Imperial 35-MR, subperiosteal vs.\ CT-cortical modes, and published Human CT literature.
 
-\subsection{Parametric Osteological Deformity Operators}
-
-Interactive sliders apply three clinically grounded, reversible deformations to any selected bone (or the entire skeleton), parametrized by normalized longitudinal coordinate $s = (\tilde{z} - \tilde{z}_{\min}) / L \in [0, 1]$ along each mesh's principal axis:
-
-\begin{enumerate}[leftmargin=1.5em, itemsep=4pt]
-  \item \textbf{Shaft Bowing ($\beta \in [0, 0.40]$):} Models diaphyseal angular curvature seen in rickets, osteomalacia, Paget's disease, and osteogenesis imperfecta. Vertices experience a smooth half-sine transverse displacement vanishing at the proximal and distal articular ends ($s \in \{0, 1\}$):
-  \begin{equation}
-    \tilde{x}'(s) = \tilde{x} + \alpha_{\mathrm{bow}} \beta L \sin(\pi s),
-    \label{eq:bowing}
-  \end{equation}
-  where $\alpha_{\mathrm{bow}}$ sets maximum midshaft apex deflection proportional to $L$. Increasing $\beta$ induces eccentric axial bending moments and reduces straight-line chord span while altering apparent slenderness.
-
-  \item \textbf{Longitudinal Shortening ($\eta \in [0, 0.40]$):} Models limb-length discrepancy, epiphyseal growth arrest, and skeletal dysplasias such as achondroplasia via affine axial compression:
-  \begin{equation}
-    \tilde{z}' = \bar{z} + (1 - \eta)(\tilde{z} - \bar{z}) \implies L' = (1 - \eta) L.
-    \label{eq:shortening}
-  \end{equation}
-  At fixed cross-sectional geometry $(A, I)$, shortening scales slenderness linearly ($\lambda' = (1 - \eta)\lambda$), directly lowering $\mathrm{SMI}' = (1 - \eta)\mathrm{SMI}$ and raising $\mathrm{SSI}' = (1 - \eta)^{-1}\mathrm{SSI}$ while strictly preserving $\mathrm{SMI}'\cdot\mathrm{SSI}' = 1$.
-
-  \item \textbf{Cortical Thinning ($\tau \in [0, 0.60]$):} Models endosteal resorption and age-related osteoporotic bone loss. Visually, the diaphyseal cross-sectional profile attenuates smoothly over the midshaft envelope while the effective cortical area fraction shrinks as $f_c' = f_c(1 - \tau)$ (increasing the effective medullary radius ratio $\kappa' = \sqrt{1 - f_c'}$). Updating the hollow annular cross-sectional properties yields reduced cortical area $A'(\tau)$ and bending moment $I'(\tau)$:
-  \begin{equation}
-    A'(\tau) \propto 1 - (\kappa')^2, \qquad I'(\tau) \propto 1 - (\kappa')^4, \qquad r_g'(\tau) = \sqrt{\frac{I'(\tau)}{A'(\tau)}},
-    \label{eq:thinning}
-  \end{equation}
-  from which deformed indices $(\mathrm{SMI}', \mathrm{SSI}', \mathrm{HBCSR}')$ are recomputed instantaneously against the fixed healthy axial reference $(\lambda_{\mathrm{ref}}, A_{\mathrm{ref}}, I_{\mathrm{ref}})$, updating both the bone's 3D surface color and the side-by-side baseline-versus-deformed morphometric readout while preserving exact reciprocity $\mathrm{SMI}'\cdot\mathrm{SSI}' = 1$.
+Three reversible parametric deformity operators apply along normalized longitudinal coordinate $s = (\tilde{z} - \tilde{z}_{\min})/L \in [0, 1]$:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Shaft Bowing ($\beta \in [0, 0.40]$):} Smooth transverse half-sine displacement, $\tilde{x}'(s) = \tilde{x} + \alpha_{\mathrm{bow}} \beta L \sin(\pi s)$, vanishing at epiphyses ($s \in \{0, 1\}$), modeling rachitic, osteomalacic, or Pagetic angular bowing.
+  \item \textbf{Longitudinal Shortening ($\eta \in [0, 0.40]$):} Affine axial compression $L' = (1 - \eta)L$, scaling $\mathrm{SMI}' = (1 - \eta)\mathrm{SMI}$ and $\mathrm{SSI}' = (1 - \eta)^{-1}\mathrm{SSI}$ while modeling growth arrest or skeletal dysplasia.
+  \item \textbf{Cortical Thinning ($\tau \in [0, 0.60]$):} Progressive reduction of cortical area fraction $f_c' = f_c(1 - \tau)$ (expanding medullary ratio $\kappa' = \sqrt{1 - f_c'}$), dynamically attenuating $A'(\tau) \propto 1 - (\kappa')^2$ and $I'(\tau) \propto 1 - (\kappa')^4$ while recomputing $(\mathrm{SMI}', \mathrm{SSI}', \mathrm{HBCSR}')$ instantaneously with $\mathrm{SMI}'\cdot\mathrm{SSI}' = 1$ preserved.
 \end{enumerate}
-
-\subsection{Paired 3D Mesh and Label Export for AI Training}
-
-To support supervised and self-supervised geometric deep learning workflows (e.g., PointNet++, MeshCNN, or graph neural networks predicting osteoporotic fragility and developmental deformities), the viewer provides one-click export of: (i)~deformed 3D geometry serialized directly to STL or OBJ via client-side Three.js exporters, and (ii)~paired ground-truth CSV tables recording both healthy baseline descriptors and deformed labels ({\small\texttt{bowing\_\allowbreak{}pct}}, {\small\texttt{shortening\_\allowbreak{}pct}}, {\small\texttt{cortical\_\allowbreak{}thinning\_\allowbreak{}pct}}, {\small\texttt{deformed\_\allowbreak{}L\_\allowbreak{}mm}}, {\small\texttt{deformed\_\allowbreak{}A\_\allowbreak{}mm2}}, {\small\texttt{deformed\_\allowbreak{}I\_\allowbreak{}mm4}}, {\small\texttt{deformed\_\allowbreak{}SMI}}, {\small\texttt{deformed\_\allowbreak{}SSI}}, and {\small\texttt{deformed\_\allowbreak{}HBCSR}}). By systematically sampling the $(\beta, \eta, \tau)$ parameter cube across anatomical bones, investigators can rapidly generate balanced, privacy-free synthetic cohorts with exact biomechanical ground truth.
+One-click client-side exporters download deformed STL/OBJ meshes paired with 27-column ground-truth CSVs containing baseline descriptors, deformity parameters, and deformed indices to train 3D fracture-risk and dysplasia neural networks.
 
 \section{Results}
 \label{sec:results}
 
-\subsection{Axial Reference Baseline and Full-Skeleton Morphometrics}
+\subsection{Real Human Whole-Skeleton Morphometrics and Exact Invariant Verification}
+\label{sec:res_primary}
 
-Running the automated 3D morphometrics pipeline across all \NumBones{} synthetic skeletal meshes generated a complete quantitative atlas summarized in Table~\ref{tab:skeletal_metrics}. The \NumAxialRef{} load-bearing axial reference elements define a physiological baseline of $L_{\mathrm{ref}} = \RefL$~mm, $A_{\mathrm{ref}} = \RefA~\mathrm{mm}^2$, $I_{\mathrm{ref}} = \RefI~\mathrm{mm}^4$, radius of gyration $r_{g,\mathrm{ref}} = \RefRg$~mm, and reference slenderness $\lambda_{\mathrm{ref}} = \RefLambda$.
+Across the \NumBones{} real adult human bone meshes from BodyParts3D (CT-cortical mode, Table~\ref{tab:skeletal_metrics}), the \NumAxialRef{} complete axial reference elements (\texttt{cervical\_c4}, \texttt{thoracic\_t7}, \texttt{lumbar\_l3}, \texttt{sacrum}) define $L_{\mathrm{ref}} = \RefL$~mm, $A_{\mathrm{ref}} = \RefA~\mathrm{mm}^2$, $I_{\mathrm{ref}} = \RefI~\mathrm{mm}^4$, $r_{g,\mathrm{ref}} = \RefRg$~mm, and $\lambda_{\mathrm{ref}} = \RefLambda$ ($\WholeVertLambdaRef$). Anatomical length spans from \ShortestL~mm (\ShortestBone) to \LongestL~mm (\LongestBone), while $\mathrm{SMI}$ spans a \SMIDynamicRange-fold functional dynamic range from \MinSMIBone{} ($\mathrm{SMI} = \MinSMIVal$, $\mathrm{SSI} = \MaxSSIVal$) to \MaxSMIBone{} ($\mathrm{SMI} = \MaxSMIVal$, $\lambda = \MaxSMILambda$, $\mathrm{SSI} = \MinSSIVal$; Fig.~\ref{fig:ranking}).
 
-Across the entire skeleton, principal length spans from \ShortestL~mm (\ShortestBone) to \LongestL~mm (\LongestBone). Despite this wide dimensional span, dimensionless normalization cleanly organizes every bone onto a single interpretable mobility--stability continuum:
+Theorem~\ref{thm:invariants} holds identically to floating-point machine precision across all datasets:
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Peak Mobility:} \MaxSMIBone{} exhibits the highest Skeletal Mobility Index ($\mathrm{SMI} = \MaxSMIVal$, $\lambda = \MaxSMILambda$, $\mathrm{SSI} = \MinSSIVal$).
-  \item \textbf{Peak Stability:} \MinSMIBone{} exhibits the lowest mobility and highest Skeletal Stability Index ($\mathrm{SMI} = \MinSMIVal$, $\mathrm{SSI} = \MaxSSIVal$).
-  \item \textbf{Dynamic Range:} Overall $\mathrm{SMI}$ spans a \SMIDynamicRange-fold range from the stoutest axial element to the slenderest long shaft (Fig.~\ref{fig:ranking}).
+  \item Primary 17-bone atlas: $\max_i |\mathrm{SMI}_i \cdot \mathrm{SSI}_i - 1| =$ \MaxReciprocityErr{}; Buckingham-$\Pi$ stability closure error \MaxClosureErr{}; relative flexural closure error \MaxFlexuralClosureErr{}.
+  \item Full multi-database suite (\NumValidationRows{} rows across \NumDatabases{} source/mode cohorts): $\max_i |\mathrm{SMI}_i \cdot \mathrm{SSI}_i - 1| =$ \MaxRecipErrAllDB{}.
 \end{itemize}
+Figure~\ref{fig:tradeoff}(a) displays all \NumBones{} real human bones lying identically along $\mathrm{SMI}\cdot\mathrm{SSI} = 1$.
 
 \input{tables/skeletal_metrics_table.tex}
 
-\subsection{Verification of Exact Algebraic Invariants}
-
-Direct numerical evaluation across all \NumBones{} rows of \texttt{data/\allowbreak{}skeletal\_\allowbreak{}metrics.csv} confirms Theorem~\ref{thm:invariants} to floating-point machine precision:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item Exact reciprocity $\max_i |\mathrm{SMI}_i \cdot \mathrm{SSI}_i - 1| =$ \MaxReciprocityErr{} (column $\mathrm{SMI}\cdot\mathrm{SSI}$ in Table~\ref{tab:skeletal_metrics} equals $1.000000$ for every element).
-  \item Buckingham-$\Pi$ stability factorization $\max_i |\mathrm{SSI}_i - \sqrt{\mathrm{HBCSR}_i \cdot \mathrm{HBCSR}_{\mathrm{axial},i}}| =$ \MaxClosureErr{}.
-  \item Flexural--axial--shape relative closure: $\max_i \bigl|1 - \mathrm{HBCSR}_{\mathrm{axial},i}^2\,\mathrm{HBCSR}_i / \mathrm{HBCSR}_{\mathrm{flexural},i}\bigr| =$ \MaxFlexuralClosureErr{}.
-\end{itemize}
-Figure~\ref{fig:tradeoff}(a) visualizes all \NumBones{} skeletal elements lying identically on the theoretical reciprocity locus $\mathrm{SMI}\cdot\mathrm{SSI} = 1$ in log--log coordinates.
+Regionally (Table~\ref{tab:regional_summary} and Table~\ref{tab:comparative_ratios}), the axial reference subset clusters near unity ($\mathrm{SMI} = \MeanAxialRefSMI \pm \SDAxialRefSMI$, mean $\mathrm{SSI} = \MeanAxialRefSSI$), girdles occupy an intermediate transition ($\mathrm{SMI} = \MeanGirdleSMI \pm \SDGirdleSMI$), and appendicular limbs exhibit pronounced mobility specialization---averaging $\mathrm{SMI} = \MeanUpperSMI \pm \SDUpperSMI$ (\UpperToAxialSMIRatio$\times$ axial ref.) in the upper limb and $\mathrm{SMI} = \MeanLowerSMI \pm \SDLowerSMI$ (\LowerToAxialSMIRatio$\times$ axial ref.) in the lower limb, for an overall appendicular elevation of \AppendicularToAxialSMIRatio$\times$ over the axial reference subset.
 
 \input{tables/fig_tradeoff.tex}
-
-\subsection{Regional Stratification and Comparative Structural Ratios}
-
-Grouping the cohort by canonical anatomical region reveals strong, statistically coherent mechanical differentiation (Table~\ref{tab:regional_summary} and Fig.~\ref{fig:ranking}). The load-bearing axial reference subset clusters tightly around unity ($\mathrm{SMI} = \MeanAxialRefSMI \pm \SDAxialRefSMI$, mean $\mathrm{SSI} = \MeanAxialRefSSI$), whereas the complete axial group (which includes slender curved costal/sternal elements) averages $\mathrm{SMI} = \MeanAxialSMI \pm \SDAxialSMI$. Pectoral and pelvic girdle elements occupy an intermediate transitional band ($\mathrm{SMI} = \MeanGirdleSMI \pm \SDGirdleSMI$, mean $\mathrm{SSI} = \MeanGirdleSSI$), bridging the stable axial core and mobile free limbs.
-
-Appendicular limb bones display pronounced mobility specialization: upper limb bones average $\mathrm{SMI} = \MeanUpperSMI \pm \SDUpperSMI$ (\UpperToAxialSMIRatio$\times$ the axial reference mean), and lower limb bones average $\mathrm{SMI} = \MeanLowerSMI \pm \SDLowerSMI$ (\LowerToAxialSMIRatio$\times$ the axial reference mean). Combined across upper and lower extremities, appendicular limb elements exhibit a mean $\mathrm{SMI}$ elevation of \AppendicularToAxialSMIRatio$\times$ relative to the axial reference subset (Table~\ref{tab:comparative_ratios}).
-
 \input{tables/regional_summary_table.tex}
-
-Decomposing structural performance via the $\mathrm{HBCSR}$ family (Table~\ref{tab:comparative_ratios} and Fig.~\ref{fig:tradeoff}(b)) highlights a striking biomechanical phenomenon: while elongated limb bones experience steep declines in axial robusticity $\mathrm{HBCSR}_{\mathrm{axial}} \propto A/L^2$ and flexural robusticity $\mathrm{HBCSR}_{\mathrm{flexural}} \propto I/L^4$ compared with stout vertebrae, non-vertebral elements partially compensate through elevated cross-sectional shape efficiency $\mathrm{HBCSR} \propto I/A^2$ (spanning from $\MinHBCSRVal$ in \MinHBCSRBone{} up to $\MaxHBCSRVal$ in \MaxHBCSRBone{}). Mean shape efficiency rises from $\MeanAxialRefHBCSR$ in the solid axial reference subset to $\MeanUpperHBCSR$ in the upper limb and $\MeanLowerHBCSR$ in the lower limb, reflecting both hollow tubular cortical distribution in long shafts and planar blade eccentricity in girdle elements.
-
 \input{tables/comparative_ratios_table.tex}
-
 \input{tables/fig_bone_ranking.tex}
+
+\subsection{Multi-Database Concordance and Published Human CT Cross-Validation}
+\label{sec:res_validation}
+
+Cross-validating the pipeline across all five independent human osteological sources reveals strong concordance for dimensionless $\mathrm{SMI}$ alongside substantial cancellation of inter-database dimensional discrepancies (Table~\ref{tab:cross_database_validation} and Fig.~\ref{fig:ct_validation}(a)):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{BodyParts3D vs.\ OpenSim NMBL ($n = \BPvsOpenSimN$ shared real bones):} Despite $36.1\%$ mean absolute percentage error (MAPE) in raw cortical area $A$ and $\BPvsOpenSimMAPEI\%$ MAPE in raw bending moment $I$ (reflecting distinct cadaveric/MRI donors), axial-normalized $\mathrm{SMI}$ achieves Spearman $\rho = \BPvsOpenSimRho$ ($p = \BPvsOpenSimP$), log--log Pearson $r = \BPvsOpenSimR$, and $\mathrm{MAPE}_{\mathrm{SMI}} = \BPvsOpenSimMAPESMI\%$. Remarkably, the two independent whole-skeleton axial baselines agree to within \LambdaRefDiffPct\% ($\lambda_{\mathrm{ref}} = \WholeVertLambdaRef$ in BodyParts3D vs.\ $\OpenSimLambdaRef$ in OpenSim) despite $40\%$ raw $A_{\mathrm{ref}}$ and $46\%$ raw $I_{\mathrm{ref}}$ differences.
+  \item \textbf{BodyParts3D vs.\ Published Human CT/pQCT Literature ($n = 9$ elements):} Across all 9 benchmark elements, $\mathrm{SMI}$ achieves $\rho = \BPvsCTAllRho$ ($p = \BPvsCTAllP$) and log--log $r = \BPvsCTAllR$ (OpenSim vs.\ Human CT across $n = 8$: $\rho = \OpenSimvsCTRho$, $r_{\log} = \OpenSimvsCTR$). Evaluating the 6 non-axial limb and rib elements directly against verbatim living-human pQCT/CT benchmarks yields $\mathrm{MAPE}_{\mathrm{SMI}} = \BPvsCTNonAxialMAPESMI\%$, $\mathrm{MAPE}_L = \BPvsCTNonAxialMAPEL\%$, and $r_{\log} = \BPvsCTNonAxialR$---with close dimensional agreement on individual bones such as the humerus ($L = 309.7$ vs.\ $318.0$~mm, $CA = 227.1$ vs.\ $221.0~\mathrm{mm}^2$, $I = 8{,}195$ vs.\ $8{,}500~\mathrm{mm}^4$~\cite{weatherholt2015humeral}) and first metatarsal ($CA = 55.8$ vs.\ $56.5~\mathrm{mm}^2$, $I = 1{,}096$ vs.\ $1{,}094~\mathrm{mm}^4$~\cite{macintosh2019athletes}).
+\end{itemize}
+
+\input{tables/cross_database_validation_table.tex}
+
+\subsection{Inter-Individual Stature Cancellation (35 Adults) and Remeshing Invariance}
+\label{sec:res_imperial}
+
+Analyzing all \ImpTotalBones{} individual adult lower-limb MR meshes from the Imperial College London cohort ($n = \ImpFemurN$ femora, $n = \ImpFemurN$ tibiae, $n = \ImpFibulaN$ fibulae across 155--193~cm stature~\cite{nolte2016nonlinear}) directly tests size-invariance in a living human population. Raw bending second moment $I_{\mathrm{cort}}$ exhibits huge inter-individual coefficients of variation ($\mathrm{CV} = \ImpFemurCVI\%$ femur, $\ImpTibiaCVI\%$ tibia, $\ImpFibulaCVI\%$ fibula; cortical area $\mathrm{CV} = \ImpFemurCVA\%$--$27.3\%$). Converting to dimensionless $\mathrm{SMI}$ collapses inter-individual variance by \ImpTibiaCVFactor$\times$ to \ImpFemurCVFactor$\times$ down to $\mathrm{CV} = \ImpFemurCVSMI\%$ (femur, mean $CA = \ImpFemurCA~\mathrm{mm}^2$ matching Macintosh and Stock~\cite{macintosh2019athletes} living-adult pQCT controls at $345.8~\mathrm{mm}^2$ within $0.04\%$), $\ImpTibiaCVSMI\%$ (tibia, mean $\mathcal{A}_I = 2.18$ vs.\ $2.06$ pQCT), and $\ImpFibulaCVSMI\%$ (fibula). Similarly, evaluating the Loop-subdivided VerSe C4, T7, and L3 templates~\cite{sekuboyina2021verse} confirms low sensitivity to mesh topology and uniform remeshing ($\mathrm{SMI}$ difference $\VerSeMinDiff\%$--$\VerSeMaxDiff\%$).
+
+\subsection{Differential Medullary Sensitivity and Non-Tubular Structural Anomalies}
+\label{sec:res_medullary_anomalies}
+
+Comparing \texttt{subperiosteal} against \texttt{ct\_cortical} modes across all 10 tubular BodyParts3D bones confirms Theorem~\ref{thm:medullary} to $0.00\%$ analytical residual (Table~\ref{tab:cross_database_validation} and Fig.~\ref{fig:ct_validation}(b)):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Bounded $\mathrm{SMI}$ Shift:} Subtracting empirical medullary cavities shifts $\mathrm{SMI}$ by a mean of only $\TubularMeanSMIShift\%$ across all 10 tubular bones (range $\ClavicleSMIShift\%$ in thick-walled clavicle to $\RibSMIShift\%$ in thin-walled Rib~VII; mean $\TubularLimbSMIShift\%$ across major limb shafts), preserving whole-skeleton rank order almost identically ($\rho = \BPvsSubperiRho$, $r_{\log} = \BPvsSubperiR$).
+  \item \textbf{Divergent $\mathrm{HBCSR}$ Amplification:} Across the identical 10 bones, $\mathrm{HBCSR}$ amplifies by a mean of $+\TubularMeanHBCSRShift\%$ ($+\TubularLimbHBCSRShift\%$ across major limb shafts, $+\MTOneHBCSRShift\%$ in first metatarsal, and $+\RibHBCSRShift\%$ in thin-walled Rib~VII), degrading subperiosteal-vs-cortical $\mathrm{HBCSR}$ rank correlation to $\rho = 0.478$.
+  \item \textbf{Non-Tubular Anisotropy \& Neural-Arch Baseline Shift:} Complete 3D vertebrae and flat girdle plates exhibit extreme principal bending anisotropy ($\mathcal{A}_I = \ScapulaAnisotropy$ scapula, $\CFourAnisotropy$ C4, $\SacrumAnisotropy$ sacrum, $\LThreeAnisotropy$ L3, $\PelvisAnisotropy$ pelvis ilium; Table~\ref{tab:comparative_ratios}), inflating the whole-vertebra axial shape factor to $\Phi_{\mathrm{ref}} = \WholeVertPhiRef$ ($\SolidDiskPhiRatio\times$ a solid circular disk) and whole-vertebra $\lambda_{\mathrm{ref}} = \WholeVertLambdaRef$---a \WholeVsBodyLambdaRatio$\times$ elevation over clinical vertebral-body-only CT ($\lambda_{\mathrm{ref}} = \BodyOnlyLambdaRef$, $\Phi \approx 0.080$). Consequently, relative to whole-vertebra references, major hollow limb shafts register $\mathrm{HBCSR} = 0.35\text{--}0.39$ (despite intrinsic $\Phi = 0.143\text{--}0.160 \approx 1.8\text{--}2.0\times$ solid disk), whereas the solid planar scapula peaks at $\mathrm{HBCSR} = \MaxHBCSRVal$ ($\Phi = 1.075$, $13.5\times$ solid disk) and thin-walled Rib~VII reaches $\mathrm{HBCSR} = 1.12$.
+\end{itemize}
+
+\input{tables/fig_ct_validation.tex}
 
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Functional Trade-Offs Across Axial and Appendicular Architecture}
+Evaluating our dimensionless framework across four open human 3D repositories and peer-reviewed Human CT/pQCT literature reveals both striking biomechanical concordance and illuminating structural contrasts that refine how dimensionless indices should be applied in clinical orthopaedics and comparative osteology.
 
-The quantitative results in Tables~\ref{tab:skeletal_metrics}--\ref{tab:comparative_ratios} and Fig.~\ref{fig:tradeoff} demonstrate how human skeletal evolution navigates the two-dimensional Buckingham-$\Pi$ morphospace $(\mathrm{HBCSR}_{\mathrm{axial}}, \mathrm{HBCSR})$. Because $\mathrm{SSI} = \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$, vertebral bodies in the axial column maximize stability ($\mathrm{SSI} \gtrsim 1$) primarily through high $\mathrm{HBCSR}_{\mathrm{axial}}$: their short craniocaudal heights and broad transverse cross-sections yield low slenderness ratios ideally suited to sustaining repetitive compressive loads without elastic buckling~\cite{currey2002bones,martin2015skeletal}.
+\subsection{Concordance with Published Human CT Literature and Cross-Database Reproducibility}
 
-In the appendicular skeleton, evolutionary selection for stride length, manual reach, and rapid distal limb velocity demands high $\mathrm{SMI}$ (large $L/r_g$), which inevitably lowers $\mathrm{HBCSR}_{\mathrm{axial}}$ by orders of magnitude. To prevent catastrophic bending failure during locomotion or manipulation without incurring prohibitive metabolic and inertial mass penalties, long bones shift upward along the $\mathrm{HBCSR}$ axis in Fig.~\ref{fig:tradeoff}(b) by adopting thin-walled hollow tubular shafts ($\kappa > 0$), as predicted analytically by Eq.~\eqref{eq:annulus}. Notably, non-weight-bearing or paired accessory elements such as the fibula and forearm bones attain markedly higher $\mathrm{SMI}$ than primary bipedal load-bearing struts such as the femur and tibia, reflecting the classic division of mechanical labor between load transmission and muscular attachment/rotational articulation~\cite{ruff2000body,ruff2008biomechanical}.
+First, axial-normalized $\mathrm{SMI}$ and $\mathrm{SSI}$ reliably recover the canonical functional architecture of the human skeleton across completely independent donors, imaging modalities (MRI, CT, pQCT, laser digitization), and meshing pipelines. Between BodyParts3D and OpenSim NMBL, raw bending second moments $I$ differ by $\BPvsOpenSimMAPEI\%$ on average due to donor stature and robusticity differences, yet $\mathrm{SMI}$ agrees at $\rho = \BPvsOpenSimRho$ and $r_{\log} = \BPvsOpenSimR$ with axial reference slenderness matching within $\LambdaRefDiffPct\%$ ($\WholeVertLambdaRef$ vs.\ $\OpenSimLambdaRef$). Against living-adult clinical pQCT/CT benchmarks across the 6 non-axial limb and rib elements~\cite{murach2017rib,weatherholt2015humeral,sventeckis2024bone,wilks2009pqct,macintosh2019athletes}, automated BodyParts3D extraction achieves $\mathrm{MAPE}_{\mathrm{SMI}} = \BPvsCTNonAxialMAPESMI\%$ and $\mathrm{MAPE}_L = \BPvsCTNonAxialMAPEL\%$ ($r_{\log} = \BPvsCTNonAxialR$).
 
-\subsection{Clinical, Orthopedic, and Paleoanthropological Implications}
+Equally compelling is the population-level size cancellation observed across the 35 living adults (155--193~cm) in the Imperial College London MR cohort~\cite{nolte2016nonlinear}. Whereas dimensional $I_{\mathrm{cort}}$ varies by $\ImpFemurCVI\%$--$\ImpFibulaCVI\%$ CV across normal healthy individuals, dimensionless $\mathrm{SMI}$ collapses inter-individual dispersion \ImpTibiaCVFactor$\times$--\ImpFemurCVFactor$\times$ down to $\ImpFemurCVSMI\%$--$\ImpTibiaCVSMI\%$ CV without requiring body-mass estimates or stature regressions. Functionally, the real-anatomy hierarchy mirrors mechanical specialization: load-bearing cervical, thoracic, and lumbar vertebrae cluster near $\mathrm{SMI} \approx 0.8\text{--}1.3$ ($\mathrm{SSI} \approx 0.8\text{--}1.2$), pelvic and pectoral girdles form an intermediate transition ($\mathrm{SMI} = 1.5\text{--}2.3$, except the slender strut-like clavicle at $7.18$), primary bipedal load-bearing struts (tibia $8.49$, femur $9.52$) maintain lower mobility than paired/accessory shafts (radius $10.75$, ulna $11.67$, fibula $16.87$), and short distal load-bearing elements (first metatarsal $2.38$, third metacarpal $4.51$) balance leverage with axial impact resistance~\cite{ruff2000body,ruff2008biomechanical}.
 
-A dimensionless, scale-invariant index system offers immediate utility across multiple applied domains:
-\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Osteoporosis and Fragility Screening:} Endosteal resorption during aging thins the cortical wall ($\kappa \to 1^-$), simultaneously elevating cross-sectional shape efficiency $\mathrm{HBCSR} \propto (1+\kappa^2)/(1-\kappa^2)$ while eroding cortical area $A$ and absolute bending rigidity $I$~\cite{currey2002bones,frost2003bone}. Tracking $(\mathrm{HBCSR}_{\mathrm{axial}}, \mathrm{HBCSR}, \mathrm{SMI})$ jointly distinguishes healthy periosteal expansion from pathological endosteal thinning---which can trigger local shell buckling despite moderate $\mathrm{SSI}$~\cite{mayhew2005relation}.
-  \item \textbf{Orthopedic Implant and Deformity Assessment:} Congenital and metabolic deformities such as rachitic femoral bowing or limb-length dysplasia directly perturb $\mathrm{SMI}$ and $\mathrm{SSI}$. Because our indices are normalized to each patient's own axial reference baseline, they enable intra-subject monitoring across pediatric growth without confounding height changes.
-  \item \textbf{Paleoanthropology and Comparative Morphology:} Fossil hominins and non-human primates exhibit profound variation in body stature and ecogeographic body proportions~\cite{ruff2000body,stock2007which}. Because $\mathrm{SMI}$, $\mathrm{SSI}$, and $\mathrm{HBCSR}$ require no external body-mass regression equations, they provide an unbiased dimensionless signature of arboreal mobility versus terrestrial bipedal stability directly from 3D surface or micro-CT meshes.
-  \item \textbf{Synthetic AI Training Corpora:} Coupling exact analytical morphometrics with interactive WebGL parametric deformation solves the labeled-data bottleneck for 3D skeletal deep learning, enabling systematic out-of-distribution stress testing under controlled bowing, shortening, and cortical thinning regimes.
+\subsection{Differential Medullary Sensitivity: Physical Explanation of Surface Scans vs.\ Clinical CT}
+
+Second, Theorem~\ref{thm:medullary} and Fig.~\ref{fig:ct_validation}(b) provide an exact, closed-form physical explanation for a long-standing empirical observation in skeletal anthropology and bioengineering. Prior comparative studies~\cite{stock2007which,sparacello2010medullary,davies2012laser,macintosh2013periosteal} noted empirically that external periosteal contours from 3D laser scans closely track CT-derived diaphyseal bending metrics in healthy limbs yet fail when medullary cavities expand substantially. Our derivation shows \emph{why}: in the radius of gyration $r_g = \sqrt{I/A}$ and therefore in $\mathrm{SMI}$ and $\mathrm{SSI}$, the cortical area factor $(1 - \kappa^2)$ cancels identically, leaving only $\sqrt{1 + \kappa^2} \in [1, \sqrt{2})$. Thus, omitting the medullary canal introduces a strictly bounded, predictable error ($-9.5\%$ to $-13.0\%$ across major limb shafts, never exceeding $-29.3\%$ even for an infinitesimally thin shell), preserving whole-skeleton rank order at $\rho = \BPvsSubperiRho$.
+
+By stark contrast, $\mathrm{HBCSR} \propto I/A^2$ squares cortical area in the denominator, turning cancellation into hyperbolic amplification: $(1+\kappa^2)/(1-\kappa^2) = (2-f_c)/f_c$. Its log-sensitivity to endosteal expansion is strictly $4/f_c \ge 4$ times larger than that of $\mathrm{SMI}$ ($\approx 5.6\times$ in healthy femora and $>10\times$ in thin-walled ribs and metatarsals), explaining our empirical $+77.3\%$ jump in major limb shafts and $+318\%$--$+359\%$ surge in the first metatarsal and seventh rib. This asymmetry creates a clear operational guideline:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Surface-Only 3D Archives (Museum, Forensic, Optical, MRI Surface Atlases):} $\mathrm{SMI}$ and $\mathrm{SSI}$ can be computed robustly from external subperiosteal geometry alone, with a small, analytically correctable bias.
+  \item \textbf{Clinical Osteoporosis and Endosteal Resorption Screening:} $\mathrm{HBCSR}$ \emph{must} be measured from dual-surface CT/pQCT/micro-CT capturing the endosteal boundary---where its $\ge 4/f_c$ sensitivity gain makes joint tracking of $(\mathrm{HBCSR}_{\mathrm{axial}}, \mathrm{HBCSR}, \mathrm{SMI})$ a sharp dimensionless detector of endosteal thinning and local shell-buckling risk~\cite{currey2002bones,frost2003bone,mayhew2005relation}.
+\end{itemize}
+
+\subsection{Contrasting Empirical Findings: Non-Tubular Anisotropy and the Neural-Arch Axial Reference Shift}
+
+Third, candid evaluation on real 3D human meshes exposed two important structural phenomena where idealized beam expectations diverge from complex anatomy and must be explicitly managed:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Whole-Vertebra Neural Arch vs.\ Clinical Vertebral-Body-Only Reference Shift:} Standard clinical spine CT morphometry~\cite{panjabi1991cervical,panjabi1991thoracic,panjabi1992lumbar,zhou2000lumbar,busscher2010spine} measures isolated anterior vertebral centra (elliptical trabecular cylinders with $\mathcal{A}_I = 1.22\text{--}1.64$, $\Phi \approx 0.080\text{--}0.082$, and $\lambda_{\mathrm{ref}} = \BodyOnlyLambdaRef$). In contrast, automated PCA slicing of \emph{complete} 3D vertebrae (BodyParts3D and OpenSim) includes posterior pedicles, laminae, and transverse/spinous processes spanning wider bounding extents ($L$ inflated $2\text{--}3\times$) and shifting bone mass far from the neutral axis ($\mathcal{A}_I = 16.4\text{--}23.4$, $\Phi_{\mathrm{ref}} = \WholeVertPhiRef = \SolidDiskPhiRatio\times$ a solid disk, $\lambda_{\mathrm{ref}} = \WholeVertLambdaRef$). This \WholeVsBodyLambdaRatio$\times$ baseline shift explains both the apparent all-9 CT MAPE ($34.0\%$ vs.\ $\BPvsCTNonAxialMAPESMI\%$ on limbs/rib) and why hollow limb shafts ($\Phi = 0.143\text{--}0.160$) register $\mathrm{HBCSR} = 0.35\text{--}0.39 < 1$ when normalized to whole-vertebra $\Phi_{\mathrm{ref}}$, even though their intrinsic shape efficiency $\Phi$ is nearly double that of a solid vertebral centrum! Consequently, comparative protocols should standardize axial normalization either consistently to \emph{whole-vertebra 3D meshes} (inter-atlas studies) or to \emph{segmented vertebral centra} (clinical CT cohorts), and always report raw $\Phi = I/A^2$ alongside $\mathrm{HBCSR}$.
+  \item \textbf{Flat-Plate and Curved-Shell Geometry Beyond Euler--Bernoulli Beams:} In flat girdle plates such as the scapula ($\mathcal{A}_I = \ScapulaAnisotropy$, $\Phi = 1.075$, $\mathrm{HBCSR} = \MaxHBCSRVal$) and iliac blade ($\mathcal{A}_I = \PelvisAnisotropy$), high $\Phi$ arises from thin-plate aspect ratio (Eq.~\eqref{eq:plate}) rather than tubular hollowing. Because isotropic $I = \frac{1}{2}(I_{\min} + I_{\max})$ is dominated by in-plane stiffness $I_{\max}$, reporting $\mathcal{A}_I$ and directional bounds $(\mathrm{SMI}_{\min}, \mathrm{SMI}_{\max})$ via Eq.~\eqref{eq:directional_smi} (e.g., scapular $\mathrm{SMI}_{\max} = 1.52\sqrt{38.6/2} = 6.67$ out-of-plane vs.\ $\mathrm{SMI}_{\min} = 1.09$ in-plane) prevents misinterpreting plate eccentricity as tubular cortical efficiency. Similarly, strongly curved ribs~\cite{mohr2007rib,kemper2007rib,murach2017rib} and clavicles exhibit chord-to-arc shortening under straight-axis PCA slicing, motivating future centerline-fitted curved-beam slicing.
 \end{enumerate}
 
-\subsection{Limitations and Future Work}
+\subsection{Clinical Translation and Methodological Limitations}
 
-Several simplifying assumptions define clear avenues for future extension. First, the current formulation evaluates purely geometric cross-sectional moments under an implicit homogeneous, isotropic bone tissue modulus $E$. Incorporating quantitative CT (qCT) voxel-level bone mineral density (BMD) to compute density-weighted flexural rigidity $EI = \int_\Omega E(x, y) y^2\,dA$ will directly account for trabecular porosity and osteoporotic mineralization gradients~\cite{martin2015skeletal,ruff2018biomechanical}. Second, midshaft sampling over $45\%$--$55\%$ of $L$ captures diaphyseal bending behavior cleanly in long bones and vertebral centra, but complex multi-planar elements such as the scapula and iliac blade exhibit strong longitudinal curvature and non-uniform cross-sections; future versions will compute full-length profiles $\lambda(s)$ and $\mathrm{HBCSR}(s)$ integrated across $20\%$--$80\%$ of $L$. Third, while the present \NumBones-bone parametric synthetic cohort provides an exact, privacy-free validation benchmark with known analytical ground truth, applying the drop-in protocol of Section~\ref{sec:validation} to multi-center clinical CT cohorts (e.g., segmented healthy vs.\ osteoporotic adult skeletons) will establish population reference percentiles and fracture-prediction thresholds.
+Beyond comparative osteology and osteoporosis screening, axial-normalized $(\mathrm{SMI}, \mathrm{SSI}, \mathrm{HBCSR})$ enables longitudinal pediatric deformity tracking (e.g., rachitic bowing, achondroplastic shortening) without stature confounding, while the open WebGL deformation simulator supplies balanced, privacy-free 3D mesh/CSV corpora for orthopaedic geometric deep learning.
+
+Key limitations define concrete next steps. First, while the Imperial 35-adult MR cohort and published CT benchmarks span living human biological variability across both sexes, BodyParts3D and OpenSim each represent single reference adult anatomies; full clinical deployment requires multi-center, age- and sex-stratified qCT cohorts with paired dual-surface periosteal/endosteal segmentations rather than conformal empirical $f_c$ priors. Second, purely geometric moments assume a homogeneous isotropic tissue modulus $E$; weighting cross-sectional integration by calibrated qCT Hounsfield-unit bone mineral density ($EI = \int_\Omega E(x, y)y^2\,dA$) will directly capture trabecular bone loss and regional cortical mineralization~\cite{martin2015skeletal,ruff2018biomechanical}. Third, extending midshaft $45\%$--$55\%$ sampling to full-diaphysis centerline profiles ($\lambda(s), \Phi(s), \mathcal{A}_I(s)$ across $20\%$--$80\%$ of $L$) will capture metaphyseal flaring, curved ribs, and focal stress risers.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We introduced a mathematically closed, dimensionless biomechanics framework---comprising the Skeletal Mobility Index ($\mathrm{SMI}$), Skeletal Stability Index ($\mathrm{SSI}$), and Human Bone Comparative Structural Ratio family ($\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, $\mathrm{HBCSR}_{\mathrm{flexural}}$)---grounded in Buckingham-$\Pi$ dimensional analysis and normalized to the load-bearing axial skeleton. We proved exact mobility--stability reciprocity ($\mathrm{SMI}\cdot\mathrm{SSI} \equiv 1$) and Buckingham-$\Pi$ structural closure ($\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$), implemented an automated rotation-invariant 3D mesh morphometrics pipeline, and paired it with an interactive browser-based osteological deformation simulator for AI dataset synthesis. Across \NumBones{} human skeletal elements, the framework cleanly resolves the axial-to-appendicular mobility gradient (\AppendicularToAxialSMIRatio$\times$ appendicular elevation and \SMIDynamicRange-fold dynamic range) while satisfying all theoretical invariants to machine precision (\MaxReciprocityErr{}). Together, these tools establish a reproducible computational foundation for comparative osteology, clinical deformity modeling, and biomechanically grounded medical AI.
+We formulated and empirically cross-validated a mathematically closed dimensionless skeletal biomechanics framework---$\mathrm{SMI}$, $\mathrm{SSI}$, and the $\mathrm{HBCSR}$ family---across four open human 3D osteological databases (BodyParts3D, OpenSim NMBL, Imperial College 35-adult MR cohort, and VerSe) and nine verbatim peer-reviewed Human CT/pQCT benchmarks. All \NumValidationRows{} evaluated database--element entries obey exact reciprocity ($\mathrm{SMI}\cdot\mathrm{SSI} = 1$, max error \MaxRecipErrAllDB{}). Dimensionless normalization achieves $\rho = \BPvsOpenSimRho$ cross-database concordance, $\BPvsCTNonAxialMAPESMI\%$ MAPE against living-human limb/rib CT, and \ImpTibiaCVFactor$\times$--\ImpFemurCVFactor$\times$ reduction in stature-driven variance across 35 adults. By proving and empirically confirming our Differential Medullary Sensitivity Theorem ($\TubularMeanSMIShift\%$ bounded $\mathrm{SMI}$ shift vs.\ $+\TubularMeanHBCSRShift\%$ $\mathrm{HBCSR}$ amplification) and candidly quantifying neural-arch reference offsets and flat-plate anisotropy, this work provides a rigorous, reproducible, and clinically actionable foundation for computational osteology and 3D orthopaedic AI.
 
 % ============================================================================
 % Mandatory Wiley End-Matter Sections
@@ -443,16 +446,16 @@ We introduced a mathematically closed, dimensionless biomechanics framework---co
 \textbf{Seemab Mehmood:} Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Data Curation, Writing -- Original Draft, Writing -- Review \& Editing, Visualization, Supervision, Project Administration.
 
 \section*{Acknowledgments and Funding}
-The author acknowledges the open-source scientific Python (\texttt{trimesh}, \texttt{numpy}, \texttt{pandas}, \texttt{shapely}) and WebGL (\texttt{Three.js}) communities whose tools enabled this reproducible biomechanics workbench. This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+The author gratefully acknowledges the open-science contributors of BodyParts3D/Anatomography (DBCLS, Japan; CC-BY-SA-2.1-JP), OpenSim/SimTK (Stanford NMBL; Apache-2.0), the Imperial College London 35-adult lower-limb MR dataset (Nolte et al., Zenodo CC-BY-4.0), and the VerSe spine segmentation benchmark (CC-BY-4.0), as well as the \texttt{trimesh}, \texttt{numpy}, \texttt{scipy}, \texttt{shapely}, and \texttt{Three.js} communities. This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 
 \section*{Conflict of Interest Statement}
 The author declares no conflicts of interest or competing financial interests related to the subject matter or materials discussed in this manuscript.
 
 \section*{Ethics Statement}
-This study relies exclusively on mathematically defined analytical primitives and parametric synthetic 3D osteological meshes generated programmatically. No human participants, cadaveric specimens, animal subjects, or patient-identifiable clinical imaging data were involved; consequently, institutional review board (IRB) approval and informed consent were not required.
+All 3D human skeletal surface meshes and CT/pQCT morphometric reference values analyzed in this study were obtained exclusively from publicly archived, de-identified open-access repositories (BodyParts3D, OpenSim/SimTK, Zenodo CC-BY-4.0 MR/VerSe datasets) and published aggregate summary tables in peer-reviewed journals. No new human participants, cadaveric specimens, animal subjects, or private patient imaging records were recruited or accessed; therefore, institutional review board (IRB) approval and informed consent were not required.
 
 \section*{Data and Code Availability Statement}
-All Python morphometrics source code (\nolinkurl{src/morphometrics/}), synthetic watertight 3D bone meshes (\nolinkurl{data/meshes/}), benchmark metric tables (\nolinkurl{data/skeletal_metrics.csv}), automated LaTeX table/figure generation scripts (\nolinkurl{paper/generate_tables.py}), and the standalone WebGL 3D deformity viewer (\nolinkurl{web/viewer/}) are openly available under permissive licenses (MIT for code, CC-BY-4.0 for synthetic meshes and CSV data) at the GitHub repository: \url{\RepoURL}. The live interactive 3D skeletal biomechanics viewer is deployed via GitHub Pages at: \url{\LiveViewerURL}.
+All Python morphometrics and multi-database validation code (\nolinkurl{src/morphometrics/}), curated real anatomical 3D bone meshes (\nolinkurl{data/meshes/}), complete database provenance logs with URLs and SHA-256 checksums (\nolinkurl{data/database_provenance.json}), benchmark tables (\nolinkurl{data/skeletal_metrics.csv}, \nolinkurl{data/multi_database_validation.csv}, \nolinkurl{data/literature_ct_benchmarks.csv}), automated LaTeX table/figure scripts (\nolinkurl{paper/generate_tables.py}), and the standalone WebGL 3D deformity viewer (\nolinkurl{web/viewer/}) are openly available under MIT (code) and CC-BY-SA-2.1-JP / CC-BY-4.0 (meshes and derived datasets, per upstream attributions) at the GitHub repository: \url{\RepoURL}. The live interactive 3D human skeleton viewer is deployed via GitHub Pages at: \url{\LiveViewerURL}.
 
 \begin{singlespace}
 \begin{thebibliography}{99}
@@ -472,8 +475,14 @@ R.~B.~Martin, D.~B.~Burr, N.~A.~Sharkey, and D.~P.~Fyhrie, \emph{Skeletal Tissue
 \bibitem{biewener2005biomechanical}
 A.~A.~Biewener, ``Biomechanical consequences of scaling,'' \emph{Journal of Experimental Biology}, vol.~208, no.~9, pp.~1665--1676, 2005.
 
+\bibitem{ruff1983pecos}
+C.~B.~Ruff and W.~C.~Hayes, ``Cross-sectional geometry of Pecos Pueblo femora and tibiae---A biomechanical investigation: I. Method and general patterns of variation,'' \emph{American Journal of Physical Anthropology}, vol.~60, no.~3, pp.~359--381, 1983, doi: \nolinkurl{10.1002/ajpa.1330600308}.
+
 \bibitem{ruff2000body}
-C.~B.~Ruff, ``Body size, body shape, and long bone strength in modern humans,'' \emph{Journal of Human Evolution}, vol.~38, no.~2, pp.~269--290, 2000.
+C.~B.~Ruff, ``Body size, body shape, and long bone strength in modern humans,'' \emph{Journal of Human Evolution}, vol.~38, no.~2, pp.~269--290, 2000, doi: \nolinkurl{10.1006/jhev.1999.0322}.
+
+\bibitem{ruff2006wolff}
+C.~B.~Ruff, B.~M.~Holt, and E.~Trinkaus, ``Who's afraid of the big bad Wolff?: `Wolff's law' and bone functional adaptation,'' \emph{American Journal of Physical Anthropology}, vol.~129, no.~4, pp.~484--498, 2006, doi: \nolinkurl{10.1002/ajpa.20371}.
 
 \bibitem{ruff2008biomechanical}
 C.~B.~Ruff, ``Biomechanical analyses of archaeological human skeletons,'' in \emph{Biological Anthropology of the Human Skeleton}, 2nd~ed., M.~A.~Katzenberg and S.~R.~Saunders, Eds. Hoboken, NJ: Wiley-Liss, 2008, pp.~183--206.
@@ -482,7 +491,19 @@ C.~B.~Ruff, ``Biomechanical analyses of archaeological human skeletons,'' in \em
 C.~B.~Ruff, Ed., \emph{Skeletal Variation and Adaptation in Europeans: Upper Paleolithic to the Twentieth Century}. Hoboken, NJ: Wiley-Blackwell, 2018.
 
 \bibitem{stock2007which}
-J.~T.~Stock and C.~N.~Shaw, ``Which measures of diaphyseal robusticity are robust? A comparison of external methods of quantifying the strength of long bone diaphyses to cross-sectional geometric properties,'' \emph{American Journal of Physical Anthropology}, vol.~134, no.~3, pp.~412--423, 2007.
+J.~T.~Stock and C.~N.~Shaw, ``Which measures of diaphyseal robusticity are robust? A comparison of external methods of quantifying the strength of long bone diaphyses to cross-sectional geometric properties,'' \emph{American Journal of Physical Anthropology}, vol.~134, no.~3, pp.~412--423, 2007, doi: \nolinkurl{10.1002/ajpa.20686}.
+
+\bibitem{sparacello2010medullary}
+V.~S.~Sparacello and O.~M.~Pearson, ``The importance of accounting for the area of the medullary cavity in cross-sectional geometry: A test based on the femoral midshaft,'' \emph{American Journal of Physical Anthropology}, vol.~143, no.~4, pp.~612--624, 2010, doi: \nolinkurl{10.1002/ajpa.21361}.
+
+\bibitem{davies2012laser}
+T.~G.~Davies, C.~N.~Shaw, and J.~T.~Stock, ``A test of a new method and software for the rapid estimation of cross-sectional geometric properties of long bone diaphyses from 3D laser surface scans,'' \emph{Archaeological and Anthropological Sciences}, vol.~4, no.~4, pp.~277--290, 2012, doi: \nolinkurl{10.1007/s12520-012-0101-8}.
+
+\bibitem{macintosh2013periosteal}
+A.~A.~Macintosh, T.~G.~Davies, T.~M.~Ryan, C.~N.~Shaw, and J.~T.~Stock, ``Periosteal versus true cross-sectional geometry: A comparison along humeral, femoral, and tibial diaphyses,'' \emph{American Journal of Physical Anthropology}, vol.~150, no.~3, pp.~442--452, 2013, doi: \nolinkurl{10.1002/ajpa.22218}.
+
+\bibitem{macintosh2019athletes}
+A.~A.~Macintosh and J.~T.~Stock, ``Intensive terrestrial or marine locomotor strategies are associated with inter- and intra-limb bone functional adaptation in living female athletes,'' \emph{American Journal of Physical Anthropology}, vol.~168, no.~3, pp.~566--581, 2019, doi: \nolinkurl{10.1002/ajpa.23773}.
 
 \bibitem{frost2003bone}
 H.~M.~Frost, ``Bone's mechanostat: A 2003 update,'' \emph{The Anatomical Record Part A}, vol.~275A, no.~2, pp.~1081--1101, 2003.
@@ -498,6 +519,54 @@ C.~Steger, ``On the calculation of arbitrary moments of polygons,'' Technical Re
 
 \bibitem{mayhew2005relation}
 P.~M.~Mayhew, C.~D.~Thomas, J.~G.~Clement, N.~Loveridge, T.~J.~Beck, W.~Bonfield, C.~J.~Burgoyne, and J.~Reeve, ``Relation between age, femoral neck cortical stability, and hip fracture risk,'' \emph{The Lancet}, vol.~366, no.~9480, pp.~129--135, 2005.
+
+\bibitem{panjabi1991cervical}
+M.~M.~Panjabi, J.~Duranceau, V.~Goel, T.~Oxland, and K.~Takata, ``Cervical human vertebrae: Quantitative three-dimensional anatomy of the middle and lower regions,'' \emph{Spine}, vol.~16, no.~8, pp.~861--869, 1991, doi: \nolinkurl{10.1097/00007632-199108000-00001}.
+
+\bibitem{panjabi1991thoracic}
+M.~M.~Panjabi, K.~Takata, V.~Goel, D.~Federico, T.~Oxland, J.~Duranceau, and M.~Krag, ``Thoracic human vertebrae: Quantitative three-dimensional anatomy,'' \emph{Spine}, vol.~16, no.~8, pp.~888--901, 1991, doi: \nolinkurl{10.1097/00007632-199108000-00006}.
+
+\bibitem{panjabi1992lumbar}
+M.~M.~Panjabi, V.~Goel, T.~Oxland, K.~Takata, J.~Duranceau, M.~Krag, and M.~Price, ``Human lumbar vertebrae: Quantitative three-dimensional anatomy,'' \emph{Spine}, vol.~17, no.~3, pp.~299--306, 1992, doi: \nolinkurl{10.1097/00007632-199203000-00010}.
+
+\bibitem{zhou2000lumbar}
+S.~H.~Zhou, I.~D.~McCarthy, A.~H.~McGregor, R.~R.~H.~Coombs, and S.~P.~F.~Hughes, ``Geometrical dimensions of the lower lumbar vertebrae---analysis of data from digitised CT images,'' \emph{European Spine Journal}, vol.~9, no.~3, pp.~242--248, 2000, doi: \nolinkurl{10.1007/s005860000140}.
+
+\bibitem{busscher2010spine}
+I.~Busscher, J.~J.~W.~Ploegmakers, G.~J.~Verkerke, and A.~G.~Veldhuizen, ``Comparative anatomical dimensions of the complete human and porcine spine,'' \emph{European Spine Journal}, vol.~19, no.~7, pp.~1104--1114, 2010, doi: \nolinkurl{10.1007/s00586-010-1326-9}.
+
+\bibitem{mohr2007rib}
+M.~Mohr, E.~Abrams, C.~Engel, W.~B.~Long, and M.~Bottlang, ``Geometry of human ribs pertinent to orthopedic chest-wall reconstruction,'' \emph{Journal of Biomechanics}, vol.~40, no.~6, pp.~1310--1317, 2007, doi: \nolinkurl{10.1016/j.jbiomech.2006.05.017}.
+
+\bibitem{kemper2007rib}
+A.~R.~Kemper, C.~McNally, C.~A.~Pullins, L.~J.~Freeman, S.~M.~Duma, and S.~M.~Rouhana, ``The biomechanics of human ribs: Material and structural properties from dynamic tension and bending tests,'' \emph{Stapp Car Crash Journal}, vol.~51, pp.~235--273, 2007, doi: \nolinkurl{10.4271/2007-22-0011}.
+
+\bibitem{murach2017rib}
+M.~M.~Murach, Y.-S.~Kang, S.~D.~Goldman, M.~A.~Schafman, S.~H.~Schlecht, K.~Moorhouse, J.~H.~Bolte~IV, and A.~M.~Agnew, ``Rib geometry explains variation in dynamic structural response: Potential implications for frontal impact fracture risk,'' \emph{Annals of Biomedical Engineering}, vol.~45, no.~9, pp.~2159--2173, 2017, doi: \nolinkurl{10.1007/s10439-017-1850-4}.
+
+\bibitem{weatherholt2015humeral}
+A.~M.~Weatherholt, K.~G.~Avin, A.~L.~Hurd, J.~L.~Cox, S.~T.~Marberry, B.~G.~Santoni, and S.~J.~Warden, ``Peripheral quantitative computed tomography predicts humeral diaphysis torsional mechanical properties with good short-term precision,'' \emph{Journal of Clinical Densitometry}, vol.~18, no.~4, pp.~551--559, 2015, doi: \nolinkurl{10.1016/j.jocd.2014.10.002}.
+
+\bibitem{wilks2009pqct}
+D.~C.~Wilks, K.~Winwood, S.~F.~Gilliver, A.~Kwiet, M.~Chatfield, I.~Michaelis, L.~W.~Sun, J.~L.~Ferretti, A.~J.~Sargeant, D.~Felsenberg, and J.~Rittweger, ``Bone mass and geometry of the tibia and the radius of master sprinters, middle and long distance runners, race-walkers and sedentary control participants: A pQCT study,'' \emph{Bone}, vol.~45, no.~1, pp.~91--97, 2009, doi: \nolinkurl{10.1016/j.bone.2009.03.660}.
+
+\bibitem{sventeckis2024bone}
+A.~M.~Sventeckis, R.~K.~Surowiec, R.~K.~Fuchs, and S.~J.~Warden, ``Cross-sectional size, shape, and estimated strength of the tibia, fibula and second metatarsal in female collegiate-level cross-country runners and soccer players,'' \emph{Bone}, vol.~188, p.~117233, 2024, doi: \nolinkurl{10.1016/j.bone.2024.117233}.
+
+\bibitem{mitsuhashi2009bodyparts3d}
+N.~Mitsuhashi, K.~Fujieda, T.~Tamura, S.~Kawamoto, T.~Takagi, and K.~Okubo, ``BodyParts3D: 3D structure database for anatomical concepts,'' \emph{Nucleic Acids Research}, vol.~37, Database issue, pp.~D782--D785, 2009, doi: \nolinkurl{10.1093/nar/gkn613}.
+
+\bibitem{delp2007opensim}
+S.~L.~Delp, F.~C.~Anderson, A.~S.~Arnold, P.~Loan, A.~Habib, C.~T.~John, E.~Guendelman, and D.~G.~Thelen, ``OpenSim: Open-source software to create and analyze dynamic simulations of movement,'' \emph{IEEE Transactions on Biomedical Engineering}, vol.~54, no.~11, pp.~1940--1950, 2007, doi: \nolinkurl{10.1109/TBME.2007.901024}.
+
+\bibitem{rajagopal2016fullbody}
+A.~Rajagopal, C.~L.~Dembia, M.~S.~DeMers, D.~D.~Delp, J.~L.~Hicks, and S.~L.~Delp, ``Full-body musculoskeletal model for muscle-driven simulation of human gait,'' \emph{IEEE Transactions on Biomedical Engineering}, vol.~63, no.~10, pp.~2068--2079, 2016, doi: \nolinkurl{10.1109/TBME.2016.2586891}.
+
+\bibitem{nolte2016nonlinear}
+D.~Nolte, C.~K.~Tsang, K.~Y.~Zhang, Z.~Ding, A.~E.~Kedgley, and A.~M.~J.~Bull, ``Non-linear scaling of a musculoskeletal model of the lower limb using statistical shape models,'' \emph{Journal of Biomechanics}, vol.~49, no.~14, pp.~3576--3581, 2016, doi: \nolinkurl{10.1016/j.jbiomech.2016.09.005}.
+
+\bibitem{sekuboyina2021verse}
+A.~Sekuboyina \emph{et~al.}, ``VerSe: A vertebrae labelling and segmentation benchmark for multi-detector CT images,'' \emph{Medical Image Analysis}, vol.~73, p.~102166, 2021, doi: \nolinkurl{10.1016/j.media.2021.102166}.
 
 \end{thebibliography}
 \end{singlespace}

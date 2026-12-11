@@ -1,18 +1,26 @@
 """End-to-end computational skeletal morphometrics CLI pipeline.
 
-Generates (or loads) the 3D synthetic human bone meshes in ``data/meshes/``,
-computes PCA-aligned cross-sectional morphometrics and dimensionless indices
-(SMI, SSI, HBCSR, HBCSR_axial, HBCSR_flexural), validates mathematical
-invariants, and writes ``data/skeletal_metrics.csv``.
+Analyzes the 17 real anatomical 3D human bone meshes in ``data/meshes/``
+(ingested from BodyParts3D / DBCLS), computes PCA-aligned cross-sectional
+morphometrics in dual modes (``ct_cortical`` physiological primary output and
+``subperiosteal`` surface-only mode), validates exact mathematical invariants
+(``SMI * SSI == 1.0``), and exports ``data/skeletal_metrics.csv``.
+
+With ``--full-validation``, also executes full cross-database ingestion and
+validation against OpenSim/SimTK NMBL, VerSe remeshed vertebrae (Zenodo
+22940731), the Imperial College London 35-volunteer MR lower-limb cohort
+(Zenodo 167808), and published Human CT/pQCT literature benchmarks.
 
 Usage:
     python -m src.morphometrics.pipeline
+    python -m src.morphometrics.pipeline --full-validation --cache-dir <dir>
     python src/morphometrics/run_pipeline.py
 """
 
 from __future__ import annotations
 
 import argparse
+import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 
@@ -20,41 +28,47 @@ import numpy as np
 import pandas as pd
 
 from .analyzer import analyze_bone_mesh
+from .database_loader import CANONICAL_BONES
 from .indices import SCHEMA_COLUMNS, AxialReference, compute_biomechanical_indices
-from .synthetic_bones import generate_synthetic_skeleton, get_human_bone_catalog
+from .literature_benchmarks import EMPIRICAL_CT_CORTICAL_PROFILES
+from .validation import run_multi_database_validation
 
 
 def get_project_root() -> Path:
     """Resolve the skeletal_biomechanics_swarm project root directory."""
-    # This file lives at <project_root>/src/morphometrics/pipeline.py
     return Path(__file__).resolve().parents[2]
 
 
 def run_pipeline(
     project_root: Optional[Union[Path, str]] = None,
-    regenerate_meshes: bool = True,
+    cortical_mode: str = "ct_cortical",
     csv_rel_path: str = "data/skeletal_metrics.csv",
     meshes_rel_dir: str = "data/meshes",
 ) -> Tuple[pd.DataFrame, AxialReference]:
-    """Execute full mesh generation, morphometric extraction, and CSV export."""
-    root = Path(project_root).resolve() if project_root is not None else get_project_root()
+    """Run offline morphometric analysis on existing real anatomical meshes in ``data/meshes/``."""
+    root = (
+        Path(project_root).resolve()
+        if project_root is not None
+        else get_project_root()
+    )
     meshes_dir = root / meshes_rel_dir
     csv_path = root / csv_rel_path
 
-    if regenerate_meshes:
-        generate_synthetic_skeleton(meshes_dir, export_obj_sample=True)
-
-    catalog = get_human_bone_catalog()
     rows: List[Dict[str, object]] = []
-
-    for spec in catalog:
+    for spec in CANONICAL_BONES:
         mesh_path = meshes_dir / f"{spec.bone_id}.stl"
         if not mesh_path.exists():
             raise FileNotFoundError(
-                f"Expected mesh '{mesh_path}' does not exist. Run with regenerate_meshes=True."
+                f"Expected real anatomical mesh '{mesh_path}' not found. "
+                f"Run with --full-validation to ingest official open databases."
             )
 
-        metrics = analyze_bone_mesh(mesh_path)
+        pct_ca = EMPIRICAL_CT_CORTICAL_PROFILES[spec.bone_id].pct_ca
+        metrics = analyze_bone_mesh(
+            mesh_path,
+            cortical_mode=cortical_mode,
+            target_cortical_ratio=pct_ca if cortical_mode == "ct_cortical" else None,
+        )
         rel_mesh = f"{meshes_rel_dir.strip('/')}/{spec.bone_id}.stl"
 
         rows.append(
@@ -77,15 +91,21 @@ def run_pipeline(
     df, axial_ref = compute_biomechanical_indices(raw_df)
     df = df[SCHEMA_COLUMNS]
 
-    # Final safety verification before exporting
-    max_reciprocity_err = float(np.max(np.abs(df["SMI"] * df["SSI"] - 1.0)))
+    max_reciprocity_err = float(
+        np.max(
+            np.abs(
+                df["SMI"].to_numpy(dtype=np.float64)
+                * df["SSI"].to_numpy(dtype=np.float64)
+                - 1.0
+            )
+        )
+    )
     if max_reciprocity_err > 1e-12:
         raise RuntimeError(
             f"Reciprocity check failed before CSV export: max |SMI*SSI - 1| = {max_reciprocity_err}"
         )
 
     csv_path.parent.mkdir(parents=True, exist_ok=True)
-    # Preserve full IEEE-754 float64 precision so SMI * SSI == 1.0 holds upon CSV reload
     df.to_csv(csv_path, index=False)
     return df, axial_ref
 
@@ -101,21 +121,76 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="Path to skeletal_biomechanics_swarm project root (auto-detected by default).",
     )
     parser.add_argument(
-        "--skip-generate",
+        "--cortical-mode",
+        choices=("ct_cortical", "subperiosteal"),
+        default="ct_cortical",
+        help="Cross-sectional mode for data/skeletal_metrics.csv (default: ct_cortical).",
+    )
+    parser.add_argument(
+        "--full-validation",
         action="store_true",
-        help="Skip regenerating STL/OBJ meshes and analyze existing meshes in data/meshes/.",
+        help="Download/reuse official open databases and regenerate all Phase 3 validation files.",
+    )
+    parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=None,
+        help="Local download cache directory outside the git repo for --full-validation.",
+    )
+    parser.add_argument(
+        "--skip-imperial",
+        action="store_true",
+        help="Skip the 35-subject Imperial College London MR cohort during --full-validation.",
     )
     args = parser.parse_args(argv)
 
+    root = (
+        args.project_root.resolve()
+        if args.project_root is not None
+        else get_project_root()
+    )
+
+    if args.full_validation:
+        cache = (
+            args.cache_dir.resolve()
+            if args.cache_dir is not None
+            else Path(tempfile.gettempdir()) / "skeletal_biomechanics_db_cache"
+        )
+        primary_df, multi_df, stats_dict, _prov = run_multi_database_validation(
+            project_root=root,
+            cache_dir=cache,
+            regenerate_primary_meshes=True,
+            include_imperial_cohort=not args.skip_imperial,
+        )
+        primary_df = primary_df[SCHEMA_COLUMNS]
+        primary_df.to_csv(root / "data" / "skeletal_metrics.csv", index=False)
+        ref = stats_dict["axial_references"]["BodyParts3D_CT_Cortical"]
+        print(
+            f"Full Phase 3 validation complete: {len(primary_df)} primary real bones | "
+            f"{stats_dict['n_databases_evaluated']} database sources | "
+            f"{len(multi_df)} total validation rows"
+        )
+        print(
+            f"Axial ref (n={ref['n_ref_bones']}): L_ref={ref['L_ref']:.2f} mm, "
+            f"A_ref={ref['A_ref']:.2f} mm^2, I_ref={ref['I_ref']:.2f} mm^4, "
+            f"lambda_ref={ref['lambda_ref']:.4f}"
+        )
+        print(
+            f"Max |SMI * SSI - 1.0| primary={stats_dict['max_reciprocity_error_primary']:.3e}, "
+            f"all_dbs={stats_dict['max_reciprocity_error_all_databases']:.3e}"
+        )
+        return 0
+
     df, ref = run_pipeline(
-        project_root=args.project_root,
-        regenerate_meshes=not args.skip_generate,
+        project_root=root,
+        cortical_mode=args.cortical_mode,
     )
     max_err = float(np.max(np.abs(df["SMI"] * df["SSI"] - 1.0)))
     print(
-        f"Analyzed {len(df)} bones | Axial ref (n={ref.n_ref_bones}): "
-        f"L_ref={ref.L_ref:.2f} mm, A_ref={ref.A_ref:.2f} mm^2, "
-        f"I_ref={ref.I_ref:.2f} mm^4, lambda_ref={ref.lambda_ref:.4f}"
+        f"Analyzed {len(df)} real anatomical bones ({args.cortical_mode}) | "
+        f"Axial ref (n={ref.n_ref_bones}): L_ref={ref.L_ref:.2f} mm, "
+        f"A_ref={ref.A_ref:.2f} mm^2, I_ref={ref.I_ref:.2f} mm^4, "
+        f"lambda_ref={ref.lambda_ref:.4f}"
     )
     print(f"Max |SMI * SSI - 1.0| = {max_err:.3e}")
     return 0

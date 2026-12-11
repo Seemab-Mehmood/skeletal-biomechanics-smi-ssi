@@ -1,6 +1,6 @@
 # Research Highlights, Clinical Significance, and Graphical Summary
 
-**Manuscript Title:** *A Dimensionless Skeletal Mobility–Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton*  
+**Manuscript Title:** *A Dimensionless Skeletal Mobility–Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton: Multi-Database 3D Validation and Human CT Benchmarking*  
 **Repository:** <https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi>  
 **Live Interactive 3D Viewer:** <https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/>
 
@@ -8,22 +8,23 @@
 
 ## Research Highlights / Key Points (Wiley Submission Portal)
 
-- **Scale-free dimensionless framework:** Formulates the Skeletal Mobility Index ($\mathrm{SMI}$), Skeletal Stability Index ($\mathrm{SSI}$), and $\mathrm{HBCSR}$ family via Buckingham-$\Pi$ analysis normalized to load-bearing axial reference bones.
-- **Exact algebraic closure invariants:** Proves $\mathrm{SMI}\cdot\mathrm{SSI} \equiv 1$, $\mathrm{HBCSR}_{\mathrm{flexural}} \equiv \mathrm{HBCSR}_{\mathrm{axial}}^2 \cdot \mathrm{HBCSR}$, and $\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$, verified to machine precision ($1.11 \times 10^{-16}$) across 17 human skeletal elements.
-- **Axial-to-appendicular functional gradient:** Resolves a 20.6-fold mobility range from Lumbar Vertebra L3 ($\mathrm{SMI} = 0.86$, $\mathrm{SSI} = 1.16$) to Fibula ($\mathrm{SMI} = 17.77$, $\mathrm{SSI} = 0.06$), with appendicular limbs averaging $8.89\times$ higher mobility than axial reference bones.
-- **Rotation-invariant 3D mesh pipeline:** Automated Python morphometrics (surface-area-weighted PCA, 45%–55% midshaft slicing, Green's theorem moments with medullary hole subtraction) with a zero-code drop-in protocol for empirical CT/micro-CT cohorts.
-- **Interactive WebGL deformity workbench:** Browser-based Three.js simulator applying real-time shaft bowing, shortening, and cortical thinning with paired STL/OBJ/CSV export for orthopaedic AI training datasets.
+- **Multi-database real-anatomy validation:** Cross-validates dimensionless $\mathrm{SMI}/\mathrm{SSI}/\mathrm{HBCSR}$ across 82 entries from BodyParts3D (17 bones), OpenSim NMBL (15 bones), Imperial College 35-adult MR cohort (104 lower-limb meshes), VerSe vertebrae, and 9 verbatim Human CT/pQCT benchmarks ($\max|\mathrm{SMI}\cdot\mathrm{SSI}-1| = 1.11 \times 10^{-16}$).
+- **Strong cross-database & Human CT concordance:** BodyParts3D and OpenSim agree at $\rho = 0.9964$ ($r_{\log} = 0.9926$; $\lambda_{\mathrm{ref}}$ within $0.38\%$ despite $77.7\%$ raw $I$ MAPE), while living-human limb/rib CT achieves $\mathrm{MAPE}_{\mathrm{SMI}} = 9.0\%$ and $\mathrm{MAPE}_L = 1.9\%$.
+- **Stature variance cancellation across 35 living adults:** Across 155–193 cm human MR cohorts, $\mathrm{SMI}$ collapses inter-individual variance $3.1\times$–$5.0\times$ relative to raw bending moment $I$ ($49.9\%$–$54.1\%$ CV down to $10.1\%$–$16.9\%$ CV) without body-mass regressions.
+- **Closed-form Differential Medullary Sensitivity Theorem:** Proves $\mathrm{SMI}$ shifts within a strict $-29.3\%$ envelope when medullary canals are omitted (empirical $-13.52\%$, $\rho = 0.9975$), whereas $\mathrm{HBCSR}$ amplifies by $\ge 4/f_c\times$ ($+129.5\%$ mean, up to $+358.7\%$ in Rib VII)—establishing $\mathrm{SMI}$ for surface scans and $\mathrm{HBCSR}$ for CT endosteal resorption screening.
+- **Non-tubular structural insights & live WebGL workbench:** Quantifies the $2.35\times$ neural-arch vs. vertebral-body baseline shift and flat-plate anisotropy (scapula $\mathcal{A}_I = 37.6$), paired with an open browser-based Three.js deformity simulator exporting labeled STL/OBJ/CSV AI datasets.
 
 ---
 
 ## Clinical and Biomechanical Significance Statement
 
-Evaluating skeletal stability across patients, pediatric growth stages, or anatomical regions using dimensional properties ($A$, $I$) is confounded by body size and stature. By normalizing Euler–Bernoulli slenderness and cross-sectional shape efficiency against an organism's own load-bearing axial baseline, the $\mathrm{SMI}/\mathrm{SSI}/\mathrm{HBCSR}$ framework decouples axial compressive stockiness from tubular cortical distribution efficiency in a scale-free, exact algebraic system. Clinically, tracking $(\mathrm{HBCSR}_{\mathrm{axial}}, \mathrm{HBCSR}, \mathrm{SMI})$ distinguishes periosteal adaptation from osteoporotic endosteal thinning and quantifies progressive angular or length deformities without body-mass regression error, while the open-source WebGL deformation workbench generates biomechanically ground-truthed 3D meshes to train orthopaedic fracture-risk and dysplasia AI models.
+Raw diaphyseal area ($A$) and bending moment ($I$) exhibit $50\%$ inter-individual variability across healthy adults due to stature and body size. Evaluated across four open human 3D osteological repositories and peer-reviewed Human CT/pQCT cohorts, axial-normalized $\mathrm{SMI}/\mathrm{SSI}$ collapses stature-driven variance up to $5.0$-fold without requiring body-mass regressions and agrees closely across independent 3D atlases ($\rho = 0.9964$) and clinical limb CT ($\mathrm{MAPE} = 9.0\%$). Crucially, our closed-form Medullary Sensitivity Theorem proves that $\mathrm{SMI}$ remains robust on surface-only 3D scans (bounded within $-29.3\%$), whereas $\mathrm{HBCSR}$ is $\ge 4/f_c$ times more sensitive to endosteal resorption—making $\mathrm{HBCSR}$ a high-gain CT biomarker for osteoporotic cortical thinning while underscoring the need to separate vertebral centra from posterior neural arches and flat girdle plates.
 
 ---
 
 ## Graphical Abstract / Visual Summary (Wiley Online Library)
 
-- **Visual Anchor 1 (`Figure 1` in `paper/main.pdf`):** Two-panel vector morphospace generated directly from `data/skeletal_metrics.csv`: (a) log–log reciprocity locus demonstrating all 17 human skeletal elements lying identically on $\mathrm{SMI}\cdot\mathrm{SSI} = 1$ separating stability-dominant axial vertebrae from mobility-dominant appendicular long shafts; (b) Buckingham-$\Pi$ structural morphospace plotting normalized axial robusticity ($\mathrm{HBCSR}_{\mathrm{axial}} \propto A/L^2$) against cross-sectional shape efficiency ($\mathrm{HBCSR} \propto I/A^2$) with diagonal iso-$\mathrm{SMI}$ contours illustrating how tubular hollow shafts and planar girdles elevate $\mathrm{HBCSR}$ to compensate for slenderness.
-- **Visual Anchor 2 (`Figure 2` in `paper/main.pdf`):** Full-skeleton ranked hierarchy of $\mathrm{SMI}$ across all 17 elements color-coded by anatomical region relative to the axial baseline ($\mathrm{SMI} = 1$).
-- **Interactive Companion Visualization:** Readers and reviewers can inspect all 17 3D bone meshes interactively, toggle $\mathrm{SMI}/\mathrm{SSI}/\mathrm{HBCSR}$ color maps, simulate bowing/shortening/cortical thinning, and export deformed STL/OBJ/CSV datasets directly in the browser at <https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/>.
+- **Visual Anchor 1 (`Figure 1` in `paper/main.pdf`):** Two-panel vector morphospace of the 17 real adult human BodyParts3D bones: (a) exact reciprocity locus $\mathrm{SMI}\cdot\mathrm{SSI} = 1$; (b) Buckingham-$\Pi$ decomposition ($\mathrm{HBCSR}_{\mathrm{axial}}$ vs. $\mathrm{HBCSR}$) with iso-$\mathrm{SMI}$ contours.
+- **Visual Anchor 2 (`Figure 2` in `paper/main.pdf`):** Full-skeleton ranked $\mathrm{SMI}$ hierarchy from Cervical Vertebra C4 ($0.80$) to Fibula ($16.87$, $21.0\times$ dynamic range).
+- **Visual Anchor 3 (`Figure 3` in `paper/main.pdf`):** Empirical cross-validation across OpenSim ($\rho = 0.9964$), Imperial 35-MR ($\pm 1$ SD), and Human CT literature alongside exact $0.00\%$-residual verification of Theorem 2's differential medullary sensitivity curves across 10 real tubular human bones.
+- **Interactive Companion Visualization:** Live articulated real-anatomy Three.js 3D human skeleton with multi-database/CT inspector and deformity export at <https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/>.

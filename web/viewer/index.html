@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Skeletal Biomechanics Lab — 3D Morphometrics &amp; Deformity Viewer</title>
+  <title>Skeletal Biomechanics Lab — 3D Human Osteology &amp; CT Validation Viewer</title>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -34,7 +34,7 @@
         </div>
         <div class="brand-text">
           <h1>Skeletal Biomechanics Lab</h1>
-          <p>3D Computational Morphometrics · SMI / SSI / HBCSR &amp; Deformity Synthesis</p>
+          <p>BodyParts3D MRI Atlas · SMI / SSI / HBCSR &amp; Human CT Multi-Database Validation</p>
         </div>
       </div>
 
@@ -42,13 +42,21 @@
         <div class="control-group" role="group" aria-label="Layout Mode">
           <span class="control-label">Layout</span>
           <div class="segmented" id="view-mode-switch">
-            <button type="button" class="seg-btn active" data-view="anatomical" data-testid="btn-view-anatomical">Anatomical View</button>
-            <button type="button" class="seg-btn" data-view="lineup" data-testid="btn-view-lineup">Comparative Lineup</button>
+            <button type="button" class="seg-btn active" data-view="anatomical" data-testid="btn-view-anatomical">Anatomical</button>
+            <button type="button" class="seg-btn" data-view="lineup" data-testid="btn-view-lineup">Lineup</button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Cortical Analysis Mode">
+          <span class="control-label">Section</span>
+          <div class="segmented" id="cortical-mode-switch">
+            <button type="button" class="seg-btn active" data-cortical="ct_cortical" data-testid="btn-mode-ct">CT-Cortical</button>
+            <button type="button" class="seg-btn" data-cortical="subperiosteal" data-testid="btn-mode-subperi">Subperiosteal</button>
           </div>
         </div>
 
         <div class="control-group" role="group" aria-label="Color Metric">
-          <span class="control-label">Color By</span>
+          <span class="control-label">Color</span>
           <div class="segmented" id="color-mode-switch">
             <button type="button" class="seg-btn active" data-metric="SMI" data-testid="btn-metric-smi">SMI</button>
             <button type="button" class="seg-btn" data-metric="SSI" data-testid="btn-metric-ssi">SSI</button>
@@ -57,10 +65,10 @@
         </div>
 
         <div class="toolbar-actions">
-          <button type="button" class="btn btn-secondary" id="btn-focus-selected" data-testid="btn-focus-selected" title="Focus camera on selected bone">Focus Bone</button>
-          <button type="button" class="btn btn-secondary" id="btn-reset-camera" data-testid="btn-reset-camera" title="Reset camera to full skeleton view">Reset View</button>
-          <button type="button" class="btn btn-secondary" id="btn-wireframe" data-testid="btn-wireframe" title="Toggle wireframe overlay">Wireframe</button>
-          <button type="button" class="btn btn-primary" id="btn-upload-files" data-testid="btn-upload-files" title="Load custom STL, OBJ, or CSV files">Load STL/OBJ/CSV</button>
+          <button type="button" class="btn btn-secondary" id="btn-focus-selected" data-testid="btn-focus-selected" title="Focus camera on selected bone">Focus</button>
+          <button type="button" class="btn btn-secondary" id="btn-reset-camera" data-testid="btn-reset-camera" title="Reset camera to full skeleton view">Reset</button>
+          <button type="button" class="btn btn-secondary" id="btn-wireframe" data-testid="btn-wireframe" title="Toggle wireframe overlay">Wire</button>
+          <button type="button" class="btn btn-primary" id="btn-upload-files" data-testid="btn-upload-files" title="Load custom STL, OBJ, or CSV files">Load Files</button>
           <input type="file" id="file-input" multiple accept=".stl,.obj,.csv" hidden />
         </div>
       </div>
@@ -112,7 +120,7 @@
         <div class="hud hud-top-left">
           <div class="hud-pill">
             <span class="status-dot" id="scene-status-dot"></span>
-            <span id="hud-mode-text">Anatomical View · Colored by SMI</span>
+            <span id="hud-mode-text">Anatomical MRI Atlas · CT-Cortical · SMI</span>
           </div>
           <div class="hud-hover hidden" id="hover-tooltip"></div>
         </div>
@@ -134,9 +142,9 @@
             </div>
           </div>
           <div class="colorbar-scale mono">
-            <span id="colorbar-min">0.50</span>
-            <span id="colorbar-mid" class="colorbar-mid-label">ref = 1.00</span>
-            <span id="colorbar-max">3.00</span>
+            <span id="colorbar-min">0.80</span>
+            <span id="colorbar-mid" class="colorbar-mid-label">ref 1.0</span>
+            <span id="colorbar-max">16.87</span>
           </div>
           <div class="colorbar-captions">
             <span id="colorbar-low-desc">Axial Stability</span>
@@ -167,17 +175,17 @@
         <div class="loading-overlay" id="loading-overlay">
           <div class="loading-card">
             <div class="spinner"></div>
-            <p id="loading-message">Loading skeletal meshes &amp; morphometrics…</p>
+            <p id="loading-message">Loading real anatomical 3D bone meshes &amp; CT benchmarks…</p>
           </div>
         </div>
       </section>
 
-      <!-- Right Sidebar: Morphometrics Inspector, Deformity Lab, Export -->
+      <!-- Right Sidebar: Morphometrics Inspector, Multi-DB CT Benchmarks, Deformity Lab, Export -->
       <aside class="panel panel-right">
         <!-- 1. Morphometric Inspector Card -->
         <section class="card inspector-card" id="inspector-card" data-testid="inspector-card">
           <div class="inspector-header">
-            <div>
+            <div class="inspector-title-col">
               <div class="inspector-title-row">
                 <h2 id="insp-bone-name" data-testid="insp-bone-name">Select a Bone</h2>
                 <span class="badge badge-region" id="insp-region" data-testid="insp-region">—</span>
@@ -186,6 +194,14 @@
               <div class="inspector-sub mono" id="insp-bone-id" data-testid="insp-bone-id">Click any mesh or sidebar item</div>
             </div>
             <button type="button" class="btn-icon" id="btn-focus-inline" title="Focus camera on this bone" aria-label="Focus camera">⌖</button>
+          </div>
+
+          <!-- Database Provenance & Principal Anisotropy Strip -->
+          <div class="provenance-strip" id="insp-provenance" data-testid="insp-provenance">
+            <span class="prov-pill mono" id="prov-fma" data-testid="prov-fma">FMA —</span>
+            <span class="prov-pill" id="prov-source" data-testid="prov-source">BodyParts3D · CC-BY-SA-2.1-JP</span>
+            <span class="prov-pill mono" id="prov-faces" data-testid="prov-faces">— faces</span>
+            <span class="prov-pill prov-aniso mono" id="prov-anisotropy" data-testid="prov-anisotropy">Imax/Imin —</span>
           </div>
 
           <div class="kpi-grid">
@@ -228,7 +244,41 @@
           </div>
         </section>
 
-        <!-- 2. Real-Time Osteological Deformity Simulator -->
+        <!-- 2. Multi-Database & Published Human CT Benchmark Comparison -->
+        <section class="card benchmark-card" id="benchmark-card" data-testid="benchmark-card">
+          <div class="card-head">
+            <div>
+              <h3>Multi-Database &amp; Human CT Benchmarks</h3>
+              <p class="card-sub" id="benchmark-concordance" data-testid="benchmark-concordance">
+                Cross-validating BodyParts3D, OpenSim, Imperial MR &amp; CT Lit
+              </p>
+            </div>
+            <span class="badge badge-ct" id="benchmark-count-badge">0 cohorts</span>
+          </div>
+
+          <div class="table-wrap table-wrap-bench">
+            <table class="metrics-table bench-table" id="benchmark-table" data-testid="benchmark-table">
+              <thead>
+                <tr>
+                  <th>Cohort (n)</th>
+                  <th class="num">SMI</th>
+                  <th class="num">SSI</th>
+                  <th class="num">HBCSR</th>
+                  <th class="num">I<sub>max</sub>/I<sub>min</sub></th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody" data-testid="benchmark-tbody">
+                <!-- Populated from multi_database_validation.csv -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ct-profile-note" id="ct-profile-note" data-testid="ct-profile-note">
+            Select a bone to view empirical CT cortical profile &amp; literature citation.
+          </div>
+        </section>
+
+        <!-- 3. Real-Time Osteological Deformity Simulator -->
         <section class="card deform-card" id="deform-card" data-testid="deform-card">
           <div class="card-head">
             <div>
@@ -306,7 +356,7 @@
           </div>
         </section>
 
-        <!-- 3. AI Training Dataset Export Controls -->
+        <!-- 4. AI Training Dataset Export Controls -->
         <section class="card export-card" id="export-card" data-testid="export-card">
           <div class="card-head">
             <div>

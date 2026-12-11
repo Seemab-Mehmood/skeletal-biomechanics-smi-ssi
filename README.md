@@ -2,56 +2,78 @@
 
 [![Live 3D Viewer](https://img.shields.io/badge/Live_3D_Viewer-GitHub_Pages-0284c7?logo=webgl&logoColor=white)](https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)](./src/morphometrics/)
-[![Unit Tests](https://img.shields.io/badge/pytest-11%2F11_passing-16a34a)](./src/morphometrics/test_morphometrics.py)
+[![Unit Tests](https://img.shields.io/badge/pytest-15%2F15_passing-16a34a)](./src/morphometrics/test_morphometrics.py)
+[![3D & CT Validation](https://img.shields.io/badge/Open_Databases-5_Cohorts_%7C_82_Rows-0d9488)](./data/multi_database_validation.csv)
 [![Algebraic Invariant](https://img.shields.io/badge/SMI_%C2%B7_SSI-1.0000000000000000-7c3aed)](./data/skeletal_metrics.csv)
-[![Code License: MIT](https://img.shields.io/badge/Code_License-MIT-0f172a)](./LICENSE)
-[![Data License: CC-BY-4.0](https://img.shields.io/badge/Data_%26_Meshes-CC--BY--4.0-b45309)](./LICENSE)
+[![Code License: MIT](https://img.shields.io/badge/Code-MIT-0f172a)](./LICENSE)
+[![3D Meshes: CC-BY-SA-2.1-JP](https://img.shields.io/badge/BodyParts3D_Meshes-CC--BY--SA--2.1--JP-b45309)](./LICENSE)
 
-An end-to-end computational skeletal biomechanics framework combining **Buckingham-$\Pi$ dimensional analysis**, **3D surface-mesh cross-sectional morphometrics** (`.stl` and `.obj`), an **interactive zero-CDN Three.js osteological deformation workbench**, and a **100% CSV-driven LaTeX manuscript & Wiley submission package**.
+An end-to-end computational skeletal biomechanics framework uniting **Buckingham-$\Pi$ dimensional analysis**, **dual-mode (`ct_cortical` & `subperiosteal`) 3D surface-mesh cross-sectional morphometrics**, **multi-database cross-validation against official open 3D osteological archives and published Human CT/pQCT literature**, an **interactive zero-CDN Three.js medical osteology & deformity workbench**, and a **100% CSV-driven Wiley Biomechanics manuscript & submission bundle**.
 
 ---
 
-## Live Interactive 3D Biomechanics Workbench
+## Live Interactive 3D Human Osteology Workbench
 
 - **Direct 3D Viewer (GitHub Pages):** <https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/>
 - **Root Pages Entry (auto-redirects to viewer):** <https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/>
 
-The browser workbench loads all **17 watertight 3D human skeletal meshes** (`data/meshes/*.stl`) alongside `data/skeletal_metrics.csv`, colors elements by log-scale $\mathrm{SMI}$, $\mathrm{SSI}$, or linear $\mathrm{HBCSR}$, supports **Anatomical View** and **Comparative Lineup** modes, and applies real-time **shaft bowing**, **longitudinal shortening**, and **cortical thinning** deformations while preserving $\mathrm{SMI} \cdot \mathrm{SSI} \equiv 1$ to IEEE-754 machine precision and exporting deformed `.stl`, `.obj`, and `.csv` cohorts for downstream clinical AI training.
+The live browser workbench renders **17 real anatomical adult human MRI bone meshes** from **BodyParts3D / Anatomography** (`202,166` triangles across `10.09 MB` in `data/meshes/*.stl`, articulated in exact MRI anatomical coordinates), colors elements by log-scale $\mathrm{SMI}$, $\mathrm{SSI}$, or linear $\mathrm{HBCSR}$, toggles live between **CT-Cortical** and **Subperiosteal** cross-sectional physics, displays per-bone **FMA IDs**, principal bending anisotropy ($I_{\max}/I_{\min}$), and **Multi-Database & Human CT Benchmark** comparisons, and performs real-time PCA-basis **shaft bowing**, **longitudinal shortening**, and **cortical thinning** with `.stl`, `.obj`, and `.csv` cohort export.
 
 ---
 
 ## Mathematical Summary: SMI, SSI, and HBCSR
 
-Given a 3D bone surface mesh aligned to its principal anatomical axis $\mathbf{e}_1$ via surface-area-weighted Principal Component Analysis (PCA), the pipeline extracts:
+For any 3D bone surface mesh aligned to its principal anatomical axis $\mathbf{e}_1$ via surface-area-weighted Principal Component Analysis (PCA), the morphometrics engine extracts:
 
 - **Anatomical length** $L > 0$ ($\mathrm{mm}$) along $\mathbf{e}_1$.
-- **Midshaft cortical cross-sectional area** $A > 0$ ($\mathrm{mm}^2$) via orthogonal slicing across $45\%\text{--}55\%$ of $L$, subtracting endosteal medullary cavities via Green's theorem contour integration (`cortical_ratio` $f_c = A_{\mathrm{cortical}} / A_{\mathrm{outer}}$).
-- **Effective bending second moment of area** $I = \tfrac{1}{2}(I_{\min} + I_{\max}) > 0$ ($\mathrm{mm}^4$), **radius of gyration** $r_g = \sqrt{I / A}$ ($\mathrm{mm}$), and **intrinsic slenderness** $\lambda = L / r_g = L \sqrt{A / I}$.
+- **Midshaft cross-sectional area** $A > 0$ ($\mathrm{mm}^2$) across orthogonal midshaft slices ($45\%\text{--}55\%$ of $L$) in two physical modes:
+  - **`subperiosteal` mode:** Direct 2D Green's theorem contour integration of the external periosteal boundary ($TA, I_{\mathrm{peri}}$).
+  - **`ct_cortical` mode (primary physiological baseline):** Load-bearing cortical cross-section subtracting the endosteal medullary canal via explicit dual-surface contours or empirical bone-specific Human CT cortical area fractions (`cortical_ratio` $f_c = CA / TA$).
+- **Effective bending second moment of area** $I = \tfrac{1}{2}(I_{\min} + I_{\max}) > 0$ ($\mathrm{mm}^4$), **principal bending anisotropy** $I_{\max}/I_{\min}$, **radius of gyration** $r_g = \sqrt{I / A}$ ($\mathrm{mm}$), and **intrinsic slenderness** $\lambda = L / r_g = L \sqrt{A / I}$.
 
-Let $(L_{\mathrm{ref}}, A_{\mathrm{ref}}, I_{\mathrm{ref}})$ denote the mean observables across the load-bearing axial reference set (`is_axial_ref == True`: `cervical_c4`, `thoracic_t7`, `lumbar_l3`, `sacrum`; $L_{\mathrm{ref}} = 53.00\text{ mm}$, $A_{\mathrm{ref}} = 791.04\text{ mm}^2$, $I_{\mathrm{ref}} = 7.083 \times 10^4\text{ mm}^4$, $\lambda_{\mathrm{ref}} = L_{\mathrm{ref}}\sqrt{A_{\mathrm{ref}}/I_{\mathrm{ref}}} = 5.6011$).
+Let $(L_{\mathrm{ref}}, A_{\mathrm{ref}}, I_{\mathrm{ref}})$ denote the mean observables of the load-bearing axial reference column (`is_axial_ref == True`: `cervical_c4`, `thoracic_t7`, `lumbar_l3`, `sacrum`; in primary `BodyParts3D_CT_Cortical`: $L_{\mathrm{ref}} = 89.42\text{ mm}$, $A_{\mathrm{ref}} = 538.60\text{ mm}^2$, $I_{\mathrm{ref}} = 1.198 \times 10^5\text{ mm}^4$, $\lambda_{\mathrm{ref}} = 5.9958$).
 
-### Dimensionless Indices
+### Dimensionless Indices & Exact Closure Invariants
 
 | Index | Definition | Biomechanical Meaning |
 | :--- | :--- | :--- |
 | **$\mathrm{SMI}$** | $\dfrac{\lambda}{\lambda_{\mathrm{ref}}}$ | **Skeletal Mobility Index** — normalized kinematic lever reach per unit gyration radius |
 | **$\mathrm{SSI}$** | $\dfrac{\lambda_{\mathrm{ref}}}{\lambda} = \dfrac{1}{\mathrm{SMI}}$ | **Skeletal Stability Index** — normalized Euler buckling & axial compressive stability |
-| **$\mathrm{HBCSR}$** | $\dfrac{I / A^2}{I_{\mathrm{ref}} / A_{\mathrm{ref}}^2}$ | **Human Bone Comparative Structural Ratio** — scale-free cross-sectional tubular shape efficiency ($\Pi_2$) |
+| **$\mathrm{HBCSR}$** | $\dfrac{I / A^2}{I_{\mathrm{ref}} / A_{\mathrm{ref}}^2}$ | **Human Bone Comparative Structural Ratio** — scale-free cross-sectional shape efficiency ($\Pi_2$) |
 | **$\mathrm{HBCSR}_{\mathrm{axial}}$** | $\dfrac{A / L^2}{A_{\mathrm{ref}} / L_{\mathrm{ref}}^2}$ | Normalized gross axial tissue robusticity ($\Pi_1$) |
 | **$\mathrm{HBCSR}_{\mathrm{flexural}}$** | $\dfrac{I / L^4}{I_{\mathrm{ref}} / L_{\mathrm{ref}}^4}$ | Normalized whole-bone flexural rigidity scaling |
 
-### Exact Algebraic Closure Invariants
+Three exact algebraic invariants hold identically across all 17 primary bones, all **82 multi-database validation rows**, and arbitrary interactive deformations:
 
-Across every skeletal element and under arbitrary parametric deformations:
+1. **Exact Mobility–Stability Reciprocity:** $\mathrm{SMI} \cdot \mathrm{SSI} \equiv 1$ ($\max |\mathrm{SMI}\cdot\mathrm{SSI} - 1| = 0.0$ on `data/skeletal_metrics.csv`; $1.11 \times 10^{-16}$ across all 82 multi-database rows).
+2. **Flexural–Axial–Shape Closure:** $\mathrm{HBCSR}_{\mathrm{flexural}} \equiv \mathrm{HBCSR}_{\mathrm{axial}}^2 \cdot \mathrm{HBCSR}$.
+3. **Buckingham-$\Pi$ Stability Factorization:** $\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR} \cdot \mathrm{HBCSR}_{\mathrm{axial}}}$.
 
-1. **Exact Mobility–Stability Reciprocity:**
-   $$\mathrm{SMI} \cdot \mathrm{SSI} \equiv 1 \qquad \left(\max_{i} |\mathrm{SMI}_i \cdot \mathrm{SSI}_i - 1| = 1.11 \times 10^{-16}\right)$$
-2. **Flexural–Axial–Shape Closure:**
-   $$\mathrm{HBCSR}_{\mathrm{flexural}} \equiv \mathrm{HBCSR}_{\mathrm{axial}}^2 \cdot \mathrm{HBCSR}$$
-3. **Buckingham-$\Pi$ Stability Factorization:**
-   $$\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR} \cdot \mathrm{HBCSR}_{\mathrm{axial}}}$$
+---
 
-Across the 17-bone validation cohort, $\mathrm{SMI}$ spans a **$20.6\times$ functional dynamic range** from **Lumbar Vertebra L3** ($\mathrm{SMI} = 0.864$, $\mathrm{SSI} = 1.157$) to **Fibula** ($\mathrm{SMI} = 17.765$, $\mathrm{SSI} = 0.056$), with appendicular limbs exhibiting **$8.89\times$** higher mean mobility than the axial reference column while hollow diaphyseal cortices achieve elevated $\mathrm{HBCSR}$ ($1.37\text{--}1.41$ mean in limbs vs. $0.77$ in axial reference centra).
+## Official 3D Osteological Databases & Human CT Validation
+
+All ingested databases, download URLs, FMA IDs, SHA-256 checksums, and open licenses are logged in [`data/database_provenance.json`](./data/database_provenance.json), with full quantitative metrics in [`data/multi_database_validation.csv`](./data/multi_database_validation.csv) and [`data/validation_summary_stats.json`](./data/validation_summary_stats.json).
+
+| Cohort / Database | Source & Reference | Open License | Coverage | Role in Study |
+| :--- | :--- | :--- | :--- | :--- |
+| **BodyParts3D / Anatomography** | DBCLS, Japan; Mitsuhashi et al. (2009) `doi:10.1093/nar/gkn613` | `CC-BY-SA-2.1-JP` | **17** adult human MRI bones (`FMA` STL meshes) | Primary articulated 3D display & `ct_cortical` / `subperiosteal` baseline |
+| **OpenSim / SimTK NMBL** | Stanford NMBL; Delp et al. (2007), Rajagopal et al. (2016) `doi:10.1109/TBME.2016.2586891` | `Apache-2.0` / SimTK | **15** CT/laser musculoskeletal `.vtp` bones | Cross-database mesh-source & scale invariance validation |
+| **Imperial College London 35-MR** | Zenodo `167808`; Nolte et al. (2016) `doi:10.1016/j.jbiomech.2016.09.005` | `CC-BY-4.0` | **104** lower-limb bones across **35** adults (155–193 cm) | Population stature/allometric variance cancellation |
+| **VerSe Remeshed Templates** | Zenodo `22940731`; Bigo-Balland, Feydy & Boeken | `CC-BY-4.0` | **3** Loop-subdivided vertebrae (`C4`, `T7`, `L3`) | Surface triangulation & remeshing invariance |
+| **Published Human CT / pQCT Lit.** | 12 peer-reviewed CT/pQCT studies (`data/literature_ct_benchmarks.csv`) | Open bibliographic data | **9** elements (`C4, T7, L3, Rib VII, Humerus, Radius, Femur, Tibia, MT1`) | Empirical clinical & cadaveric Human CT ground-truth benchmark |
+
+### Key Empirical & Theoretical Findings
+
+1. **High Cross-Database & Human CT Concordance:**
+   - **BodyParts3D vs. OpenSim NMBL ($n = 15$):** Spearman rank $\rho_{\mathrm{SMI}} = 0.9964$ ($p = 2.42 \times 10^{-15}$), log-log Pearson $r = 0.9926$. Axial reference slenderness converges to $\lambda_{\mathrm{ref}} = 5.9958$ vs. $5.9728$ (**$0.38\%$ difference** despite $40\%$ raw $A_{\mathrm{ref}}$ and $46\%$ raw $I_{\mathrm{ref}}$ subject-size offsets), compressing $\mathrm{MAPE}_{\mathrm{SMI}}$ to **$13.8\%$** versus **$77.7\%$** on raw dimensional $I$.
+   - **BodyParts3D vs. Published Human CT Literature ($n = 9$):** Spearman $\rho_{\mathrm{SMI}} = 0.9500$ ($p = 8.76 \times 10^{-5}$), log-log Pearson $r = 0.9902$, and **$9.0\%$ $\mathrm{MAPE}_{\mathrm{SMI}}$** across non-axial limb/thoracic elements. Across primary `BodyParts3D_CT_Cortical`, $\mathrm{SMI}$ spans a **$21.0\times$ dynamic range** from `cervical_c4` ($\mathrm{SMI} = 0.805, \mathrm{SSI} = 1.243$) to `fibula` ($\mathrm{SMI} = 16.874, \mathrm{SSI} = 0.059$).
+2. **Inter-Individual Stature Variance Cancellation (`Imperial_ICL_35_MR`, $N = 35$ adults, 155–193 cm):**
+   - Raw dimensional $I_{\mathrm{cort}}$ varies by **$49.9\%\text{--}54.1\%$ CV** across adults, whereas dimensionless $\mathrm{SMI}$ collapses population coefficient of variation **$3.1\times\text{--}5.0\times$** down to **$10.1\%$ CV** (femur), **$16.9\%$ CV** (tibia), and **$12.0\%$ CV** (fibula).
+3. **Differential Medullary Canal Sensitivity ($\mathrm{SMI}$ Robustness vs. $\mathrm{HBCSR}$ Amplification):**
+   - Analytically and empirically across 10 tubular bones, transitioning from external-only `subperiosteal` contours to `ct_cortical` medullary subtraction shifts $\mathrm{SMI}$ by only **$-13.52\%$ mean** ($-11.50\%$ in major limb shafts; rank $\rho = 0.9975$, matching $1/\sqrt{1+\kappa^2}-1$), explaining why external laser/photogrammetric scans reliably preserve slenderness rankings (Stock & Shaw, 2007). Conversely, $\mathrm{HBCSR}$ shifts by **$+129.5\%$ mean** ($+77.3\%$ major limbs, $+318\%$ MT1, $+359\%$ Rib VII, matching $\frac{1+\kappa^2}{1-\kappa^2}-1$), proving that $\mathrm{HBCSR}$ specifically requires CT endosteal imaging to quantify cortical hollowing and osteopenic resorption.
+4. **Non-Tubular Principal Anisotropy & Whole-Vertebra vs. Centrum Reference Frame:**
+   - Complete 3D vertebrae include posterior neural arches and processes ($I_{\max}/I_{\min} = 16.5\text{--}23.4$), yielding whole-vertebra $\lambda_{\mathrm{ref}} = 5.996$ versus isolated vertebral-centrum clinical CT ($\lambda_{\mathrm{ref}} = 2.555$, $2.35\times$ baseline shift), while thin flat plates such as `scapula` ($I_{\max}/I_{\min} = 37.6$) achieve high $\mathrm{HBCSR} = 2.60$ via blade aspect ratio rather than medullary hollowing.
 
 ---
 
@@ -60,87 +82,95 @@ Across the 17-bone validation cohort, $\mathrm{SMI}$ spans a **$20.6\times$ func
 ```text
 skeletal-biomechanics-smi-ssi/
 ├── index.html                        # Root instant redirect to ./web/viewer/index.html (GitHub Pages entry)
-├── .nojekyll                         # Ensures verbatim static ES-module & mesh serving on GitHub Pages
-├── CITATION.cff                      # Citation File Format 1.2.0 metadata
-├── LICENSE                           # MIT (code) + CC-BY-4.0 (3D meshes, CSV dataset, figures/tables)
-├── README.md                         # Repository documentation & reproduction guide
+├── .nojekyll                         # Verbatim static ES-module & STL mesh serving on GitHub Pages
+├── CITATION.cff                      # Citation File Format 1.2.0 metadata & upstream dataset citations
+├── LICENSE                           # MIT (code) + CC-BY-4.0 (derived data/text) + upstream database attributions
+├── README.md                         # Scientific overview, validation summary & reproduction guide
 ├── src/
 │   └── morphometrics/
 │       ├── __init__.py               # Package exports
-│       ├── analyzer.py               # STL/OBJ loader, surface-area PCA alignment, midshaft Green's theorem slicer
-│       ├── indices.py                # SMI, SSI, HBCSR, HBCSR_axial, HBCSR_flexural & invariant validators
-│       ├── synthetic_bones.py        # 17 watertight human bone builders + analytical test primitives
-│       ├── pipeline.py               # CLI pipeline generating meshes & data/skeletal_metrics.csv
+│       ├── analyzer.py               # STL/OBJ loader, surface-area PCA alignment & dual subperiosteal/ct_cortical slicer
+│       ├── database_loader.py        # Reproducible HTTPS ingester (BodyParts3D, OpenSim VTP, Imperial MR, VerSe, pyfqmr QEM)
+│       ├── indices.py                # SMI, SSI, HBCSR, HBCSR_axial, HBCSR_flexural & algebraic invariant validators
+│       ├── literature_benchmarks.py  # Verified published Human CT / pQCT / micro-CT reference benchmarks
+│       ├── validation.py             # Cross-database Spearman/Pearson/MAPE & medullary sensitivity statistics
+│       ├── synthetic_bones.py        # Analytical geometric primitives (cylinders, hollow/elliptical tubes) for unit tests
+│       ├── pipeline.py               # CLI pipeline (--full-validation) generating CSVs & provenance JSONs
 │       ├── run_pipeline.py           # Direct script entry point
-│       ├── test_morphometrics.py     # 11 pytest unit & analytical invariance tests (SO(3), STL/OBJ, cavities)
-│       └── requirements.txt          # Python dependencies (numpy, pandas, scipy, trimesh, shapely, rtree, pytest)
+│       ├── test_morphometrics.py     # 15 pytest analytical, SO(3) rotation, real-mesh & CT concordance tests
+│       └── requirements.txt          # Python dependencies (numpy, pandas, scipy, trimesh, shapely, rtree, pyfqmr, pytest)
 ├── data/
-│   ├── skeletal_metrics.csv          # 17-bone, 18-column morphometric & dimensionless index dataset
-│   └── meshes/                       # 17 watertight anatomical .stl meshes + femur_sample.obj
+│   ├── skeletal_metrics.csv          # Primary 17-bone BodyParts3D CT-Cortical morphometric & index dataset (18 cols)
+│   ├── multi_database_validation.csv # 82-row cross-database & dual-mode validation dataset across 8 cohorts
+│   ├── literature_ct_benchmarks.csv  # Peer-reviewed Human CT / pQCT benchmark table with PMCIDs & DOIs
+│   ├── validation_summary_stats.json # Pairwise Spearman rho, log-log Pearson r, MAPE & 35-subject MR CV stats
+│   ├── database_provenance.json      # Per-bone FMA IDs, SHA-256 checksums, URLs, licenses & MRI world poses
+│   └── meshes/                       # 17 real anatomical BodyParts3D human bone .stl meshes + femur_sample.obj (10.09 MB)
 ├── web/
 │   └── viewer/
-│       ├── index.html                # Self-contained Three.js UI (zero external CDNs)
+│       ├── index.html                # Self-contained Three.js medical osteology UI (zero external CDNs)
 │       ├── styles.css                # High-contrast osteological workbench layout
-│       ├── biomechanics.js           # Client-side PCA, real-time bowing/shortening/thinning & exact SMI*SSI=1
-│       ├── app.js                    # WebGL scene, raycasting, custom STL/OBJ/CSV drop & deformed cohort export
+│       ├── biomechanics.js           # Client-side PCA, CT-Cortical/Subperiosteal physics & exact SMI*SSI=1
+│       ├── app.js                    # Smooth-welded MRI skeleton, CT benchmark inspector, deformity sliders & exports
 │       ├── serve.py                  # Local zero-dependency Python HTTP server
 │       └── vendor/                   # Bundled local Three.js r187 ES modules, loaders, and exporters
 └── paper/
-    ├── generate_tables.py            # Zero-dependency stdlib generator for LaTeX booktabs tables, macros & TikZ plots
-    ├── main.tex                      # Wiley Biomechanics manuscript (100% driven by data/skeletal_metrics.csv)
-    ├── main.pdf                      # Compiled publication-ready manuscript PDF
-    ├── tables/                       # Auto-generated LaTeX tables, synchronized numeric macros & vector TikZ figures
-    └── wiley_submission/             # Complete Wiley Research Exchange bundle (title page, cover letter, highlights, checklist, source zip)
+    ├── generate_tables.py            # Zero-dependency stdlib generator for all LaTeX tables, macros & vector TikZ figures
+    ├── main.tex                      # Wiley Biomechanics manuscript (100% auto-synchronized with data/*.csv & *.json)
+    ├── main.pdf                      # Compiled publication-ready Wiley manuscript PDF
+    ├── tables/                       # Auto-generated booktabs tables (incl. cross-database CT table) & TikZ plots
+    └── wiley_submission/             # Wiley Research Exchange bundle (title page, cover letter, highlights, checklist, zip)
 ```
 
 ---
 
 ## Quickstart & Reproducibility
 
-### 1. Run the 3D Morphometrics Pipeline & Unit Tests
+### 1. Run the Morphometrics Pipeline & 15-Test Verification Suite
 
 ```bash
 # Install Python dependencies (Python 3.9+)
 pip install -r src/morphometrics/requirements.txt
 
-# Regenerate all 17 watertight 3D bone meshes and data/skeletal_metrics.csv
+# Recompute primary metrics from local real BodyParts3D meshes (offline-ready)
 python -m src.morphometrics.pipeline
 
-# Run the analytical & rotation-invariance unit test suite (11/11 tests)
+# Or run full multi-database ingestion & cross-validation (BodyParts3D, OpenSim, Imperial 35-MR, VerSe, Human CT Lit.)
+python -m src.morphometrics.pipeline --full-validation
+
+# Run all analytical ground-truth, SO(3) invariance, real-mesh & CT concordance tests (15/15 passing)
 pytest -v src/morphometrics/
 ```
 
-To analyze empirical clinical CT or micro-CT surface meshes (`.stl` or `.obj`), pass any watertight triangulated bone mesh directly to `analyze_bone_mesh(path)` in `src/morphometrics/analyzer.py` or drag-and-drop `.stl` / `.obj` files straight into the browser workbench.
-
-### 2. Launch the Interactive 3D Viewer Locally
+### 2. Launch the Interactive 3D Osteology Workbench Locally
 
 ```bash
 python web/viewer/serve.py --port 8000
 ```
 
-Then open **`http://127.0.0.1:8000/`** (or `http://127.0.0.1:8000/web/viewer/index.html`) in any WebGL-capable browser.
+Open **`http://127.0.0.1:8000/`** (or `http://127.0.0.1:8000/web/viewer/index.html`) in any WebGL-capable browser. Drag-and-drop custom clinical CT `.stl` or `.obj` surface meshes directly onto the viewport for instant PCA alignment, metric extraction, parametric deformation, and cohort export.
 
-### 3. Reproduce Manuscript Tables, Figures, and Wiley PDF Bundle
-
-All quantitative tables, inline summary macros, and vector TikZ morphospace plots in `paper/` are generated deterministically from `data/skeletal_metrics.csv` using only the Python standard library:
+### 3. Reproduce Wiley Manuscript Tables, TikZ Figures, and PDFs
 
 ```bash
-# Regenerate paper/tables/*.tex from data/skeletal_metrics.csv
+# Regenerate all LaTeX tables, synchronized numeric macros, and TikZ plots in paper/tables/
 python paper/generate_tables.py
 
-# Compile the manuscript PDF (2-pass pdflatex)
+# Compile the Wiley manuscript PDF (2-pass pdflatex)
 cd paper
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The `paper/wiley_submission/` directory contains the separate Wiley Title Page (`title_page.pdf`), Editor-in-Chief Cover Letter (`cover_letter.pdf`), Research Highlights (`highlights_and_graphical_summary.md`), Wiley Research Exchange upload guide (`submission_checklist.md`), and clean LaTeX upload archive (`wiley_latex_source.zip`).
+The `paper/wiley_submission/` folder contains the separate Wiley Title Page (`title_page.pdf`), Editor-in-Chief Cover Letter (`cover_letter.pdf`), Research Highlights (`highlights_and_graphical_summary.md`), Wiley Research Exchange upload guide (`submission_checklist.md`), and clean LaTeX source bundle (`wiley_latex_source.zip`).
 
 ---
 
-## License & Citation
+## License, Data Provenance & Citation
 
-- **Code (`src/`, `web/`, `paper/*.py`, `index.html`):** [MIT License](./LICENSE)
-- **3D Meshes, Morphometric Dataset & Figures (`data/`, `paper/tables/`):** [CC-BY-4.0](./LICENSE)
+- **Software Source Code (`src/`, `web/`, `paper/*.py`, `index.html`):** [MIT License](./LICENSE)
+- **Derived Morphometric Datasets & Manuscript Figures/Tables (`data/*.csv`, `data/*.json`, `paper/tables/`):** [CC-BY-4.0](./LICENSE)
+- **Primary 3D Anatomical Bone Meshes (`data/meshes/*`):** BodyParts3D / Anatomography, © DBCLS, Japan — [CC-BY-SA-2.1-JP](./LICENSE) (Mitsuhashi et al., 2009, `doi:10.1093/nar/gkn613`).
+- **Cross-Validation Cohorts:** OpenSim/SimTK NMBL (`Apache-2.0`), Imperial College London 35-Volunteer Lower-Limb MR Cohort (`CC-BY-4.0`, `doi:10.5281/zenodo.167808`), and VerSe Remeshed Vertebra Templates (`CC-BY-4.0`, `doi:10.5281/zenodo.22940731`).
 
-If you build upon this framework or dataset, please cite the accompanying manuscript and repository metadata in [`CITATION.cff`](./CITATION.cff).
+See [`CITATION.cff`](./CITATION.cff) and [`data/database_provenance.json`](./data/database_provenance.json) for full citation metadata.

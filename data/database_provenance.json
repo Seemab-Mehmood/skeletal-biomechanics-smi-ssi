@@ -1,0 +1,1202 @@
+{
+  "schema_version": "3.0",
+  "primary_mesh_directory": "data/meshes",
+  "total_mesh_directory_bytes": 10582227,
+  "total_mesh_directory_mb": 10.582,
+  "databases": {
+    "BodyParts3D": {
+      "name": "BodyParts3D / Anatomography (DBCLS, Japan)",
+      "license": "CC-BY-SA-2.1-JP",
+      "attribution": "BodyParts3D, \u00a9 The Database Center for Life Science (DBCLS), Japan",
+      "citation": "Mitsuhashi et al. (2009) BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 37:D782-D785",
+      "doi": "10.1093/nar/gkn613",
+      "repository_url": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "n_bones_ingested": 17,
+      "role": "Primary 17-bone articulated adult human MRI anatomical STL display and morphometrics baseline"
+    },
+    "OpenSim_NMBL": {
+      "name": "OpenSim / SimTK Standard Human Musculoskeletal Geometry (Stanford NMBL)",
+      "license": "Apache-2.0 / SimTK Open Source",
+      "citation": "Delp et al. (2007) IEEE Trans. Biomed. Eng. 54:1940-1950; Rajagopal et al. (2016) IEEE Trans. Biomed. Eng. 63:2068-2079",
+      "doi": "10.1109/TBME.2016.2586891",
+      "repository_url": "https://github.com/opensim-org/opensim-models",
+      "n_bones_ingested": 15,
+      "role": "Independent CT/laser-digitized musculoskeletal cross-database validation (15 individual bones)",
+      "bones": {
+        "cervical_c4": {
+          "bone_id": "cervical_c4",
+          "vtp_path": "Geometry/cerv4.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/cerv4.vtp",
+          "sha256": "a87139b7853933c39fac8a6a9984614930e6c558ceed86938741d3423713002a",
+          "bytes": 10057,
+          "vertices": 142,
+          "faces": 288,
+          "is_watertight": true,
+          "extents_mm": [
+            60.434,
+            24.067,
+            56.164
+          ]
+        },
+        "thoracic_t7": {
+          "bone_id": "thoracic_t7",
+          "vtp_path": "Geometry/thoracic7.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/thoracic7.vtp",
+          "sha256": "1afa3b92a6506227ab1a1fcace8e5b9e1cc74030491c605a76b3cc02f72c5895",
+          "bytes": 16915,
+          "vertices": 212,
+          "faces": 424,
+          "is_watertight": true,
+          "extents_mm": [
+            73.053,
+            48.839,
+            73.596
+          ]
+        },
+        "lumbar_l3": {
+          "bone_id": "lumbar_l3",
+          "vtp_path": "Geometry/lumbar3.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/lumbar3.vtp",
+          "sha256": "ffc450675ca431714d19d4aad97d77a247ebf1990a9dc9c68c74767ad08dec6f",
+          "bytes": 16911,
+          "vertices": 212,
+          "faces": 424,
+          "is_watertight": true,
+          "extents_mm": [
+            74.737,
+            54.105,
+            74.578
+          ]
+        },
+        "sacrum": {
+          "bone_id": "sacrum",
+          "vtp_path": "Geometry/sacrumv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/sacrumv.vtp",
+          "sha256": "b31b64b8ae8bc03fb8e0cbda13b1e38d116bf01d4089d493d68b8b1d4bf70e94",
+          "bytes": 222985,
+          "vertices": 2576,
+          "faces": 5190,
+          "is_watertight": false,
+          "extents_mm": [
+            101.62,
+            143.731,
+            106.186
+          ]
+        },
+        "clavicle": {
+          "bone_id": "clavicle",
+          "vtp_path": "Geometry/clavicle_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/clavicle_rv.vtp",
+          "sha256": "5ca0a739dfc0e3ddd5719e23b9db8c9940d5b1e4019a1b61966e485c69342adf",
+          "bytes": 21073,
+          "vertices": 264,
+          "faces": 524,
+          "is_watertight": true,
+          "extents_mm": [
+            37.223,
+            26.954,
+            160.911
+          ]
+        },
+        "scapula": {
+          "bone_id": "scapula",
+          "vtp_path": "Geometry/scapula_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/scapula_rv.vtp",
+          "sha256": "c74bec01e74b8e3fc7dc28b4f977a12469330386d3d8b94698f4e7e070a458ca",
+          "bytes": 64942,
+          "vertices": 798,
+          "faces": 1595,
+          "is_watertight": false,
+          "extents_mm": [
+            133.636,
+            198.042,
+            122.928
+          ]
+        },
+        "pelvis_ilium": {
+          "bone_id": "pelvis_ilium",
+          "vtp_path": "Geometry/pelvis_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/pelvis_rv.vtp",
+          "sha256": "1d3f354eb9237330b186ba5de9413ed52b9d6f9c7bac8796e0da7023bf4bd40e",
+          "bytes": 68837,
+          "vertices": 845,
+          "faces": 1690,
+          "is_watertight": true,
+          "extents_mm": [
+            138.064,
+            205.688,
+            131.962
+          ]
+        },
+        "humerus": {
+          "bone_id": "humerus",
+          "vtp_path": "Geometry/humerus_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/humerus_rv.vtp",
+          "sha256": "4a0489c450ea70780fdfc7c1203e49bf2edb1c846f6e0f740054c647579232ce",
+          "bytes": 27310,
+          "vertices": 340,
+          "faces": 676,
+          "is_watertight": true,
+          "extents_mm": [
+            43.134,
+            317.892,
+            57.02
+          ]
+        },
+        "radius": {
+          "bone_id": "radius",
+          "vtp_path": "Geometry/radius_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/radius_rv.vtp",
+          "sha256": "20e0f9a99e934009ca05d405b66bba12d79bea6823c7ecfa74e773aabca58e86",
+          "bytes": 15361,
+          "vertices": 194,
+          "faces": 384,
+          "is_watertight": true,
+          "extents_mm": [
+            29.531,
+            240.809,
+            46.259
+          ]
+        },
+        "ulna": {
+          "bone_id": "ulna",
+          "vtp_path": "Geometry/ulna_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/ulna_rv.vtp",
+          "sha256": "bdde2d431d584a7dc865cc7ac93ceb213cad3d2d0d2c2026e8b7d64a75e0d12a",
+          "bytes": 15693,
+          "vertices": 198,
+          "faces": 392,
+          "is_watertight": true,
+          "extents_mm": [
+            33.159,
+            258.564,
+            45.112
+          ]
+        },
+        "metacarpal_iii": {
+          "bone_id": "metacarpal_iii",
+          "vtp_path": "Geometry/metacarpal3_rvs.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/metacarpal3_rvs.vtp",
+          "sha256": "e61184c886a2169e5b31192ac8e60918d09dc5150f94de74b465c4cc09a3eaa9",
+          "bytes": 25689,
+          "vertices": 320,
+          "faces": 636,
+          "is_watertight": true,
+          "extents_mm": [
+            27.003,
+            77.712,
+            19.147
+          ]
+        },
+        "femur": {
+          "bone_id": "femur",
+          "vtp_path": "Geometry/femur_r.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/femur_r.vtp",
+          "sha256": "2bf9d3edb7861f6b392f0ef547ad912b186a56ccaf262df3a6b7b45910791a57",
+          "bytes": 36860,
+          "vertices": 456,
+          "faces": 908,
+          "is_watertight": true,
+          "extents_mm": [
+            72.385,
+            452.616,
+            100.267
+          ]
+        },
+        "tibia": {
+          "bone_id": "tibia",
+          "vtp_path": "Geometry/r_tibia.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/r_tibia.vtp",
+          "sha256": "2958b9c93409fe921b343460da1b1415e196f3c01393b4765477ea2107c71123",
+          "bytes": 14597,
+          "vertices": 186,
+          "faces": 390,
+          "is_watertight": false,
+          "extents_mm": [
+            57.512,
+            376.033,
+            68.869
+          ]
+        },
+        "fibula": {
+          "bone_id": "fibula",
+          "vtp_path": "Geometry/fibula_r.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/fibula_r.vtp",
+          "sha256": "232998f27b1bdfbfc37014a949889f3abd05b982462cabe86815659bbad5178a",
+          "bytes": 9566,
+          "vertices": 122,
+          "faces": 240,
+          "is_watertight": true,
+          "extents_mm": [
+            29.273,
+            375.208,
+            28.89
+          ]
+        },
+        "metatarsal_i": {
+          "bone_id": "metatarsal_i",
+          "vtp_path": "Geometry/metatarsal1_rv.vtp",
+          "download_url": "https://raw.githubusercontent.com/opensim-org/opensim-models/master/Geometry/metatarsal1_rv.vtp",
+          "sha256": "9fc26440597cf25e8ed1a11f5318c4760cae7999f791b29060fcd3cb2af757a1",
+          "bytes": 30765,
+          "vertices": 382,
+          "faces": 760,
+          "is_watertight": true,
+          "extents_mm": [
+            64.151,
+            34.215,
+            24.821
+          ]
+        }
+      }
+    },
+    "VerSe_BP3D_Remeshed": {
+      "name": "VerSe Uniformly Remeshed Vertebra Templates (Zenodo 22940731)",
+      "license": "CC-BY-4.0",
+      "citation": "Bigo-Balland, Feydy & Boeken (Zenodo 10.5281/zenodo.22940731); derived from BodyParts3D",
+      "doi": "10.5281/zenodo.22940731",
+      "n_bones_ingested": 3,
+      "role": "Loop-subdivision & uniform-remeshing invariance verification on C4, T7, L3",
+      "bones": {
+        "cervical_c4": {
+          "bone_id": "cervical_c4",
+          "archive_member": "templates_vertebrae/template_4.ply",
+          "download_url": "https://zenodo.org/api/records/22940731/files/templates_vertebrae.zip/content",
+          "archive_sha256": "2bd59335600e3554136481ae8c1ec7275d425fc8c4611358056921b8ef1bb73c",
+          "vertices": 10000,
+          "faces": 20008,
+          "is_watertight": true,
+          "extents_mm": [
+            53.94,
+            48.142,
+            27.351
+          ]
+        },
+        "thoracic_t7": {
+          "bone_id": "thoracic_t7",
+          "archive_member": "templates_vertebrae/template_14.ply",
+          "download_url": "https://zenodo.org/api/records/22940731/files/templates_vertebrae.zip/content",
+          "archive_sha256": "2bd59335600e3554136481ae8c1ec7275d425fc8c4611358056921b8ef1bb73c",
+          "vertices": 10000,
+          "faces": 20000,
+          "is_watertight": true,
+          "extents_mm": [
+            73.388,
+            65.879,
+            62.277
+          ]
+        },
+        "lumbar_l3": {
+          "bone_id": "lumbar_l3",
+          "archive_member": "templates_vertebrae/template_22.ply",
+          "download_url": "https://zenodo.org/api/records/22940731/files/templates_vertebrae.zip/content",
+          "archive_sha256": "2bd59335600e3554136481ae8c1ec7275d425fc8c4611358056921b8ef1bb73c",
+          "vertices": 10000,
+          "faces": 20000,
+          "is_watertight": true,
+          "extents_mm": [
+            78.816,
+            85.518,
+            41.81
+          ]
+        }
+      }
+    },
+    "Imperial_ICL_35_MR": {
+      "name": "Imperial College London 35-Volunteer Lower-Limb MR Surface Mesh Set (Zenodo 167808)",
+      "license": "CC-BY-4.0",
+      "citation": "Nolte et al. (2016) Non-linear scaling of a musculoskeletal model of the lower limb using statistical shape models. J. Biomech. 49:3576-3581",
+      "doi": "10.5281/zenodo.167808",
+      "paper_doi": "10.1016/j.jbiomech.2016.09.005",
+      "cohort_meta": {
+        "database": "Imperial_ICL_35_MR",
+        "doi": "10.5281/zenodo.167808",
+        "license": "CC-BY-4.0",
+        "citation": "Nolte et al. (2016) J. Biomech. 49:3576-3581 (doi:10.1016/j.jbiomech.2016.09.005)",
+        "femur_archive_url": "https://zenodo.org/api/records/167808/files/femur_3D_surface_meshes.zip/content",
+        "femur_archive_sha256": "77eaef4ef950f3183ac95b2b12a27c830de635b7215e2b8faa5cbf7300a7c03d",
+        "tibia_archive_url": "https://zenodo.org/api/records/167808/files/tibia_3D_surface_meshes.zip/content",
+        "tibia_archive_sha256": "0942100e2f61a01c42f1a02fc761b385b54d1c5ea4070f588e6f45dd048fde1a",
+        "counts": {
+          "femur": 35,
+          "tibia": 35,
+          "fibula": 35
+        },
+        "sample_members": [
+          "C01RFE.stl",
+          "C02RFE.stl",
+          "C03RFE.stl",
+          "C01RTF.stl",
+          "C02RTF.stl",
+          "C03RTF.stl"
+        ]
+      },
+      "role": "Multi-individual adult human biological variance validation (22M/13F, stature 155-193 cm; 35 femora, 35 tibiae, 34 fibulae)"
+    },
+    "Published_Human_CT_Lit": {
+      "name": "Published Human CT / pQCT / Micro-CT Osteological Literature Benchmarks",
+      "n_bones_benchmarked": 9,
+      "role": "Empirical external clinical CT/pQCT literature ground-truth validation",
+      "studies": [
+        "10.1002/ajpa.23773",
+        "10.1007/s00586-010-1326-9",
+        "10.1007/s10439-017-1850-4",
+        "10.1016/j.bone.2024.117233",
+        "10.1016/j.jocd.2014.10.002"
+      ]
+    }
+  },
+  "bones": {
+    "cervical_c4": {
+      "bone_id": "cervical_c4",
+      "bone_name": "Cervical Vertebra C4",
+      "region": "axial",
+      "is_axial_ref": true,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA12522"
+      ],
+      "fma_label": "fourth cervical vertebra",
+      "sources": [
+        {
+          "fma_id": "FMA12522",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA12522.stl",
+          "raw_sha256": "34ea19b8f1c42e91c96f1ce19c520c2f72cda372c5373b15f85dc102e8da8208",
+          "raw_bytes": 211284,
+          "raw_faces": 4224
+        }
+      ],
+      "output_mesh_file": "data/meshes/cervical_c4.stl",
+      "output_sha256": "a7fc5980cb0f61885534d70d6e27e38d6f31f200c7730ee4951571afe89ca8a2",
+      "output_bytes": 211284,
+      "vertices": 2108,
+      "faces": 4224,
+      "raw_faces": 4224,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        55.722,
+        24.24,
+        51.165
+      ],
+      "anatomical_world_pos_mm": [
+        -0.109,
+        709.813,
+        13.995
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "thoracic_t7": {
+      "bone_id": "thoracic_t7",
+      "bone_name": "Thoracic Vertebra T7",
+      "region": "axial",
+      "is_axial_ref": true,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA9968"
+      ],
+      "fma_label": "seventh thoracic vertebra",
+      "sources": [
+        {
+          "fma_id": "FMA9968",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA9968.stl",
+          "raw_sha256": "e1ee58047e8e28646aeb1d94a4afa20395aed9573509de6a659db31ddfa8b8fd",
+          "raw_bytes": 537084,
+          "raw_faces": 10740
+        }
+      ],
+      "output_mesh_file": "data/meshes/thoracic_t7.stl",
+      "output_sha256": "c99c2966e4a404d035456ce9b17cdbf22bc70239b10c3dc7b039fdafcdc223d2",
+      "output_bytes": 537084,
+      "vertices": 5370,
+      "faces": 10740,
+      "raw_faces": 10740,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        71.721,
+        60.5,
+        64.474
+      ],
+      "anatomical_world_pos_mm": [
+        -1.13,
+        509.663,
+        -23.148
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "lumbar_l3": {
+      "bone_id": "lumbar_l3",
+      "bone_name": "Lumbar Vertebra L3",
+      "region": "axial",
+      "is_axial_ref": true,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA13074"
+      ],
+      "fma_label": "third lumbar vertebra",
+      "sources": [
+        {
+          "fma_id": "FMA13074",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA13074.stl",
+          "raw_sha256": "8b04d8e2e380daba38d00333658cc0809a0ab8ce8fd7cb7634615628715592fb",
+          "raw_bytes": 737584,
+          "raw_faces": 14750
+        }
+      ],
+      "output_mesh_file": "data/meshes/lumbar_l3.stl",
+      "output_sha256": "17dcc48f0c099e1197522a526d5398ca56a6a4aba0ced7cce3760178254bb996",
+      "output_bytes": 737584,
+      "vertices": 7375,
+      "faces": 14750,
+      "raw_faces": 14750,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        79.783,
+        45.607,
+        82.783
+      ],
+      "anatomical_world_pos_mm": [
+        -0.417,
+        275.229,
+        17.172
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "sacrum": {
+      "bone_id": "sacrum",
+      "bone_name": "Sacrum",
+      "region": "axial",
+      "is_axial_ref": true,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA16202"
+      ],
+      "fma_label": "sacrum",
+      "sources": [
+        {
+          "fma_id": "FMA16202",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA16202.stl",
+          "raw_sha256": "d52dac1add057e05699c3c767736ab45c9c426ab0eebd438e20cd4f0768ee3d8",
+          "raw_bytes": 2220884,
+          "raw_faces": 44416
+        }
+      ],
+      "output_mesh_file": "data/meshes/sacrum.stl",
+      "output_sha256": "17b70875eb1f1544563dd2f176d0ee0d9b55b7017592bfd1821dd2cd2423c441",
+      "output_bytes": 1200084,
+      "vertices": 11986,
+      "faces": 24000,
+      "raw_faces": 44416,
+      "decimated": true,
+      "is_watertight": true,
+      "extents_mm": [
+        122.278,
+        145.307,
+        88.963
+      ],
+      "anatomical_world_pos_mm": [
+        1.655,
+        140.527,
+        -8.019
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "sternum": {
+      "bone_id": "sternum",
+      "bone_name": "Sternum",
+      "region": "axial",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA7486",
+        "FMA7487",
+        "FMA7488"
+      ],
+      "fma_label": "sternum (manubrium + body of sternum + xiphoid process)",
+      "sources": [
+        {
+          "fma_id": "FMA7486",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA7486.stl",
+          "raw_sha256": "1d503e4a4b7b7090bb43ced9870d8bf8c618c4cc6c88f9570a6a3c0962b6597b",
+          "raw_bytes": 594184,
+          "raw_faces": 11882
+        },
+        {
+          "fma_id": "FMA7487",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA7487.stl",
+          "raw_sha256": "33488974f006fbf6404b7c3b095fac3502cd4c2abc787293eaf21e4c84193a90",
+          "raw_bytes": 995884,
+          "raw_faces": 19916
+        },
+        {
+          "fma_id": "FMA7488",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA7488.stl",
+          "raw_sha256": "1cf0972021a6dc32d12b5d9da6bd4f3f68ba79005d3590ef550cb416b9cc1431",
+          "raw_bytes": 204384,
+          "raw_faces": 4086
+        }
+      ],
+      "output_mesh_file": "data/meshes/sternum.stl",
+      "output_sha256": "d440974f0b6a713221c295e273c23560da0aa03af04a27d72238037d8885a153",
+      "output_bytes": 1529784,
+      "vertices": 15299,
+      "faces": 30594,
+      "raw_faces": 35884,
+      "decimated": true,
+      "is_watertight": true,
+      "extents_mm": [
+        55.251,
+        177.299,
+        78.133
+      ],
+      "anatomical_world_pos_mm": [
+        0.032,
+        534.823,
+        109.405
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "rib_vii": {
+      "bone_id": "rib_vii",
+      "bone_name": "Seventh Rib (Rib VII)",
+      "region": "axial",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA8229"
+      ],
+      "fma_label": "right seventh rib",
+      "sources": [
+        {
+          "fma_id": "FMA8229",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA8229.stl",
+          "raw_sha256": "035891a2b0a602bc07206e6a560c43ace3270f9111fda00d3407a95991a69e3f",
+          "raw_bytes": 2157384,
+          "raw_faces": 43146
+        }
+      ],
+      "output_mesh_file": "data/meshes/rib_vii.stl",
+      "output_sha256": "20bcb9acddaab4b7d4197b529e1f903eac650d87ff2010b5d5dc90b5d0631c96",
+      "output_bytes": 1200084,
+      "vertices": 12002,
+      "faces": 24000,
+      "raw_faces": 43146,
+      "decimated": true,
+      "is_watertight": true,
+      "extents_mm": [
+        121.187,
+        139.74,
+        175.824
+      ],
+      "anatomical_world_pos_mm": [
+        -76.471,
+        468.253,
+        34.272
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "clavicle": {
+      "bone_id": "clavicle",
+      "bone_name": "Clavicle",
+      "region": "girdle",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA13322"
+      ],
+      "fma_label": "right clavicle",
+      "sources": [
+        {
+          "fma_id": "FMA13322",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA13322.stl",
+          "raw_sha256": "f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be",
+          "raw_bytes": 255684,
+          "raw_faces": 5112
+        }
+      ],
+      "output_mesh_file": "data/meshes/clavicle.stl",
+      "output_sha256": "486bfac3abf06d85698b0dc89b28b7fc45e6bdb5d93ae522ffbf537326f2b6ad",
+      "output_bytes": 255684,
+      "vertices": 2558,
+      "faces": 5112,
+      "raw_faces": 5112,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        138.589,
+        35.1,
+        99.542
+      ],
+      "anatomical_world_pos_mm": [
+        -80.045,
+        626.493,
+        38.878
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "scapula": {
+      "bone_id": "scapula",
+      "bone_name": "Scapula",
+      "region": "girdle",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA13395"
+      ],
+      "fma_label": "right scapula",
+      "sources": [
+        {
+          "fma_id": "FMA13395",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA13395.stl",
+          "raw_sha256": "c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b",
+          "raw_bytes": 5662884,
+          "raw_faces": 113256
+        }
+      ],
+      "output_mesh_file": "data/meshes/scapula.stl",
+      "output_sha256": "02f1e22539d6561eea2d3d413aebbdaa0dbe4a1a2bca548d0ca9f12fdac0e4ee",
+      "output_bytes": 1200084,
+      "vertices": 12002,
+      "faces": 24000,
+      "raw_faces": 113256,
+      "decimated": true,
+      "is_watertight": true,
+      "extents_mm": [
+        109.373,
+        158.372,
+        110.42
+      ],
+      "anatomical_world_pos_mm": [
+        -113.308,
+        557.858,
+        -14.255
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "pelvis_ilium": {
+      "bone_id": "pelvis_ilium",
+      "bone_name": "Pelvis (Ilium)",
+      "region": "girdle",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA16586"
+      ],
+      "fma_label": "right hip bone",
+      "sources": [
+        {
+          "fma_id": "FMA16586",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA16586.stl",
+          "raw_sha256": "8e039b8dc53d82fda8d89045a97f0ee28022f1906b2c285204417859d9027693",
+          "raw_bytes": 485884,
+          "raw_faces": 9716
+        }
+      ],
+      "output_mesh_file": "data/meshes/pelvis_ilium.stl",
+      "output_sha256": "0dc78b00a25611be310e3a898792ff5d29abe31a41ebe527f46e2b66cb8c3347",
+      "output_bytes": 485884,
+      "vertices": 4858,
+      "faces": 9716,
+      "raw_faces": 9716,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        127.759,
+        207.862,
+        138.432
+      ],
+      "anatomical_world_pos_mm": [
+        -66.644,
+        140.031,
+        24.948
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "humerus": {
+      "bone_id": "humerus",
+      "bone_name": "Humerus",
+      "region": "upper_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA23130"
+      ],
+      "fma_label": "right humerus",
+      "sources": [
+        {
+          "fma_id": "FMA23130",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA23130.stl",
+          "raw_sha256": "6e26ad2b9794b136000abe2cc0b54cade989b943214e2149732cc2db2e337dce",
+          "raw_bytes": 813484,
+          "raw_faces": 16268
+        }
+      ],
+      "output_mesh_file": "data/meshes/humerus.stl",
+      "output_sha256": "fa3137e68fd333a01101aae652e4f83f54fa7c3a3946c63f16f899994f38bfe1",
+      "output_bytes": 813484,
+      "vertices": 8136,
+      "faces": 16268,
+      "raw_faces": 16268,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        100.911,
+        307.49,
+        49.54
+      ],
+      "anatomical_world_pos_mm": [
+        -190.43,
+        470.378,
+        13.828
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "radius": {
+      "bone_id": "radius",
+      "bone_name": "Radius",
+      "region": "upper_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA23464"
+      ],
+      "fma_label": "right radius",
+      "sources": [
+        {
+          "fma_id": "FMA23464",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA23464.stl",
+          "raw_sha256": "23eed49ade9f558406782b47decee325d12ee9e1d5ef661a051a0516a142dfa3",
+          "raw_bytes": 140284,
+          "raw_faces": 2804
+        }
+      ],
+      "output_mesh_file": "data/meshes/radius.stl",
+      "output_sha256": "9ffbd1cb2fde97b402f8ebab0072252e6a5c11f48e7b240cd302b964a11c6fb9",
+      "output_bytes": 140284,
+      "vertices": 1404,
+      "faces": 2804,
+      "raw_faces": 2804,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        59.91,
+        229.436,
+        66.757
+      ],
+      "anatomical_world_pos_mm": [
+        -249.592,
+        207.935,
+        32.353
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "ulna": {
+      "bone_id": "ulna",
+      "bone_name": "Ulna",
+      "region": "upper_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA23467"
+      ],
+      "fma_label": "right ulna",
+      "sources": [
+        {
+          "fma_id": "FMA23467",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA23467.stl",
+          "raw_sha256": "c6074d69a2ccbcef6db2fb8bf758b44a5f6438b035da3399d6efb41b9d759a03",
+          "raw_bytes": 179684,
+          "raw_faces": 3592
+        }
+      ],
+      "output_mesh_file": "data/meshes/ulna.stl",
+      "output_sha256": "6bb37faf6a17bdbf9f34f5c7c0643f7d7d799e76b2772c31f699dddd8aa4840a",
+      "output_bytes": 179684,
+      "vertices": 1798,
+      "faces": 3592,
+      "raw_faces": 3592,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        50.879,
+        247.673,
+        79.608
+      ],
+      "anatomical_world_pos_mm": [
+        -222.001,
+        216.266,
+        22.141
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "metacarpal_iii": {
+      "bone_id": "metacarpal_iii",
+      "bone_name": "Third Metacarpal",
+      "region": "upper_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA24468"
+      ],
+      "fma_label": "right third metacarpal bone",
+      "sources": [
+        {
+          "fma_id": "FMA24468",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA24468.stl",
+          "raw_sha256": "f8d96b418c20308dc76868621875a3b029f9d6f072621efa37045dceb2730d5e",
+          "raw_bytes": 150984,
+          "raw_faces": 3018
+        }
+      ],
+      "output_mesh_file": "data/meshes/metacarpal_iii.stl",
+      "output_sha256": "7b93daee05cf5c6a40282c04acfa4249d7d5acfe52f98cfe0d08d597b21dcaaa",
+      "output_bytes": 150984,
+      "vertices": 1511,
+      "faces": 3018,
+      "raw_faces": 3018,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        20.254,
+        64.717,
+        30.746
+      ],
+      "anatomical_world_pos_mm": [
+        -262.354,
+        40.402,
+        65.789
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "femur": {
+      "bone_id": "femur",
+      "bone_name": "Femur",
+      "region": "lower_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA24474"
+      ],
+      "fma_label": "right femur",
+      "sources": [
+        {
+          "fma_id": "FMA24474",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA24474.stl",
+          "raw_sha256": "a47d03f9a1064bab3db90876e05729924e8c4667c78c1e6373fb42d191cd5563",
+          "raw_bytes": 649584,
+          "raw_faces": 12990
+        }
+      ],
+      "output_mesh_file": "data/meshes/femur.stl",
+      "output_sha256": "cd6dccd8153ca53a06beed7f86d80b3d666973e58d3e67a4a20ef30b4e11adc4",
+      "output_bytes": 649584,
+      "vertices": 6497,
+      "faces": 12990,
+      "raw_faces": 12990,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        111.321,
+        440.221,
+        75.616
+      ],
+      "anatomical_world_pos_mm": [
+        -88.364,
+        -99.829,
+        20.098
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "tibia": {
+      "bone_id": "tibia",
+      "bone_name": "Tibia",
+      "region": "lower_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA24477"
+      ],
+      "fma_label": "right tibia",
+      "sources": [
+        {
+          "fma_id": "FMA24477",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA24477.stl",
+          "raw_sha256": "93c9c1b04dff757fc170e7e6bdd682f94816579c18c2fe0aa2170371c24635c2",
+          "raw_bytes": 342584,
+          "raw_faces": 6850
+        }
+      ],
+      "output_mesh_file": "data/meshes/tibia.stl",
+      "output_sha256": "7c2b9f7c75d13a9da16fad5e7580cfb316b8f0f5c8859aa81b4102f2f5ee6ba4",
+      "output_bytes": 342584,
+      "vertices": 3427,
+      "faces": 6850,
+      "raw_faces": 6850,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        76.078,
+        346.704,
+        66.021
+      ],
+      "anatomical_world_pos_mm": [
+        -76.32,
+        -489.975,
+        11.756
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "fibula": {
+      "bone_id": "fibula",
+      "bone_name": "Fibula",
+      "region": "lower_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA24480"
+      ],
+      "fma_label": "right fibula",
+      "sources": [
+        {
+          "fma_id": "FMA24480",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA24480.stl",
+          "raw_sha256": "972e74cb7f9d774c8dbf477542414acba7d02358fb090726a1ec2ffa57a44357",
+          "raw_bytes": 231184,
+          "raw_faces": 4622
+        }
+      ],
+      "output_mesh_file": "data/meshes/fibula.stl",
+      "output_sha256": "b375e5cf2631a749735febab2aca38f830901c56a6c328a84d7f2e92b9abcbe7",
+      "output_bytes": 231184,
+      "vertices": 2313,
+      "faces": 4622,
+      "raw_faces": 4622,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        33.591,
+        351.021,
+        32.008
+      ],
+      "anatomical_world_pos_mm": [
+        -109.059,
+        -506.959,
+        -2.094
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    },
+    "metatarsal_i": {
+      "bone_id": "metatarsal_i",
+      "bone_name": "First Metatarsal",
+      "region": "lower_limb",
+      "is_axial_ref": false,
+      "primary_database": "BodyParts3D",
+      "license": "CC-BY-SA-2.1-JP (\u00a9 DBCLS, Japan)",
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res 37:D782-D785",
+      "fma_ids": [
+        "FMA24507"
+      ],
+      "fma_label": "right first metatarsal bone",
+      "sources": [
+        {
+          "fma_id": "FMA24507",
+          "download_url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA24507.stl",
+          "raw_sha256": "51b6599b27339126c194f753364883bc37c63f43325b04e61733ce9203438ae2",
+          "raw_bytes": 244384,
+          "raw_faces": 4886
+        }
+      ],
+      "output_mesh_file": "data/meshes/metatarsal_i.stl",
+      "output_sha256": "05e9276456491696c69f18f442d1c603e65d76226cd7cde50e6d425adb8dcb81",
+      "output_bytes": 244384,
+      "vertices": 2445,
+      "faces": 4886,
+      "raw_faces": 4886,
+      "decimated": false,
+      "is_watertight": true,
+      "extents_mm": [
+        21.092,
+        43.518,
+        61.559
+      ],
+      "anatomical_world_pos_mm": [
+        -72.754,
+        -700.174,
+        90.694
+      ],
+      "coordinate_frame": "Right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior), local origin at bbox centroid, units=mm"
+    }
+  },
+  "empirical_ct_cortical_profiles": {
+    "cervical_c4": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Busscher et al. (2010) Eur. Spine J. 19:1104-1114; Panjabi et al. (1991a) Spine 16:861-869",
+      "doi": "10.1007/s00586-010-1326-9",
+      "pmcid": "PMC2900026",
+      "notes": "Solid trabecular-cortical vertebral segment (no hollow medullary canal)."
+    },
+    "thoracic_t7": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Busscher et al. (2010) Eur. Spine J. 19:1104-1114; Panjabi et al. (1991b) Spine 16:888-901",
+      "doi": "10.1007/s00586-010-1326-9",
+      "pmcid": "PMC2900026",
+      "notes": "Solid trabecular-cortical thoracic vertebral segment."
+    },
+    "lumbar_l3": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Busscher et al. (2010) Eur. Spine J. 19:1104-1114; Zhou et al. (2000) Eur. Spine J. 9:242-248",
+      "doi": "10.1007/s00586-010-1326-9",
+      "pmcid": "PMC2900026",
+      "notes": "Solid trabecular-cortical lumbar vertebral segment."
+    },
+    "sacrum": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res. 37:D782-D785",
+      "doi": "10.1093/nar/gkn613",
+      "pmcid": "PMC2686534",
+      "notes": "Fused trabecular-cortical sacral shield (no single tubular medullary canal)."
+    },
+    "sternum": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res. 37:D782-D785",
+      "doi": "10.1093/nar/gkn613",
+      "pmcid": "PMC2686534",
+      "notes": "Flat trabecular-filled anterior thoracic plate (sandwich structure)."
+    },
+    "scapula": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res. 37:D782-D785",
+      "doi": "10.1093/nar/gkn613",
+      "pmcid": "PMC2686534",
+      "notes": "Thin flat girdle blade with dorsal scapular spine (non-tubular)."
+    },
+    "pelvis_ilium": {
+      "pct_ca": 1.0,
+      "is_tubular_diaphysis": false,
+      "citation": "Mitsuhashi et al. (2009) Nucleic Acids Res. 37:D782-D785",
+      "doi": "10.1093/nar/gkn613",
+      "pmcid": "PMC2686534",
+      "notes": "Curved iliac sandwich blade and acetabular pillar (non-tubular)."
+    },
+    "rib_vii": {
+      "pct_ca": 0.358,
+      "is_tubular_diaphysis": true,
+      "citation": "Murach et al. (2017) Ann. Biomed. Eng. 45:2131-2142; Intraskeletal CT/Histology Cohort (2026) Am. J. Biol. Anthropol.",
+      "doi": "10.1007/s10439-017-1850-4",
+      "pmcid": "PMC5860670",
+      "notes": "Mean of Murach et al. (2017) Ct.Ar/Tt.Ar = 23.90/70.19 = 34.05% and PMC13522873 (n=93 ribs) CI = 37.65%."
+    },
+    "clavicle": {
+      "pct_ca": 0.78,
+      "is_tubular_diaphysis": true,
+      "citation": "Kumar et al. (2020) Indian J. Orthop. 54:S297-S303 (3D CT of 64 human clavicles)",
+      "doi": "10.1007/s43465-020-00223-2",
+      "pmcid": "PMC7609512",
+      "notes": "Narrow midshaft medullary canal (2.4 x 2.5 mm) within ~11-12 mm shaft yielding thick cortical wall (~78% CA)."
+    },
+    "humerus": {
+      "pct_ca": 0.68,
+      "is_tubular_diaphysis": true,
+      "citation": "Weatherholt et al. (2015) J. Clin. Densitom. 18:199-207 (n=30 living healthy adults pQCT)",
+      "doi": "10.1016/j.jocd.2014.10.002",
+      "pmcid": "PMC4425635",
+      "notes": "Direct living adult 50% humeral pQCT: Ct.Ar/Tt.Ar = 2.21 / 3.25 cm^2 = 68.0%."
+    },
+    "radius": {
+      "pct_ca": 0.72,
+      "is_tubular_diaphysis": true,
+      "citation": "Wilks et al. (2009) Bone 45:91-97; Sventeckis et al. (2024) Bone 189:117233",
+      "doi": "10.1016/j.bone.2009.03.660",
+      "pmcid": "PMC2832729",
+      "notes": "Healthy adult radial diaphysis pQCT/HR-pQCT cortical area fraction (~72%)."
+    },
+    "ulna": {
+      "pct_ca": 0.74,
+      "is_tubular_diaphysis": true,
+      "citation": "Ruff (2000) J. Hum. Evol. 38:269-290; Stock & Shaw (2007) Am. J. Phys. Anthropol. 134:412-423",
+      "doi": "10.1006/jhev.1999.0322",
+      "pmcid": "PMC6313043",
+      "notes": "Healthy adult ulnar midshaft diaphysis cortical area fraction (~74%)."
+    },
+    "metacarpal_iii": {
+      "pct_ca": 0.679,
+      "is_tubular_diaphysis": true,
+      "citation": "Leiss, Butler & Newman (2026) Am. J. Biol. Anthropol. (n=46 adult human metacarpals micro-CT)",
+      "doi": "10.1002/ajpa.70209",
+      "pmcid": "PMC12884138",
+      "notes": "Direct micro-CT midshaft Ct.Ar/Tt.Ar = 67.92 +/- 7.71% (all adults n=46)."
+    },
+    "femur": {
+      "pct_ca": 0.722,
+      "is_tubular_diaphysis": true,
+      "citation": "Macintosh & Stock (2019) Am. J. Phys. Anthropol. 168:665-679 (n=26 healthy adult controls pQCT); Miszkiewicz et al. (2026) J. Anat.",
+      "doi": "10.1002/ajpa.23773",
+      "pmcid": "PMC6519197",
+      "notes": "Direct living adult 50% femoral pQCT: CA/TA = 345.80 / 479.19 mm^2 = 72.16% (corroborated by PMC13399104 n=73: 0.74 +/- 0.07)."
+    },
+    "tibia": {
+      "pct_ca": 0.72,
+      "is_tubular_diaphysis": true,
+      "citation": "Macintosh & Stock (2019) Am. J. Phys. Anthropol. 168:665-679; Macintosh, Pinhasi & Stock (2017) Sci. Adv. 3:eaao3893",
+      "doi": "10.1002/ajpa.23773",
+      "pmcid": "PMC6519197",
+      "notes": "Midpoint of living control 50% tibial pQCT: 69.8% (PMC6519197, n=26) and 72.7-74.6% (PMC5710185, n=57)."
+    },
+    "fibula": {
+      "pct_ca": 0.74,
+      "is_tubular_diaphysis": true,
+      "citation": "Luescher et al. (2019) Front. Endocrinol. 10:833; Marchi & Shaw (2011) Am. J. Phys. Anthropol. 146:331-342",
+      "doi": "10.3389/fendo.2019.00833",
+      "pmcid": "PMC6890608",
+      "notes": "Thick-walled human fibular mid-diaphysis pQCT cortical area fraction (~74%)."
+    },
+    "metatarsal_i": {
+      "pct_ca": 0.386,
+      "is_tubular_diaphysis": true,
+      "citation": "Macintosh & Stock (2019) Am. J. Phys. Anthropol. 168:665-679 (n=26 healthy adult controls 50% MT1 pQCT)",
+      "doi": "10.1002/ajpa.23773",
+      "pmcid": "PMC6519197",
+      "notes": "Direct living adult 50% first metatarsal pQCT: CA/TA = 56.54 / 146.39 mm^2 = 38.62%."
+    }
+  }
+}

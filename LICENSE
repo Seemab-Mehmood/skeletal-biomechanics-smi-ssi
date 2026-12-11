@@ -1,17 +1,54 @@
-Dual License Notice
-===================
+Multi-Component License & Upstream Open Database Attribution Notice
+===================================================================
 
 1. Software Source Code (`src/`, `web/`, `paper/*.py`, `index.html`):
    Licensed under the MIT License (full text below).
 
-2. Synthetic 3D Osteological Meshes, Derived Morphometric Dataset, and Manuscript Figures/Tables
-   (`data/meshes/*`, `data/skeletal_metrics.csv`, `paper/*.tex`, `paper/*.pdf`, `paper/tables/*`):
+2. Derived Morphometric Tables, Cross-Database Validation Summaries, and Manuscript Text/Figures
+   (`data/*.csv`, `data/*.json`, `paper/*.tex`, `paper/*.pdf`, `paper/tables/*`, `paper/wiley_submission/*`):
    Licensed under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).
    Full license text: https://creativecommons.org/licenses/by/4.0/
 
+3. Official Open 3D Anatomical Bone Meshes & Upstream Validation Cohorts
+   (full per-file URLs, FMA IDs, and SHA-256 checksums recorded in `data/database_provenance.json`):
+
+   a) Primary 3D Human Bone Meshes (`data/meshes/*.stl`, `data/meshes/femur_sample.obj`):
+      Source: BodyParts3D / Anatomography, © The Database Center for Life Science (DBCLS), Japan
+      License: Creative Commons Attribution-ShareAlike 2.1 Japan (CC-BY-SA-2.1-JP)
+      License URL: https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+      Citation: Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K (2009).
+                BodyParts3D: 3D structure database for anatomical concepts.
+                Nucleic Acids Research, 37(Database issue):D782-D785. doi:10.1093/nar/gkn613
+      Archive: https://github.com/Kevin-Mattheus-Moerman/BodyParts3D
+
+   b) OpenSim / SimTK Standard Human Musculoskeletal Geometry (cross-validation cohort):
+      Source: Stanford Neuromuscular Biomechanics Laboratory (`opensim-org/opensim-models`)
+      License: Apache License 2.0 / SimTK Open Source
+      Citations: Delp SL et al. (2007), IEEE Trans. Biomed. Eng. 54(11):1940-1950;
+                 Rajagopal A et al. (2016), IEEE Trans. Biomed. Eng. 63(10):2068-2079.
+                 doi:10.1109/TBME.2016.2586891
+
+   c) Imperial College London 35-Volunteer Lower-Limb MR Surface Mesh Set (population cohort):
+      Source: Zenodo Record 167808 (https://doi.org/10.5281/zenodo.167808)
+      License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+      Citation: Nolte D, Tsang CK, Zhang KY, Ding Z, Kedgley AE, Bull AMJ (2016).
+                Non-linear scaling of a musculoskeletal model of the lower limb using
+                statistical shape models. Journal of Biomechanics, 49(14):3576-3581.
+                doi:10.1016/j.jbiomech.2016.09.005
+
+   d) VerSe Uniformly Remeshed Vertebra Templates (remeshing invariance cohort):
+      Source: Zenodo Record 22940731 (https://doi.org/10.5281/zenodo.22940731; derived from BodyParts3D)
+      License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+      Citation: Bigo-Balland, Feydy & Boeken, Zenodo doi:10.5281/zenodo.22940731
+
+   e) Published Human CT / pQCT / Micro-CT Literature Benchmarks (`data/literature_ct_benchmarks.csv`):
+      Compiled from peer-reviewed osteological imaging publications with full bibliographic
+      citations, PMCIDs/PMIDs, and DOIs documented in `data/literature_ct_benchmarks.csv`
+      and `src/morphometrics/literature_benchmarks.py`.
+
 -------------------------------------------------------------------------------
 
-MIT License
+MIT License (Software Source Code)
 
 Copyright (c) 2026 Seemab Mehmood and Computational Skeletal Biomechanics Consortium
 

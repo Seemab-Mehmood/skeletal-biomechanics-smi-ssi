@@ -1,7 +1,10 @@
 /**
  * app.js
- * Interactive 3D Three.js Computational Skeletal Biomechanics Viewer
- * Loads local STL/OBJ bone meshes + skeletal_metrics.csv with zero CDN dependencies.
+ * Interactive 3D Three.js Computational Skeletal Biomechanics Viewer (Phase 3)
+ * Renders real BodyParts3D MRI anatomical human bone meshes with welded smooth
+ * vertex normals, exact MRI articulation, real-time shaft-aligned osteological
+ * deformity synthesis, multi-database / Published Human CT literature benchmarks,
+ * and STL/OBJ/CSV dataset exports — 100% locally with zero CDN dependencies.
  */
 
 import * as THREE from "three";
@@ -12,43 +15,57 @@ import { STLExporter } from "./vendor/STLExporter.js";
 import { OBJExporter } from "./vendor/OBJExporter.js";
 import {
   METRIC_CONFIG,
-  applyVertexDeformation,
+  applyVertexDeformationInPCABasis,
   buildCSSGradient,
   buildDeformedCSV,
   canonicalizeGeometryPCA,
   computeAxialReference,
   computeDeformedMetrics,
+  computePCABasis,
   estimateMetricsFromGeometry,
   formatMetric,
   inferCorticalConvention,
   normalizeMetricValue,
   parseMetricsCSV,
   sampleMetricColor,
+  weldBufferGeometry,
 } from "./biomechanics.js";
 
 const DEFAULT_CSV_URL = "../../data/skeletal_metrics.csv";
+const PROVENANCE_JSON_URL = "../../data/database_provenance.json";
+const VALIDATION_CSV_URL = "../../data/multi_database_validation.csv";
+const SUMMARY_STATS_URL = "../../data/validation_summary_stats.json";
 
-// Anatomical pose presets (mm, right hemiskeleton + midline axial column, facing +Z, upright +Y)
-// Rotations are Euler XYZ in radians applied to the PCA-canonicalized bone (local +Y = PC1).
-const ANATOMICAL_POSES = {
-  cervical_c4: { pos: [0, 585, -18], rot: [0, 0, 0] },
-  thoracic_t7: { pos: [0, 445, -36], rot: [0, 0, 0] },
-  lumbar_l3: { pos: [0, 275, -18], rot: [0, 0, 0] },
-  sacrum: { pos: [0, 126, -30], rot: [0.10, 0, 0] },
-  sternum: { pos: [0, 445, 96], rot: [-0.08, 0, 0] },
-  rib_vii: { pos: [98, 418, 32], rot: [0.22, 0.28, 1.46] },
-  clavicle: { pos: [118, 545, 58], rot: [0.06, -0.22, 1.48] },
-  scapula: { pos: [176, 448, -62], rot: [0.12, -0.24, -0.14] },
-  pelvis_ilium: { pos: [122, 118, 12], rot: [0.12, -0.32, -0.24] },
-  humerus: { pos: [248, 338, -8], rot: [0.03, 0, 0.08] },
-  radius: { pos: [298, 56, 18], rot: [0.04, 0, 0.06] },
-  ulna: { pos: [256, 62, -10], rot: [0.02, 0, 0.04] },
-  metacarpal_iii: { pos: [300, -124, 24], rot: [0.16, 0, 0.08] },
-  femur: { pos: [142, -142, 8], rot: [0.02, 0, -0.09] },
-  tibia: { pos: [114, -560, 8], rot: [0, 0, 0.02] },
-  fibula: { pos: [162, -566, -12], rot: [0, 0, 0.03] },
-  metatarsal_i: { pos: [114, -782, 64], rot: [1.22, 0, 0] },
+// Fallback anatomical poses (mm) if a custom CSV is loaded without database_provenance.json
+const FALLBACK_ANATOMICAL_POSES = {
+  cervical_c4: [0, 710, 14],
+  thoracic_t7: [-1, 510, -23],
+  lumbar_l3: [0, 275, 17],
+  sacrum: [2, 141, -8],
+  sternum: [0, 535, 109],
+  rib_vii: [-76, 468, 34],
+  clavicle: [-80, 626, 39],
+  scapula: [-113, 558, -14],
+  pelvis_ilium: [-67, 140, 25],
+  humerus: [-190, 470, 14],
+  radius: [-250, 208, 32],
+  ulna: [-222, 216, 22],
+  metacarpal_iii: [-262, 40, 66],
+  femur: [-88, -100, 20],
+  tibia: [-76, -490, 12],
+  fibula: [-109, -507, -2],
+  metatarsal_i: [-73, -700, 91],
 };
+
+// Non-tubular bones that remain in upright anatomical orientation during Comparative Lineup
+const UPRIGHT_LINEUP_BONES = new Set([
+  "cervical_c4",
+  "thoracic_t7",
+  "lumbar_l3",
+  "sacrum",
+  "scapula",
+  "pelvis_ilium",
+]);
 
 const REGION_ORDER = {
   axial: 0,
@@ -66,6 +83,17 @@ const REGION_LABELS = {
   custom: "Custom",
 };
 
+const COHORT_DISPLAY = {
+  BodyParts3D_CT_Cortical: { label: "BodyParts3D (CT)", color: "#38bdf8", order: 0 },
+  Published_Human_CT_Lit: { label: "Human CT Lit", color: "#10b981", order: 1, isLit: true },
+  OpenSim_NMBL_CT_Cortical: { label: "OpenSim NMBL (CT)", color: "#a78bfa", order: 2 },
+  Imperial_ICL_35_MR_CT_Cortical: { label: "Imperial MR (CT)", color: "#f59e0b", order: 3 },
+  BodyParts3D_Subperiosteal: { label: "BodyParts3D (Subperi)", color: "#60a5fa", order: 4 },
+  OpenSim_NMBL_Subperiosteal: { label: "OpenSim (Subperi)", color: "#818cf8", order: 5 },
+  Imperial_ICL_35_MR_Subperiosteal: { label: "Imperial MR (Subperi)", color: "#fbbf24", order: 6 },
+  VerSe_BP3D_Remeshed: { label: "VerSe Remeshed", color: "#fb7185", order: 7 },
+};
+
 const CLINICAL_PRESETS = {
   healthy: { bowingPct: 0, shorteningPct: 0, thinningPct: 0 },
   rickets: { bowingPct: 28, shorteningPct: 10, thinningPct: 20 },
@@ -79,6 +107,7 @@ const METRIC_TABLE_SPEC = [
   { key: "I_mm4", label: "I_mm4", unit: "mm⁴", digits: 1 },
   { key: "I_min_mm4", label: "I_min_mm4", unit: "mm⁴", digits: 1 },
   { key: "I_max_mm4", label: "I_max_mm4", unit: "mm⁴", digits: 1 },
+  { key: "I_anisotropy", label: "I_max / I_min", unit: "×", digits: 2 },
   { key: "r_g_mm", label: "r_g_mm", unit: "mm", digits: 3 },
   { key: "slenderness", label: "slenderness", unit: "λ", digits: 3 },
   { key: "SMI", label: "SMI", unit: "—", digits: 4 },
@@ -87,7 +116,7 @@ const METRIC_TABLE_SPEC = [
   { key: "HBCSR", label: "HBCSR", unit: "—", digits: 4 },
   { key: "HBCSR_axial", label: "HBCSR_axial", unit: "—", digits: 4 },
   { key: "HBCSR_flexural", label: "HBCSR_flexural", unit: "—", digits: 4 },
-  { key: "cortical_ratio", label: "cortical_ratio", unit: "κ", digits: 3 },
+  { key: "cortical_ratio", label: "cortical_ratio", unit: "%CA", digits: 3 },
 ];
 
 // DOM References
@@ -104,6 +133,7 @@ const dom = {
   btnResetCamera: document.getElementById("btn-reset-camera"),
   btnWireframe: document.getElementById("btn-wireframe"),
   viewModeSwitch: document.getElementById("view-mode-switch"),
+  corticalModeSwitch: document.getElementById("cortical-mode-switch"),
   colorModeSwitch: document.getElementById("color-mode-switch"),
   regionFilterBar: document.getElementById("region-filter-bar"),
   boneList: document.getElementById("bone-list"),
@@ -128,6 +158,10 @@ const dom = {
   inspBoneId: document.getElementById("insp-bone-id"),
   inspRegion: document.getElementById("insp-region"),
   inspAxialBadge: document.getElementById("insp-axial-badge"),
+  provFma: document.getElementById("prov-fma"),
+  provSource: document.getElementById("prov-source"),
+  provFaces: document.getElementById("prov-faces"),
+  provAnisotropy: document.getElementById("prov-anisotropy"),
   kpiSmi: document.getElementById("kpi-smi"),
   kpiSmiDelta: document.getElementById("kpi-smi-delta"),
   kpiSsi: document.getElementById("kpi-ssi"),
@@ -137,6 +171,11 @@ const dom = {
   kpiHbcsr: document.getElementById("kpi-hbcsr"),
   kpiHbcsrDelta: document.getElementById("kpi-hbcsr-delta"),
   metricsTbody: document.getElementById("metrics-tbody"),
+  benchmarkCard: document.getElementById("benchmark-card"),
+  benchmarkConcordance: document.getElementById("benchmark-concordance"),
+  benchmarkCountBadge: document.getElementById("benchmark-count-badge"),
+  benchmarkTbody: document.getElementById("benchmark-tbody"),
+  ctProfileNote: document.getElementById("ct-profile-note"),
   deformScopeSwitch: document.getElementById("deform-scope-switch"),
   sliderBowing: document.getElementById("slider-bowing"),
   sliderShortening: document.getElementById("slider-shortening"),
@@ -157,8 +196,14 @@ const dom = {
 const state = {
   bones: [],
   boneById: new Map(),
+  primaryCsvRows: new Map(), // bone_id -> original skeletal_metrics.csv row
+  provenance: null,
+  validationRows: [],
+  validationByBone: new Map(), // bone_id -> Array<validationRow>
+  summaryStats: null,
   axialRef: null,
   corticalConvention: "cortical_fraction",
+  corticalMode: "ct_cortical", // "ct_cortical" | "subperiosteal"
   selectedBoneId: null,
   hoveredBoneId: null,
   viewMode: "anatomical", // "anatomical" | "lineup"
@@ -167,7 +212,7 @@ const state = {
   deformScope: "selected", // "selected" | "all"
   exportScope: "selected", // "selected" | "scene"
   wireframe: false,
-  colorDomain: { min: 0.5, max: 3.0 },
+  colorDomain: { min: 0.8, max: 16.9 },
   ready: false,
   lastExport: null,
 };
@@ -180,7 +225,7 @@ let controls;
 let bonesGroup;
 let floorGrid;
 let midlineGuide;
-let selectionOutline = null;
+let selectionBoxHelper = null;
 
 const stlLoader = new STLLoader();
 const objLoader = new OBJLoader();
@@ -189,7 +234,6 @@ const objExporter = new OBJExporter();
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 
-// Smooth Camera & Bone Layout Transition State
 const cameraAnim = {
   active: false,
   targetPos: new THREE.Vector3(),
@@ -199,7 +243,7 @@ const cameraAnim = {
 let pointerDownPos = { x: 0, y: 0 };
 
 /**
- * Initialize Three.js WebGLRenderer, scene, studio lights, grid, and OrbitControls.
+ * Initialize Three.js WebGLRenderer, scene, balanced anatomical studio lighting, and controls.
  */
 function initThree() {
   renderer = new THREE.WebGLRenderer({
@@ -211,51 +255,51 @@ function initThree() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x070d19, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.12;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x070d19);
 
-  camera = new THREE.PerspectiveCamera(40, 1, 1, 15000);
-  camera.position.set(160, 40, 1950);
+  camera = new THREE.PerspectiveCamera(38, 1, 1, 15000);
+  camera.position.set(-420, 120, 2100);
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 45;
+  controls.minDistance = 40;
   controls.maxDistance = 6500;
   controls.addEventListener("start", () => {
     cameraAnim.active = false;
   });
 
-  // 3-point scientific studio lighting
-  const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.92);
+  // High-definition osteology studio 4-light rig to bring out condyles, fossae, and processes
+  const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.95);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
-  keyLight.position.set(700, 1000, 950);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+  keyLight.position.set(-650, 950, 1050);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.72);
-  fillLight.position.set(-750, 300, 600);
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.78);
+  fillLight.position.set(800, 320, 620);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.68);
-  rimLight.position.set(0, 450, -1000);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.72);
+  rimLight.position.set(-120, 480, -1050);
   scene.add(rimLight);
 
   // Calibrated floor grid (100 mm squares)
-  floorGrid = new THREE.GridHelper(2200, 22, 0x334155, 0x1e293b);
-  floorGrid.position.y = -860;
-  floorGrid.material.opacity = 0.45;
+  floorGrid = new THREE.GridHelper(2400, 24, 0x334155, 0x1e293b);
+  floorGrid.position.y = -740;
+  floorGrid.material.opacity = 0.42;
   floorGrid.material.transparent = true;
   scene.add(floorGrid);
 
-  // Subtle vertical anatomical midline axis at x=0
+  // Subtle vertical sagittal midline guide at x=0
   const axisGeo = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(0, -840, -18),
-    new THREE.Vector3(0, 680, -18),
+    new THREE.Vector3(0, -730, 0),
+    new THREE.Vector3(0, 760, 0),
   ]);
   const axisMat = new THREE.LineBasicMaterial({
     color: 0x38bdf8,
@@ -287,14 +331,11 @@ function handleResize() {
 }
 
 /**
- * Extract a clean single non-indexed BufferGeometry from either an STL BufferGeometry
- * or an OBJLoader Group.
+ * Extract a clean single BufferGeometry from an STL BufferGeometry or OBJLoader Group.
  */
 function extractMergedBufferGeometry(loaded) {
   if (loaded && loaded.isBufferGeometry) {
-    const geom = loaded.index ? loaded.toNonIndexed() : loaded.clone();
-    geom.computeVertexNormals();
-    return geom;
+    return loaded.clone();
   }
 
   const arrays = [];
@@ -327,12 +368,11 @@ function extractMergedBufferGeometry(loaded) {
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(merged, 3));
-  geometry.computeVertexNormals();
   return geometry;
 }
 
 /**
- * Load a mesh URL (.stl or .obj) into a BufferGeometry.
+ * Load a mesh URL (.stl or .obj) into a raw BufferGeometry.
  */
 async function loadMeshGeometryFromUrl(url) {
   const lower = url.toLowerCase();
@@ -345,50 +385,74 @@ async function loadMeshGeometryFromUrl(url) {
 }
 
 /**
- * Determine anatomical pose for a bone ID with clean region-based fallback.
+ * Fetch optional JSON/CSV enrichment files cleanly without throwing hard failures.
  */
-function getAnatomicalPose(entry, customIndex) {
-  const id = (entry.baseline.bone_id || "").toLowerCase();
-  if (ANATOMICAL_POSES[id]) {
-    const p = ANATOMICAL_POSES[id];
-    return {
-      position: new THREE.Vector3(...p.pos),
-      rotation: new THREE.Euler(...p.rot, "XYZ"),
-    };
+async function fetchOptionalJson(url) {
+  try {
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch {
+    return null;
   }
+}
 
-  // Fuzzy substring match for minor naming variants
-  for (const [key, p] of Object.entries(ANATOMICAL_POSES)) {
-    if (id.includes(key) || key.includes(id)) {
-      return {
-        position: new THREE.Vector3(...p.pos),
-        rotation: new THREE.Euler(...p.rot, "XYZ"),
-      };
-    }
+async function fetchOptionalText(url) {
+  try {
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) return null;
+    return await resp.text();
+  } catch {
+    return null;
   }
-
-  // Fallback column on the left side of the anatomical skeleton so custom meshes never overlap
-  const spacing = 110;
-  return {
-    position: new THREE.Vector3(-220 - customIndex * spacing, 120, 0),
-    rotation: new THREE.Euler(0, 0, 0, "XYZ"),
-  };
 }
 
 /**
- * Create a Three.js Mesh and managed bone entry from baseline metrics + BufferGeometry.
+ * Create a Three.js Mesh and managed bone entry with welded smooth normals.
+ * Preserves native MRI anatomical orientation when provenance metadata is present;
+ * otherwise aligns via canonical PCA for custom uploaded meshes.
  */
-function createBoneEntry(baseline, rawGeometry) {
-  const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry.clone();
-  const { basePositions, bounds } = canonicalizeGeometryPCA(geometry);
+function createBoneEntry(baseline, rawGeometry, boneProvenance = null) {
+  const geometry = weldBufferGeometry(rawGeometry, THREE, 10000);
+  rawGeometry.dispose();
+
+  const hasNativeMRI = Boolean(
+    boneProvenance &&
+      Array.isArray(boneProvenance.anatomical_world_pos_mm) &&
+      boneProvenance.anatomical_world_pos_mm.length === 3
+  );
+
+  let basePositions;
+  let pcaBasis;
+  let anatomicalWorldPos = null;
+
+  if (hasNativeMRI) {
+    // Preserve exact BodyParts3D right-handed anatomical Y-up (+X=left, +Y=superior, +Z=anterior)
+    basePositions = new Float32Array(geometry.getAttribute("position").array);
+    pcaBasis = computePCABasis(geometry);
+    anatomicalWorldPos = new THREE.Vector3(...boneProvenance.anatomical_world_pos_mm);
+  } else {
+    const canon = canonicalizeGeometryPCA(geometry);
+    basePositions = canon.basePositions;
+    pcaBasis = canon.pcaBasis;
+    const fallbackPos = FALLBACK_ANATOMICAL_POSES[(baseline.bone_id || "").toLowerCase()];
+    if (fallbackPos) {
+      anatomicalWorldPos = new THREE.Vector3(...fallbackPos);
+    }
+  }
+
+  const faceCount = geometry.index
+    ? Math.floor(geometry.index.count / 3)
+    : Math.floor(geometry.getAttribute("position").count / 3);
 
   const material = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
-    roughness: 0.42,
-    metalness: 0.08,
+    roughness: 0.46,
+    metalness: 0.05,
     emissive: 0x000000,
     emissiveIntensity: 0.0,
     wireframe: state.wireframe,
+    flatShading: false,
     side: THREE.DoubleSide,
   });
 
@@ -404,7 +468,7 @@ function createBoneEntry(baseline, rawGeometry) {
     state.corticalConvention
   );
 
-  const entry = {
+  return {
     id: baseline.bone_id,
     baseline,
     deformity,
@@ -413,13 +477,15 @@ function createBoneEntry(baseline, rawGeometry) {
     geometry,
     material,
     basePositions,
-    bounds,
+    pcaBasis,
+    hasNativeMRI,
+    anatomicalWorldPos,
+    provenance: boneProvenance,
+    faceCount,
     targetPosition: new THREE.Vector3(),
     targetQuaternion: new THREE.Quaternion(),
     colorHex: "#38bdf8",
   };
-
-  return entry;
 }
 
 /**
@@ -430,23 +496,25 @@ function computeLayoutTransforms(snapImmediately = false) {
 
   if (state.viewMode === "anatomical") {
     let customIdx = 0;
+    const identityQuat = new THREE.Quaternion();
+
     for (const entry of state.bones) {
-      const pose = getAnatomicalPose(entry, customIdx);
-      if (!ANATOMICAL_POSES[(entry.id || "").toLowerCase()]) {
+      if (entry.anatomicalWorldPos) {
+        entry.targetPosition.copy(entry.anatomicalWorldPos);
+        entry.targetQuaternion.copy(identityQuat);
+      } else {
+        // Place custom uploaded meshes neatly on the anatomical left (+X) side
+        entry.targetPosition.set(160 + customIdx * 115, 120, 0);
+        entry.targetQuaternion.copy(identityQuat);
         customIdx++;
       }
-
-      entry.targetPosition.copy(pose.position);
-      entry.targetQuaternion.setFromEuler(pose.rotation);
     }
 
-    // Center anatomical assembly horizontally around X=0 and align floor under lowest bone
     const tmpBox = computeTargetAssemblyBounds();
-    const minY = tmpBox.min.y;
-    floorGrid.position.y = minY - 28;
+    floorGrid.position.y = tmpBox.min.y - 16;
     midlineGuide.visible = true;
   } else {
-    // Comparative Lineup: sort by region then descending length, standing upright on y = 0
+    // Comparative Lineup: sorted by region then descending length, standing upright on y = 0
     const ordered = [...state.bones].sort((a, b) => {
       const ra = REGION_ORDER[a.baseline.region] ?? 9;
       const rb = REGION_ORDER[b.baseline.region] ?? 9;
@@ -454,22 +522,49 @@ function computeLayoutTransforms(snapImmediately = false) {
       return b.baseline.L_mm - a.baseline.L_mm;
     });
 
-    const gap = 52;
-    const widths = ordered.map((e) => Math.max(e.bounds.extentX, e.bounds.extentZ, 34));
-    const totalWidth = widths.reduce((s, w) => s + w, 0) + gap * Math.max(0, ordered.length - 1);
-    let cursorX = -0.5 * totalWidth;
-    const identityQuat = new THREE.Quaternion();
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const gap = 46;
+    const layouts = ordered.map((entry) => {
+      const id = (entry.id || "").toLowerCase();
+      const quat = new THREE.Quaternion();
+      if (!UPRIGHT_LINEUP_BONES.has(id) && entry.hasNativeMRI) {
+        const pc1Vec = new THREE.Vector3(...entry.pcaBasis.pc1).normalize();
+        quat.setFromUnitVectors(pc1Vec, upVec);
+      }
 
-    for (let i = 0; i < ordered.length; i++) {
-      const entry = ordered[i];
-      const w = widths[i];
-      const halfH = 0.5 * entry.bounds.extentY * (1 - entry.deformity.shorteningPct / 100);
-      entry.targetPosition.set(cursorX + 0.5 * w, halfH, 0);
-      entry.targetQuaternion.copy(identityQuat);
-      cursorX += w + gap;
+      // Compute rotated bounding box for exact ground contact and horizontal spacing
+      const nb = entry.pcaBasis.nativeBounds;
+      const box = new THREE.Box3();
+      const corner = new THREE.Vector3();
+      const scaleY = entry.hasNativeMRI ? 1.0 : 1 - entry.deformity.shorteningPct / 100;
+      for (const x of [nb.minX, nb.maxX]) {
+        for (const y of [nb.minY * scaleY, nb.maxY * scaleY]) {
+          for (const z of [nb.minZ, nb.maxZ]) {
+            corner.set(x, y, z).applyQuaternion(quat);
+            box.expandByPoint(corner);
+          }
+        }
+      }
+      const size = box.getSize(new THREE.Vector3());
+      return {
+        entry,
+        quat,
+        width: Math.max(size.x, 32),
+        minY: box.min.y,
+      };
+    });
+
+    const totalWidth =
+      layouts.reduce((s, item) => s + item.width, 0) + gap * Math.max(0, layouts.length - 1);
+    let cursorX = -0.5 * totalWidth;
+
+    for (const item of layouts) {
+      item.entry.targetPosition.set(cursorX + 0.5 * item.width, -item.minY, 0);
+      item.entry.targetQuaternion.copy(item.quat);
+      cursorX += item.width + gap;
     }
 
-    floorGrid.position.y = -4;
+    floorGrid.position.y = -2;
     midlineGuide.visible = false;
   }
 
@@ -483,17 +578,24 @@ function computeLayoutTransforms(snapImmediately = false) {
 }
 
 /**
- * Compute bounding box of all bones at their target layout positions.
+ * Compute world-space bounding box of all bones at their target layout transforms.
  */
 function computeTargetAssemblyBounds() {
   const box = new THREE.Box3();
-  const half = new THREE.Vector3();
+  const corner = new THREE.Vector3();
+
   for (const entry of state.bones) {
-    const r = Math.max(entry.bounds.extentX, entry.bounds.extentY, entry.bounds.extentZ) * 0.5;
-    half.set(r, r, r);
-    box.expandByPoint(entry.targetPosition.clone().add(half));
-    box.expandByPoint(entry.targetPosition.clone().sub(half));
+    const nb = entry.pcaBasis.nativeBounds;
+    for (const x of [nb.minX, nb.maxX]) {
+      for (const y of [nb.minY, nb.maxY]) {
+        for (const z of [nb.minZ, nb.maxZ]) {
+          corner.set(x, y, z).applyQuaternion(entry.targetQuaternion).add(entry.targetPosition);
+          box.expandByPoint(corner);
+        }
+      }
+    }
   }
+
   if (box.isEmpty()) {
     box.set(new THREE.Vector3(-200, -200, -200), new THREE.Vector3(200, 200, 200));
   }
@@ -509,15 +611,16 @@ function frameFullScene(immediate = false) {
   const size = box.getSize(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z, 200);
   const fovRad = THREE.MathUtils.degToRad(camera.fov);
-  const aspect = Math.max(camera.aspect, 0.6);
+  const aspect = Math.max(camera.aspect, 0.55);
 
-  const distY = (size.y * 0.56) / Math.tan(fovRad * 0.5);
+  const distY = (size.y * 0.54) / Math.tan(fovRad * 0.5);
   const distX = (size.x * 0.58) / (Math.tan(fovRad * 0.5) * aspect);
-  const dist = Math.max(distY, distX, maxDim * 0.9) * 1.16;
+  const dist = Math.max(distY, distX, maxDim * 0.88) * 1.14;
 
+  // Slight 3/4 anterior-right anatomical vantage showcases ribcage depth, spinal S-curve & limbs
   const offset =
     state.viewMode === "anatomical"
-      ? new THREE.Vector3(dist * 0.14, dist * 0.05, dist)
+      ? new THREE.Vector3(-dist * 0.22, dist * 0.05, dist * 0.97)
       : new THREE.Vector3(0, dist * 0.14, dist * 0.92);
 
   const nextPos = center.clone().add(offset);
@@ -541,12 +644,13 @@ function focusSelectedBone() {
   if (!entry) return;
 
   const center = entry.targetPosition.clone();
-  const radius = Math.max(entry.bounds.extentX, entry.bounds.extentY, entry.bounds.extentZ) * 0.6;
+  const nb = entry.pcaBasis.nativeBounds;
+  const radius = Math.max(nb.extentX, nb.extentY, nb.extentZ) * 0.58;
   const fovRad = THREE.MathUtils.degToRad(camera.fov);
-  const dist = Math.max(95, (radius * 1.55) / Math.tan(fovRad * 0.5));
+  const dist = Math.max(88, (radius * 1.6) / Math.tan(fovRad * 0.5));
 
   cameraAnim.targetLook.copy(center);
-  cameraAnim.targetPos.copy(center).add(new THREE.Vector3(dist * 0.42, dist * 0.16, dist));
+  cameraAnim.targetPos.copy(center).add(new THREE.Vector3(-dist * 0.36, dist * 0.14, dist * 0.92));
   cameraAnim.active = true;
 }
 
@@ -579,21 +683,20 @@ function updateBoneColorsAndLegend() {
     const isHovered = entry.id === state.hoveredBoneId;
     if (isSelected) {
       entry.material.emissive.setHex(sampled.hexInt);
-      entry.material.emissiveIntensity = 0.42;
-      entry.material.roughness = 0.28;
+      entry.material.emissiveIntensity = 0.28;
+      entry.material.roughness = 0.32;
     } else if (isHovered) {
       entry.material.emissive.setHex(0x38bdf8);
-      entry.material.emissiveIntensity = 0.24;
-      entry.material.roughness = 0.36;
+      entry.material.emissiveIntensity = 0.22;
+      entry.material.roughness = 0.38;
     } else {
       entry.material.emissive.setHex(0x000000);
       entry.material.emissiveIntensity = 0.0;
-      entry.material.roughness = 0.44;
+      entry.material.roughness = 0.46;
     }
   }
 
-  // Update selection wireframe rim
-  updateSelectionOutline();
+  updateSelectionBox();
 
   // Update floating Colorbar Legend
   dom.colorbarTitle.textContent = cfg.title;
@@ -606,9 +709,10 @@ function updateBoneColorsAndLegend() {
 
   const refFrac = normalizeMetricValue(metricKey, 1.0, minVal, maxVal);
   dom.colorbarRefMarker.style.left = `${(refFrac * 100).toFixed(1)}%`;
-  const midVal = cfg.useLogScale && minVal > 0 && maxVal > 0
-    ? Math.sqrt(minVal * maxVal)
-    : 0.5 * (minVal + maxVal);
+  const midVal =
+    cfg.useLogScale && minVal > 0 && maxVal > 0
+      ? Math.sqrt(minVal * maxVal)
+      : 0.5 * (minVal + maxVal);
   dom.colorbarMid.textContent = `ref 1.0 · mid ${formatMetric(midVal, 2)}`;
 
   const selected = state.boneById.get(state.selectedBoneId);
@@ -622,42 +726,38 @@ function updateBoneColorsAndLegend() {
     dom.colorbarSelectedMarker.classList.add("hidden");
   }
 
-  // Update top-left HUD summary
-  const viewLabel = state.viewMode === "anatomical" ? "Anatomical View" : "Comparative Lineup";
-  dom.hudModeText.textContent = `${viewLabel} · Colored by ${metricKey}`;
+  const viewLabel = state.viewMode === "anatomical" ? "Anatomical MRI Atlas" : "Comparative Lineup";
+  const modeLabel = state.corticalMode === "ct_cortical" ? "CT-Cortical" : "Subperiosteal";
+  dom.hudModeText.textContent = `${viewLabel} · ${modeLabel} · ${metricKey}`;
 
-  // Update left sidebar metric pills & swatches in-place
   refreshBoneListValues();
 }
 
 /**
- * Maintain a subtle luminous outline overlay around the currently selected bone mesh.
+ * Maintain a crisp, non-obscuring 3D ROI bounding box indicator around the selected bone
+ * so the real anatomical surface stays smooth and crisp.
  */
-function updateSelectionOutline() {
-  if (selectionOutline) {
-    if (selectionOutline.parent) selectionOutline.parent.remove(selectionOutline);
-    selectionOutline.material.dispose();
-    selectionOutline = null;
+function updateSelectionBox() {
+  if (selectionBoxHelper) {
+    scene.remove(selectionBoxHelper);
+    selectionBoxHelper.geometry.dispose();
+    selectionBoxHelper.material.dispose();
+    selectionBoxHelper = null;
   }
 
   const selected = state.boneById.get(state.selectedBoneId);
   if (!selected) return;
 
-  const outlineMat = new THREE.MeshBasicMaterial({
-    color: 0x7dd3fc,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.22,
-    depthWrite: false,
-  });
-  selectionOutline = new THREE.Mesh(selected.geometry, outlineMat);
-  selectionOutline.scale.setScalar(1.015);
-  selectionOutline.raycast = () => {}; // Do not interfere with raycasting
-  selected.mesh.add(selectionOutline);
+  selected.mesh.updateMatrixWorld(true);
+  selectionBoxHelper = new THREE.BoxHelper(selected.mesh, 0x38bdf8);
+  selectionBoxHelper.material.transparent = true;
+  selectionBoxHelper.material.opacity = 0.42;
+  selectionBoxHelper.raycast = () => {};
+  scene.add(selectionBoxHelper);
 }
 
 /**
- * Update global summary stats in left panel (count, axial lambda_ref, max |SMI*SSI - 1|).
+ * Update global summary stats in left panel.
  */
 function updateGlobalStats() {
   dom.statBoneCount.textContent = String(state.bones.length);
@@ -682,7 +782,7 @@ function updateGlobalStats() {
 }
 
 /**
- * Render the clickable bone inventory sidebar filtered by region.
+ * Render clickable bone inventory sidebar filtered by region.
  */
 function renderBoneList() {
   dom.boneList.innerHTML = "";
@@ -735,10 +835,6 @@ function renderBoneList() {
   }
 }
 
-/**
- * Fast in-place update of sidebar swatches, metric pills, and deformed indicators
- * without rebuilding DOM nodes on every slider tick.
- */
 function refreshBoneListValues() {
   const items = dom.boneList.querySelectorAll(".bone-item");
   for (const item of items) {
@@ -775,7 +871,7 @@ function refreshBoneListValues() {
 }
 
 /**
- * Update the Right Inspector Panel (KPIs + Full Morphometrics Table) for the selected bone.
+ * Update the Right Inspector Card (Provenance, Anisotropy, KPIs, and Full Morphometrics Table).
  */
 function renderInspector() {
   const entry = state.boneById.get(state.selectedBoneId);
@@ -785,6 +881,7 @@ function renderInspector() {
     dom.inspRegion.textContent = "—";
     dom.inspAxialBadge.classList.add("hidden");
     dom.metricsTbody.innerHTML = "";
+    renderBenchmarks(null);
     return;
   }
 
@@ -796,6 +893,33 @@ function renderInspector() {
   dom.inspBoneId.textContent = `${b.bone_id} · ${b.mesh_file}`;
   dom.inspRegion.textContent = regionLabel;
   dom.inspAxialBadge.classList.toggle("hidden", !b.is_axial_ref);
+
+  // Database Provenance & Principal Bending Anisotropy Strip
+  const prov = entry.provenance;
+  if (prov) {
+    const fmaList = Array.isArray(prov.fma_ids) ? prov.fma_ids : [];
+    const fmaText =
+      fmaList.length > 1
+        ? `${fmaList[0]} (+${fmaList.length - 1})`
+        : fmaList[0] || "Custom";
+    dom.provFma.textContent = fmaText;
+    dom.provFma.title = prov.fma_label ? `${fmaList.join(", ")} — ${prov.fma_label}` : fmaText;
+    dom.provSource.textContent = `${prov.primary_database || "BodyParts3D"} · ${prov.license ? prov.license.split(" ")[0] : "CC-BY-SA-2.1-JP"}`;
+    dom.provSource.title = prov.citation || "";
+  } else {
+    dom.provFma.textContent = "Custom Mesh";
+    dom.provSource.textContent = "Local Upload";
+  }
+
+  dom.provFaces.textContent = `${entry.faceCount.toLocaleString()} faces`;
+
+  const aniso = d.I_anisotropy || (d.I_min_mm4 > 0 ? d.I_max_mm4 / d.I_min_mm4 : 1.0);
+  dom.provAnisotropy.textContent = `Imax/Imin ${aniso.toFixed(2)}×`;
+  dom.provAnisotropy.classList.toggle("prov-aniso-high", aniso >= 5.0);
+  dom.provAnisotropy.title =
+    aniso >= 5.0
+      ? "High principal bending anisotropy (flat plate or neural-arch geometry)"
+      : "Principal midshaft bending anisotropy ratio (I_max / I_min)";
 
   // Highlight KPI cards
   dom.kpiSmi.textContent = formatMetric(d.SMI, 4);
@@ -813,7 +937,11 @@ function renderInspector() {
 
   // Full morphometrics baseline vs live deformed table
   const rowsHtml = METRIC_TABLE_SPEC.map((spec) => {
-    const baseVal = spec.isInvariant ? b.SMI * b.SSI : b[spec.key];
+    const baseVal = spec.isInvariant
+      ? b.SMI * b.SSI
+      : spec.key === "I_anisotropy"
+        ? b.I_anisotropy || (b.I_min_mm4 > 0 ? b.I_max_mm4 / b.I_min_mm4 : 1.0)
+        : b[spec.key];
     const liveVal = d[spec.key];
     const diff = liveVal - baseVal;
 
@@ -841,8 +969,100 @@ function renderInspector() {
 
   dom.metricsTbody.innerHTML = rowsHtml;
 
-  // Sync slider UI to selected bone's active deformity state
   syncSlidersFromSelected();
+  renderBenchmarks(entry);
+}
+
+/**
+ * Render Multi-Database & Published Human CT Benchmark Comparison Card for the selected bone.
+ */
+function renderBenchmarks(entry) {
+  if (!entry) {
+    dom.benchmarkCountBadge.textContent = "0 cohorts";
+    dom.benchmarkTbody.innerHTML = "";
+    return;
+  }
+
+  // Global cross-database concordance subtitle from validation_summary_stats.json
+  const stats = state.summaryStats?.pairwise_concordance;
+  if (stats) {
+    const rhoOpenSim = stats.BodyParts3D_CT_vs_OpenSim_CT?.spearman_rho_SMI;
+    const rhoCT = stats.BodyParts3D_CT_vs_Published_Human_CT_All9?.spearman_rho_SMI;
+    const rCT = stats.BodyParts3D_CT_vs_Published_Human_CT_All9?.pearson_log10_r_SMI;
+    if (Number.isFinite(rhoOpenSim) && Number.isFinite(rhoCT)) {
+      dom.benchmarkConcordance.textContent =
+        `BP3D↔OpenSim ρ=${rhoOpenSim.toFixed(3)} · vs Human CT ρ=${rhoCT.toFixed(3)} (r=${rCT.toFixed(3)})`;
+    }
+  }
+
+  const rows = (state.validationByBone.get(entry.id) || []).slice().sort((a, b) => {
+    const oa = COHORT_DISPLAY[a.source_database]?.order ?? 99;
+    const ob = COHORT_DISPLAY[b.source_database]?.order ?? 99;
+    return oa - ob;
+  });
+
+  dom.benchmarkCountBadge.textContent = `${rows.length} cohort${rows.length === 1 ? "" : "s"}`;
+
+  if (rows.length === 0) {
+    dom.benchmarkTbody.innerHTML = `
+      <tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:8px;">
+        No multi-database validation rows for this custom bone.
+      </td></tr>
+    `;
+    dom.ctProfileNote.textContent = "Custom specimen loaded locally without CT literature benchmark entry.";
+    return;
+  }
+
+  const activeDb =
+    state.corticalMode === "ct_cortical"
+      ? "BodyParts3D_CT_Cortical"
+      : "BodyParts3D_Subperiosteal";
+
+  dom.benchmarkTbody.innerHTML = rows
+    .map((r) => {
+      const meta = COHORT_DISPLAY[r.source_database] || {
+        label: r.source_database,
+        color: "#94a3b8",
+      };
+      const isActive = r.source_database === activeDb;
+      const isLit = Boolean(meta.isLit);
+      const rowCls = isActive ? "bench-row-active" : isLit ? "bench-row-ct" : "";
+      const tag = isActive
+        ? `<span class="cohort-tag cohort-tag-active">LIVE</span>`
+        : isLit
+          ? `<span class="cohort-tag cohort-tag-ct">CT LIT</span>`
+          : "";
+      const nStr = r.n_specimens > 1 ? ` (n=${r.n_specimens})` : "";
+      const aniso = r.I_anisotropy || (r.I_min_mm4 > 0 ? r.I_max_mm4 / r.I_min_mm4 : 1.0);
+
+      return `
+        <tr class="${rowCls}" data-source="${r.source_database}">
+          <td>
+            <div class="cohort-cell" title="${r.source_database} · ${r.cortical_mode} · n=${r.n_specimens}">
+              <span class="cohort-dot" style="background:${meta.color}"></span>
+              <span class="cohort-name">${meta.label}${nStr}</span>
+              ${tag}
+            </div>
+          </td>
+          <td class="num">${formatMetric(r.SMI, 2)}</td>
+          <td class="num">${formatMetric(r.SSI, 3)}</td>
+          <td class="num">${formatMetric(r.HBCSR, 2)}</td>
+          <td class="num">${aniso.toFixed(1)}×</td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  // Empirical CT cortical profile citation from database_provenance.json
+  const ctProfile = state.provenance?.empirical_ct_cortical_profiles?.[entry.id];
+  if (ctProfile) {
+    const pctCa = (ctProfile.pct_ca * 100).toFixed(1);
+    const kind = ctProfile.is_tubular_diaphysis ? `CT %CA = ${pctCa}%` : "Non-tubular / solid trabecular (100%)";
+    const pmc = ctProfile.pmcid ? ` (${ctProfile.pmcid})` : "";
+    dom.ctProfileNote.innerHTML = `<strong>${kind}:</strong> ${ctProfile.citation}${pmc}`;
+  } else {
+    dom.ctProfileNote.textContent = "Empirical CT medullary profile unavailable for this element.";
+  }
 }
 
 function setDeltaLabel(el, live, base) {
@@ -873,7 +1093,59 @@ function syncSlidersFromSelected() {
 }
 
 /**
- * Select a bone by ID and refresh highlights, inspector, and colorbar pin.
+ * Switch active baseline metrics between BodyParts3D_CT_Cortical (default skeletal_metrics.csv)
+ * and BodyParts3D_Subperiosteal (raw outer surface scan) to illustrate medullary sensitivity.
+ */
+function setCorticalMode(mode) {
+  if (mode === state.corticalMode) return;
+  state.corticalMode = mode;
+
+  dom.corticalModeSwitch.querySelectorAll(".seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.cortical === mode);
+  });
+
+  const targetDb =
+    mode === "ct_cortical" ? "BodyParts3D_CT_Cortical" : "BodyParts3D_Subperiosteal";
+
+  const activeRows = [];
+  for (const entry of state.bones) {
+    const primary = state.primaryCsvRows.get(entry.id);
+    if (mode === "ct_cortical" && primary) {
+      entry.baseline = { ...primary };
+    } else {
+      const valList = state.validationByBone.get(entry.id) || [];
+      const match = valList.find((r) => r.source_database === targetDb);
+      if (match) {
+        entry.baseline = {
+          ...entry.baseline,
+          ...match,
+          mesh_file: primary ? primary.mesh_file : entry.baseline.mesh_file,
+        };
+      }
+    }
+    activeRows.push(entry.baseline);
+  }
+
+  state.axialRef = computeAxialReference(activeRows);
+  state.corticalConvention = inferCorticalConvention(activeRows);
+
+  for (const entry of state.bones) {
+    entry.deformed = computeDeformedMetrics(
+      entry.baseline,
+      entry.deformity,
+      state.axialRef,
+      state.corticalConvention
+    );
+  }
+
+  updateGlobalStats();
+  renderInspector();
+  updateBoneColorsAndLegend();
+  syncTelemetry();
+}
+
+/**
+ * Select a bone by ID and refresh highlights, inspector, benchmarks, and colorbar pin.
  */
 function selectBone(boneId) {
   if (!state.boneById.has(boneId)) return;
@@ -884,8 +1156,8 @@ function selectBone(boneId) {
 }
 
 /**
- * Apply deformation parameters to either the selected bone or all bones,
- * updating 3D vertex buffers, normals, live metrics, colors, and UI in real time.
+ * Apply deformation parameters to selected bone or all bones in their local PCA basis,
+ * updating 3D welded vertex buffers, smooth normals, live metrics, and colors in real time.
  */
 function applyDeformityParams(params, scope = state.deformScope) {
   const targets =
@@ -905,7 +1177,12 @@ function applyDeformityParams(params, scope = state.deformScope) {
     };
 
     const posAttr = entry.geometry.getAttribute("position");
-    applyVertexDeformation(entry.basePositions, entry.bounds, entry.deformity, posAttr.array);
+    applyVertexDeformationInPCABasis(
+      entry.basePositions,
+      entry.pcaBasis,
+      entry.deformity,
+      posAttr.array
+    );
     posAttr.needsUpdate = true;
     entry.geometry.computeVertexNormals();
     entry.geometry.computeBoundingBox();
@@ -919,9 +1196,8 @@ function applyDeformityParams(params, scope = state.deformScope) {
     );
   }
 
-  // Keep lineup ground alignment crisp if shortening changed in Comparative Lineup view
-  if (state.viewMode === "lineup") {
-    computeLayoutTransforms(false);
+  if (selectionBoxHelper) {
+    selectionBoxHelper.update();
   }
 
   updateGlobalStats();
@@ -931,7 +1207,7 @@ function applyDeformityParams(params, scope = state.deformScope) {
 }
 
 /**
- * Download a Blob or text payload cleanly to disk and report status.
+ * Download a Blob cleanly and record export metadata.
  */
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -953,10 +1229,6 @@ function triggerDownload(blob, filename) {
   syncTelemetry();
 }
 
-/**
- * Build a clean clone of the export target (selected bone or full deformed scene)
- * excluding non-mesh helpers like selection outlines.
- */
 function buildExportObject() {
   if (state.exportScope === "scene") {
     const group = new THREE.Group();
@@ -1017,18 +1289,41 @@ function disposeExportObject(obj) {
 }
 
 /**
- * Load the default dataset from ../../data/skeletal_metrics.csv and its referenced meshes.
+ * Load primary dataset (skeletal_metrics.csv) + optional provenance & multi-database benchmarks.
  */
 async function loadDefaultDataset() {
   dom.loadingOverlay.classList.remove("hidden");
-  dom.loadingMessage.textContent = "Loading data/skeletal_metrics.csv…";
+  dom.loadingMessage.textContent = "Loading real anatomical 3D bone meshes & CT benchmarks…";
 
   try {
-    const resp = await fetch(DEFAULT_CSV_URL, { cache: "no-store" });
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status} while fetching ${DEFAULT_CSV_URL}`);
+    const [csvResp, provenance, validationCsvText, summaryStats] = await Promise.all([
+      fetch(DEFAULT_CSV_URL, { cache: "no-store" }),
+      fetchOptionalJson(PROVENANCE_JSON_URL),
+      fetchOptionalText(VALIDATION_CSV_URL),
+      fetchOptionalJson(SUMMARY_STATS_URL),
+    ]);
+
+    if (!csvResp.ok) {
+      throw new Error(`HTTP ${csvResp.status} while fetching ${DEFAULT_CSV_URL}`);
     }
-    const csvText = await resp.text();
+    const csvText = await csvResp.text();
+
+    state.provenance = provenance;
+    state.summaryStats = summaryStats;
+    state.validationRows = [];
+    state.validationByBone.clear();
+
+    if (validationCsvText) {
+      const valRows = parseMetricsCSV(validationCsvText);
+      state.validationRows = valRows;
+      for (const r of valRows) {
+        if (!state.validationByBone.has(r.bone_id)) {
+          state.validationByBone.set(r.bone_id, []);
+        }
+        state.validationByBone.get(r.bone_id).push(r);
+      }
+    }
+
     await loadFromCSVText(csvText, "../../");
   } catch (err) {
     dom.loadingMessage.textContent = `Could not auto-load default dataset (${err.message}). Drag & drop local STL/OBJ/CSV files to begin.`;
@@ -1044,16 +1339,24 @@ async function loadFromCSVText(csvText, basePrefix = "../../") {
   const rows = parseMetricsCSV(csvText);
   clearAllBones();
 
+  state.primaryCsvRows.clear();
+  for (const r of rows) {
+    state.primaryCsvRows.set(r.bone_id, { ...r });
+  }
+
   state.axialRef = computeAxialReference(rows);
   state.corticalConvention = inferCorticalConvention(rows);
 
-  let loaded = 0;
-  for (const row of rows) {
-    loaded++;
-    dom.loadingMessage.textContent = `Loading 3D mesh ${loaded}/${rows.length}: ${row.bone_name}…`;
-    const meshUrl = `${basePrefix}${row.mesh_file.replace(/^\/+/, "")}`;
-    const geometry = await loadMeshGeometryFromUrl(meshUrl);
-    const entry = createBoneEntry(row, geometry);
+  // Fetch all 17 meshes concurrently for snappy load time on local/GitHub Pages
+  dom.loadingMessage.textContent = `Loading ${rows.length} BodyParts3D anatomical bone meshes…`;
+  const rawGeometries = await Promise.all(
+    rows.map((row) => loadMeshGeometryFromUrl(`${basePrefix}${row.mesh_file.replace(/^\/+/, "")}`))
+  );
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const provBone = state.provenance?.bones?.[row.bone_id] || null;
+    const entry = createBoneEntry(row, rawGeometries[i], provBone);
     state.bones.push(entry);
     state.boneById.set(entry.id, entry);
     bonesGroup.add(entry.mesh);
@@ -1062,7 +1365,6 @@ async function loadFromCSVText(csvText, basePrefix = "../../") {
   computeLayoutTransforms(true);
   frameFullScene(true);
 
-  // Pick a prominent default bone (femur if present, else first bone)
   const defaultBone =
     state.boneById.get("femur") || state.bones.find((b) => !b.baseline.is_axial_ref) || state.bones[0];
   state.selectedBoneId = defaultBone ? defaultBone.id : null;
@@ -1090,8 +1392,7 @@ async function handleUserFiles(fileList) {
     return n.endsWith(".stl") || n.endsWith(".obj");
   });
 
-  // If a CSV is dropped alongside meshes or alone, parse metrics first
-  let uploadedRowsById = new Map();
+  const uploadedRowsById = new Map();
   if (csvFiles.length > 0) {
     const csvText = await csvFiles[0].text();
     const rows = parseMetricsCSV(csvText);
@@ -1099,10 +1400,10 @@ async function handleUserFiles(fileList) {
     state.corticalConvention = inferCorticalConvention(rows);
     for (const r of rows) {
       uploadedRowsById.set(r.bone_id.toLowerCase(), r);
-      // Update existing bones if IDs match
       const existing = state.boneById.get(r.bone_id);
       if (existing) {
         existing.baseline = r;
+        state.primaryCsvRows.set(r.bone_id, { ...r });
         existing.deformed = computeDeformedMetrics(
           existing.baseline,
           existing.deformity,
@@ -1130,7 +1431,6 @@ async function handleUserFiles(fileList) {
       rawGeometry = extractMergedBufferGeometry(stlLoader.parse(buffer));
     }
 
-    // Remove existing mesh if replacing same bone_id
     if (state.boneById.has(boneId)) {
       const prev = state.boneById.get(boneId);
       bonesGroup.remove(prev.mesh);
@@ -1140,19 +1440,18 @@ async function handleUserFiles(fileList) {
       state.boneById.delete(boneId);
     }
 
-    // Align and compute metrics if no CSV row matches
-    const tempGeom = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry.clone();
-    const { bounds } = canonicalizeGeometryPCA(tempGeom);
+    const tempWelded = weldBufferGeometry(rawGeometry, THREE, 10000);
+    const basis = computePCABasis(tempWelded);
     const csvRow = uploadedRowsById.get(boneId);
     const baseline =
-      csvRow || estimateMetricsFromGeometry(tempGeom, bounds, boneId, boneName, state.axialRef);
+      csvRow || estimateMetricsFromGeometry(tempWelded, basis, boneId, boneName, state.axialRef);
+    tempWelded.dispose();
 
     if (!state.axialRef) {
       state.axialRef = computeAxialReference([baseline]);
     }
 
-    const entry = createBoneEntry(baseline, rawGeometry);
-    tempGeom.dispose();
+    const entry = createBoneEntry(baseline, rawGeometry, null);
     state.bones.push(entry);
     state.boneById.set(entry.id, entry);
     bonesGroup.add(entry.mesh);
@@ -1178,10 +1477,11 @@ async function handleUserFiles(fileList) {
 }
 
 function clearAllBones() {
-  if (selectionOutline && selectionOutline.parent) {
-    selectionOutline.parent.remove(selectionOutline);
-    selectionOutline.material.dispose();
-    selectionOutline = null;
+  if (selectionBoxHelper) {
+    scene.remove(selectionBoxHelper);
+    selectionBoxHelper.geometry.dispose();
+    selectionBoxHelper.material.dispose();
+    selectionBoxHelper = null;
   }
   for (const entry of state.bones) {
     bonesGroup.remove(entry.mesh);
@@ -1194,9 +1494,6 @@ function clearAllBones() {
   state.hoveredBoneId = null;
 }
 
-/**
- * Raycast pointer against loaded bone meshes.
- */
 function raycastBone(clientX, clientY) {
   const rect = renderer.domElement.getBoundingClientRect();
   pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -1207,9 +1504,6 @@ function raycastBone(clientX, clientY) {
   return hits.length > 0 ? hits[0].object.userData.boneId : null;
 }
 
-/**
- * Bind all UI event listeners, raycasting, and drag-and-drop handlers.
- */
 function bindEvents() {
   // View Mode Toggle
   dom.viewModeSwitch.addEventListener("click", (ev) => {
@@ -1225,6 +1519,13 @@ function bindEvents() {
     frameFullScene(false);
     updateBoneColorsAndLegend();
     syncTelemetry();
+  });
+
+  // Cortical Section Mode Toggle (CT-Cortical vs Subperiosteal)
+  dom.corticalModeSwitch.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-cortical]");
+    if (!btn) return;
+    setCorticalMode(btn.dataset.cortical);
   });
 
   // Color Metric Mode Selector
@@ -1363,7 +1664,8 @@ function bindEvents() {
       dom.canvas.style.cursor = hitId ? "pointer" : "grab";
       if (hitId) {
         const entry = state.boneById.get(hitId);
-        dom.hoverTooltip.textContent = `${entry.baseline.bone_name} · SMI ${formatMetric(entry.deformed.SMI, 3)} · SSI ${formatMetric(entry.deformed.SSI, 3)} · HBCSR ${formatMetric(entry.deformed.HBCSR, 3)}`;
+        const fma = entry.provenance?.fma_ids?.[0] ? ` · ${entry.provenance.fma_ids[0]}` : "";
+        dom.hoverTooltip.textContent = `${entry.baseline.bone_name}${fma} · SMI ${formatMetric(entry.deformed.SMI, 2)} · SSI ${formatMetric(entry.deformed.SSI, 3)} · HBCSR ${formatMetric(entry.deformed.HBCSR, 2)}`;
         dom.hoverTooltip.classList.remove("hidden");
       } else {
         dom.hoverTooltip.classList.add("hidden");
@@ -1383,23 +1685,29 @@ function bindEvents() {
   });
 }
 
-/**
- * Render loop: smoothly interpolates bone layouts & camera transitions.
- */
 function animate() {
   requestAnimationFrame(animate);
 
-  // Smooth layout transitions
+  let anyMoved = false;
   for (const entry of state.bones) {
     if (entry.mesh.position.distanceToSquared(entry.targetPosition) > 0.01) {
       entry.mesh.position.lerp(entry.targetPosition, 0.22);
+      anyMoved = true;
     } else {
       entry.mesh.position.copy(entry.targetPosition);
     }
-    entry.mesh.quaternion.slerp(entry.targetQuaternion, 0.22);
+    if (entry.mesh.quaternion.angleTo(entry.targetQuaternion) > 0.001) {
+      entry.mesh.quaternion.slerp(entry.targetQuaternion, 0.22);
+      anyMoved = true;
+    } else {
+      entry.mesh.quaternion.copy(entry.targetQuaternion);
+    }
   }
 
-  // Smooth camera transitions
+  if (anyMoved && selectionBoxHelper) {
+    selectionBoxHelper.update();
+  }
+
   if (cameraAnim.active) {
     camera.position.lerp(cameraAnim.targetPos, 0.18);
     controls.target.lerp(cameraAnim.targetLook, 0.18);
@@ -1422,33 +1730,54 @@ function animate() {
  */
 function syncTelemetry() {
   const selected = state.boneById.get(state.selectedBoneId) || null;
+  const selectedBenchmarks = selected
+    ? (state.validationByBone.get(selected.id) || []).map((r) => ({
+        source_database: r.source_database,
+        cortical_mode: r.cortical_mode,
+        n_specimens: r.n_specimens,
+        SMI: r.SMI,
+        SSI: r.SSI,
+        HBCSR: r.HBCSR,
+        I_anisotropy: r.I_anisotropy,
+      }))
+    : [];
+
   window.__SKELETAL_VIEWER__ = {
     ready: state.ready,
     loadedCount: state.bones.length,
     viewMode: state.viewMode,
+    corticalMode: state.corticalMode,
     colorMode: state.colorMode,
     selectedBoneId: state.selectedBoneId,
     axialRef: state.axialRef,
+    provenanceLoaded: Boolean(state.provenance),
+    validationRowCount: state.validationRows.length,
     lastExport: state.lastExport,
     selectedBone: selected
       ? {
           id: selected.id,
+          faceCount: selected.faceCount,
+          fmaIds: selected.provenance?.fma_ids || [],
           baseline: { ...selected.baseline },
           deformity: { ...selected.deformity },
           deformed: { ...selected.deformed },
         }
       : null,
+    selectedBoneBenchmarks: selectedBenchmarks,
     bones: state.bones.map((b) => ({
       id: b.id,
       bone_name: b.baseline.bone_name,
       region: b.baseline.region,
+      faceCount: b.faceCount,
       SMI: b.deformed.SMI,
       SSI: b.deformed.SSI,
       HBCSR: b.deformed.HBCSR,
+      I_anisotropy: b.deformed.I_anisotropy,
       product: b.deformed.SMI * b.deformed.SSI,
       isDeformed: b.deformed.isDeformed,
     })),
     selectBone,
+    setCorticalMode,
     focusSelectedBone,
     applyDeformityParams,
     buildDeformedCSVText: () => buildDeformedCSV(state.bones),

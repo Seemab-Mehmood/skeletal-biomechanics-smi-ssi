@@ -29,7 +29,7 @@
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3.2pt}
+\setlength{\parskip}{3.5pt}
 \small
 
 \begin{document}
@@ -38,39 +38,30 @@
 \today
 \end{flushright}
 
-\textbf{To:}\\
-Editor-in-Chief\\
-\textit{Journal of Orthopaedic Research} / \textit{International Journal for Numerical Methods in Biomedical Engineering}\\
-John Wiley \& Sons, Inc.
+\textbf{To:} Editor-in-Chief, \textit{Journal of Orthopaedic Research} / \textit{International Journal for Numerical Methods in Biomedical Engineering}, John Wiley \& Sons, Inc.
 
-\medskip
-\textbf{Re:} Submission of Original Research Manuscript --- \textit{``A Dimensionless Skeletal Mobility--Stability Index ($\mathrm{SMI}/\mathrm{SSI}$) and Comparative Structural Ratios Across the Human Skeleton''}
+\textbf{Re:} Original Research Submission --- \textit{``A Dimensionless Skeletal Mobility--Stability Index ($\mathrm{SMI}/\mathrm{SSI}$) and Comparative Structural Ratios Across the Human Skeleton: Multi-Database 3D Validation and Human CT Benchmarking''}
 
-\medskip
 Dear Editor-in-Chief,
 
-We are pleased to submit our original research manuscript entitled \textbf{``A Dimensionless Skeletal Mobility--Stability Index ($\mathrm{SMI}/\mathrm{SSI}$) and Comparative Structural Ratios Across the Human Skeleton''} for consideration as an Original Research Article in Wiley's computational and musculoskeletal biomechanics portfolio.
+We are pleased to submit our original research manuscript for consideration as an Original Research Article in Wiley's musculoskeletal and computational biomechanics portfolio.
 
-Comparing structural biomechanics across anatomically disparate human bones, pediatric growth stages, or osteological collections remains hindered by geometric scaling: raw cross-sectional area $A$ ($\mathrm{mm}^2$) and second moments of area $I$ ($\mathrm{mm}^4$) vary by orders of magnitude with linear size and typically require external body-mass regression equations. Furthermore, geometric deep learning models for orthopaedic fracture-risk assessment and skeletal dysplasia screening face severe shortages of quantitatively labeled 3D bone meshes spanning controlled pathological deformities.
+Comparing cross-sectional bone mechanics across disparate skeletal regions, living adults of varied stature, and independent 3D anatomical databases remains hindered by geometric scaling: raw bending second moment $I$ varies by $\sim 50\%$ across healthy adults and spans orders of magnitude across bones. Moreover, whether external subperiosteal 3D surface meshes can substitute for endosteal CT segmentation lacks a closed-form mechanical law across the whole skeleton.
 
-In this manuscript, we present a mathematically closed, scale-free biomechanical framework paired with an open-source computational and interactive visualization ecosystem:
-\begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=2pt]
-  \item \textbf{Exact Dimensionless Theory (Theorem~1):} Via Buckingham-$\Pi$ dimensional analysis anchored to the load-bearing axial reference skeleton ($\lambda_{\mathrm{ref}} = \RefLambda$), we formulate the Skeletal Mobility Index ($\mathrm{SMI} = \lambda/\lambda_{\mathrm{ref}}$), Skeletal Stability Index ($\mathrm{SSI} = \lambda_{\mathrm{ref}}/\lambda$), and Human Bone Comparative Structural Ratio family ($\mathrm{HBCSR}$, $\mathrm{HBCSR}_{\mathrm{axial}}$, $\mathrm{HBCSR}_{\mathrm{flexural}}$), proving three exact closure invariants: $\mathrm{SMI}\cdot\mathrm{SSI} \equiv 1$, $\mathrm{HBCSR}_{\mathrm{flexural}} \equiv \mathrm{HBCSR}_{\mathrm{axial}}^2 \cdot \mathrm{HBCSR}$, and $\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$.
-  \item \textbf{Automated 3D Morphometrics \& Transparency:} We implement a deterministic, rotation-invariant Python pipeline (surface-area-weighted PCA alignment, midshaft orthogonal slicing, and Green's theorem polygon moments with medullary hole subtraction) verified by automated unit tests (11/11 passing) and benchmarked across \NumBones{} watertight parametric synthetic skeletal meshes (\NumAxialRef{} axial reference elements). Across this validation cohort, $\mathrm{SMI}$ spans a \SMIDynamicRange-fold functional dynamic range from \MinSMIBone{} ($\mathrm{SMI} = \MinSMIVal$, $\mathrm{SSI} = \MaxSSIVal$) to \MaxSMIBone{} ($\mathrm{SMI} = \MaxSMIVal$, $\mathrm{SSI} = \MinSSIVal$), with appendicular limbs showing \AppendicularToAxialSMIRatio$\times$ higher mobility than axial references and reciprocity error \MaxReciprocityErr{}. We explicitly document the synthetic validation design and include a four-step zero-code drop-in protocol for empirical clinical CT and micro-CT cohorts.
-  \item \textbf{Open Reproducibility \& Live WebGL Workbench:} All Python morphometrics code, synthetic meshes, CSV-driven LaTeX manuscript tables/figures, and a zero-CDN Three.js deformation simulator (real-time shaft bowing, shortening, cortical thinning, and paired STL/OBJ/CSV export for AI training) are openly archived at {\footnotesize\url{\RepoURL}}, with the live interactive 3D viewer accessible without installation at {\footnotesize\url{\LiveViewerURL}}.
+In this manuscript, we establish and empirically cross-validate a mathematically closed dimensionless framework across four open human 3D repositories and verbatim peer-reviewed Human CT/pQCT literature:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+  \item \textbf{Exact Closure \& Differential Medullary Sensitivity (Theorems~1--2):} Anchored to axial reference bones via Buckingham-$\Pi$ analysis, we prove exact closure ($\mathrm{SMI}\cdot\mathrm{SSI} \equiv 1$, $\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$) and a closed-form Medullary Sensitivity Theorem proving that omitting medullary cavities shifts $\mathrm{SMI}$ within a strict $-29.3\%$ bound (empirical mean $\TubularMeanSMIShift\%$ across 10 tubular human bones, $\rho = \BPvsSubperiRho$) whereas $\mathrm{HBCSR}$ amplifies by $\ge 4/f_c\times$ (empirical mean $+\TubularMeanHBCSRShift\%$, up to $+\RibHBCSRShift\%$ in Rib~VII).
+  \item \textbf{Multi-Database \& Human CT Cross-Validation (\NumValidationRows{} entries, \NumDatabases{} cohorts):} Evaluated on 17 adult human BodyParts3D meshes, 15 OpenSim NMBL meshes, \ImpTotalBones{} Imperial College London MR lower-limb meshes (35 living adults, 155--193~cm), 3 VerSe remeshed vertebrae, and 9 verbatim peer-reviewed Human CT/pQCT benchmarks, reciprocity holds to \MaxRecipErrAllDB{}. BodyParts3D and OpenSim agree at $\rho = \BPvsOpenSimRho$ ($r_{\log} = \BPvsOpenSimR$; $\lambda_{\mathrm{ref}}$ within $\LambdaRefDiffPct\%$ despite $77.7\%$ raw $I$ MAPE); living-human non-axial CT achieves $\mathrm{MAPE}_{\mathrm{SMI}} = \BPvsCTNonAxialMAPESMI\%$ ($\mathrm{MAPE}_L = \BPvsCTNonAxialMAPEL\%$); and across 35 adults, $\mathrm{SMI}$ collapses stature-driven variance \ImpTibiaCVFactor$\times$--\ImpFemurCVFactor$\times$ relative to raw $I$.
+  \item \textbf{Candid Non-Tubular Findings \& Open Live Workbench:} We explicitly report where complete 3D vertebrae with posterior neural arches diverge $2.35\times$ from clinical vertebral-body-only CT and how flat girdle plates (scapula $\mathcal{A}_I = \ScapulaAnisotropy$) motivate directional principal bounds $(\mathrm{SMI}_{\min}, \mathrm{SMI}_{\max})$. All Python code (15/15 \texttt{pytest} passing), real curated meshes, SHA-256 provenance logs, CSV-driven LaTeX scripts, and an interactive Three.js deformity workbench are openly available at {\footnotesize\url{\RepoURL}}, with the live 3D viewer deployed at {\footnotesize\url{\LiveViewerURL}}.
 \end{itemize}
 
-We confirm that this manuscript is original, has not been published previously, and is not under simultaneous consideration by any other journal. All authors have reviewed and approved the final version and agree to its submission. The author declares no conflicts of interest or competing financial interests. Because this study utilizes exclusively analytical primitives and programmatically generated synthetic 3D bone meshes with no human participants, cadaveric specimens, or animal subjects, institutional ethics review was not required.
+We confirm that this manuscript is original, unpublished, and not under consideration elsewhere. All authors approve this submission and declare no conflicts of interest. Because all human meshes and CT summaries derive exclusively from de-identified open-access repositories and published aggregate tables, IRB approval was not required.
 
-Thank you for your time and editorial consideration. We look forward to your feedback and the peer-review process.
-
-\medskip
 Sincerely,
 
 \vspace{8pt}
 \textbf{Seemab Mehmood} (Corresponding Author)\\
-Computational Skeletal Biomechanics Laboratory\\
-\textit{[Insert Department, Institution, City, Country]}\\
+Computational Skeletal Biomechanics Laboratory, \textit{[Insert Department, Institution, City, Country]}\\
 Email: \textit{[Insert institutional email]} \quad$\cdot$\quad GitHub: \texttt{@Seemab-Mehmood}
 
 \end{document}

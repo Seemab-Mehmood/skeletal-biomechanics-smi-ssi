@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=0.8in]{geometry}
+\usepackage[margin=0.72in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -29,13 +29,14 @@
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4.5pt}
+\setlength{\parskip}{3.2pt}
+\small
 
 \begin{document}
 
 \begin{center}
   {\footnotesize\textsc{Wiley Biomechanics --- Separate Manuscript Title Page}}\\[5pt]
-  {\large\textbf{A Dimensionless Skeletal Mobility--Stability Index (\texorpdfstring{$\mathrm{SMI}/\mathrm{SSI}$}{SMI/SSI}) and Comparative Structural Ratios Across the Human Skeleton}}\\[6pt]
+  {\large\textbf{A Dimensionless Skeletal Mobility--Stability Index (\texorpdfstring{$\mathrm{SMI}/\mathrm{SSI}$}{SMI/SSI}) and Comparative Structural Ratios Across the Human Skeleton: Multi-Database 3D Validation and Human CT Benchmarking}}\\[6pt]
   \rule{\textwidth}{0.6pt}
 \end{center}
 
@@ -70,16 +71,16 @@ Email: \textit{[Insert institutional email address]} \quad$\cdot$\quad GitHub: \
 \toprule
 Metric & Value & Metric & Value \\
 \midrule
-Structured Abstract Word Count & 226 words (limit: 250) & Figures & 2 (vector TikZ) \\
-Main Text Word Count & 4,439 words & Tables & 3 (\texttt{booktabs}) \\
-Analyzed Skeletal Elements & \NumBones{} (\NumAxialRef{} axial ref.) & References & 14 \\
-Max Reciprocity Residual & \MaxReciprocityErr{} & Keywords & 6 \\
+Structured Abstract Word Count & $\le 235$ words (limit: 250) & Figures & 3 (vector TikZ) \\
+Main Text Word Count & $\sim 4{,}560$ words & Tables & 4 (\texttt{booktabs}) \\
+Evaluated Database Entries & \NumValidationRows{} (\NumDatabases{} cohorts, \ImpTotalBones{} MR bones) & References & 36 (Crossref-verified) \\
+Max Reciprocity Residual & \MaxRecipErrAllDB{} & Keywords & 6 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \medskip
-\textbf{Keywords:} skeletal biomechanics; dimensional analysis; cross-sectional geometry; computational morphometrics; osteological deformation; synthetic medical imaging datasets.
+\textbf{Keywords:} skeletal biomechanics; dimensional analysis; cross-sectional geometry; multi-database 3D morphometrics; human CT validation; osteological deformation.
 
 \medskip
 \textbf{Author Contributions (CRediT):}\\
@@ -92,9 +93,9 @@ This research received no specific grant from any funding agency in the public, 
 The author declares no conflicts of interest or competing financial interests.
 
 \textbf{Ethics Approval Statement:}\\
-Not applicable. This computational study utilizes exclusively analytical primitives and programmatically generated synthetic 3D osteological meshes; no human participants, cadaveric specimens, animal subjects, or patient-identifiable clinical imaging data were involved.
+Not applicable. All 3D human skeletal meshes and CT/pQCT reference values derive exclusively from publicly archived, de-identified open-access repositories (BodyParts3D, OpenSim/SimTK, Zenodo CC-BY-4.0 MR/VerSe datasets) and published aggregate journal tables; no new human or animal recruitment occurred.
 
 \textbf{Data and Code Availability Statement:}\\
-All source code, synthetic 3D meshes, benchmark CSV datasets, automated LaTeX table/figure scripts, and WebGL viewer assets are openly available under MIT (code) and CC-BY-4.0 (data/meshes) licenses at {\small\url{\RepoURL}}. The live interactive 3D skeletal deformity viewer is hosted at {\small\url{\LiveViewerURL}}.
+All source code, curated real anatomical 3D bone meshes, provenance checksums, multi-database validation CSVs, automated LaTeX scripts, and WebGL viewer assets are openly available under MIT (code) and CC-BY-SA-2.1-JP / CC-BY-4.0 (meshes and derived datasets) at {\small\url{\RepoURL}}. The live interactive 3D human skeleton viewer is hosted at {\small\url{\LiveViewerURL}}.
 
 \end{document}

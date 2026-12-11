@@ -14,10 +14,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Sequence, Tuple, Union
+from typing import Iterable, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import trimesh
+from shapely import affinity
 from shapely.geometry import MultiPolygon, Polygon
 from shapely.ops import unary_union
 
@@ -55,6 +56,12 @@ class BoneMorphometrics:
     cortical_ratio: float
     n_valid_slices: int
     pca_eigenvalues: Tuple[float, float, float]
+    cortical_mode: str = "subperiosteal"
+
+    @property
+    def I_anisotropy(self) -> float:
+        """Principal bending anisotropy ratio I_max / I_min."""
+        return float(self.I_max_mm4 / self.I_min_mm4) if self.I_min_mm4 > 0.0 else float("nan")
 
 
 def load_bone_mesh(mesh_path: Union[str, Path]) -> trimesh.Trimesh:
@@ -431,13 +438,80 @@ def _extract_section_polygons(
     return result
 
 
+def apply_conformal_endosteal_cavity(
+    polygons: Sequence[Polygon],
+    target_cortical_ratio: float,
+) -> List[Polygon]:
+    """Subtract a conformal concentric medullary cavity matching empirical CT ``%CA``.
+
+    For surface-only 3D bone meshes lacking an explicit endosteal shell, scales
+    each exterior periosteal polygon about its centroid by radial ratio
+    ``kappa = sqrt(1 - %CA)`` and subtracts the interior via exact 2D boolean
+    difference. If a polygon already contains interior medullary holes (e.g. from
+    a dual-surface CT mesh or hollow cortical tube), it is returned unmodified.
+    """
+    pct_ca = float(target_cortical_ratio)
+    if pct_ca >= 0.9999:
+        return list(polygons)
+    if not (0.05 <= pct_ca < 1.0):
+        raise ValueError(
+            f"target_cortical_ratio must lie in [0.05, 1.0]; got {pct_ca}"
+        )
+
+    kappa = float(np.sqrt(1.0 - pct_ca))
+    hollowed: List[Polygon] = []
+
+    for poly in polygons:
+        if poly is None or poly.is_empty or poly.area <= 1e-8:
+            continue
+        if len(poly.interiors) > 0:
+            # Dual-surface mesh already contains an explicit medullary hole
+            hollowed.append(poly)
+            continue
+
+        c = poly.centroid
+        medullary = affinity.scale(
+            poly, xfact=kappa, yfact=kappa, origin=(c.x, c.y)
+        )
+        diff = poly.difference(medullary)
+        if not diff.is_valid:
+            diff = diff.buffer(0)
+        if isinstance(diff, Polygon) and diff.area > 1e-8:
+            hollowed.append(diff)
+        elif isinstance(diff, MultiPolygon):
+            hollowed.extend(g for g in diff.geoms if g.area > 1e-8)
+        else:
+            hollowed.append(poly)
+
+    return hollowed
+
+
 def slice_cross_section(
     aligned_mesh: trimesh.Trimesh,
     u_fraction: float,
     u_min: float,
     L_mm: float,
+    cortical_mode: str = "subperiosteal",
+    target_cortical_ratio: Optional[float] = None,
 ) -> CrossSectionMetrics:
-    """Slice an aligned mesh at ``u_fraction`` of ``L_mm`` and compute 2D moments."""
+    """Slice an aligned mesh at ``u_fraction`` of ``L_mm`` and compute 2D moments.
+
+    Parameters
+    ----------
+    cortical_mode:
+        ``"subperiosteal"`` evaluates the raw sliced 2D polygon directly (preserving
+        any native medullary holes present in dual-surface CT or hollow tube meshes).
+        ``"ct_cortical"`` additionally applies conformal empirical CT medullary
+        subtraction when ``target_cortical_ratio < 1.0`` on surface-only meshes.
+    target_cortical_ratio:
+        Empirical human CT midshaft cortical area fraction ``%CA = CA / TA`` in
+        ``(0, 1]``, used only when ``cortical_mode == "ct_cortical"``.
+    """
+    if cortical_mode not in {"subperiosteal", "ct_cortical"}:
+        raise ValueError(
+            f"Unknown cortical_mode '{cortical_mode}'; expected 'subperiosteal' or 'ct_cortical'."
+        )
+
     u_mm = u_min + u_fraction * L_mm
     polygons = _extract_section_polygons(aligned_mesh, u_mm)
 
@@ -451,6 +525,13 @@ def slice_cross_section(
 
     if not polygons:
         raise ValueError(f"Empty cross-section at u_fraction={u_fraction:.4f} (u={u_mm:.3f} mm).")
+
+    if (
+        cortical_mode == "ct_cortical"
+        and target_cortical_ratio is not None
+        and target_cortical_ratio < 0.9999
+    ):
+        polygons = apply_conformal_endosteal_cavity(polygons, target_cortical_ratio)
 
     (
         A_net,
@@ -486,6 +567,8 @@ def slice_cross_section(
 def analyze_bone_mesh(
     mesh_or_path: Union[str, Path, trimesh.Trimesh],
     slice_fractions: Iterable[float] = (0.455, 0.470, 0.485, 0.500, 0.515, 0.530, 0.545),
+    cortical_mode: str = "subperiosteal",
+    target_cortical_ratio: Optional[float] = None,
 ) -> BoneMorphometrics:
     """Run full PCA alignment and midshaft morphometric analysis on a 3D bone mesh.
 
@@ -497,6 +580,12 @@ def analyze_bone_mesh(
     slice_fractions:
         Longitudinal fractional positions along PC1 spanning the midshaft
         (default 7 slices uniformly covering 45.5%–54.5% of anatomical length).
+    cortical_mode:
+        ``"subperiosteal"`` (raw external contour or native dual-surface mesh)
+        or ``"ct_cortical"`` (incorporating empirical CT medullary cavity
+        subtraction when ``target_cortical_ratio`` is given for surface-only meshes).
+    target_cortical_ratio:
+        Empirical CT midshaft ``%CA = CA / TA`` for ``cortical_mode="ct_cortical"``.
 
     Returns
     -------
@@ -524,7 +613,14 @@ def analyze_bone_mesh(
     slices: List[CrossSectionMetrics] = []
     for frac in slice_fractions:
         try:
-            s = slice_cross_section(aligned, float(frac), u_min, L_mm)
+            s = slice_cross_section(
+                aligned,
+                float(frac),
+                u_min,
+                L_mm,
+                cortical_mode=cortical_mode,
+                target_cortical_ratio=target_cortical_ratio,
+            )
             if s.A_mm2 > 0.0 and s.I_mm4 > 0.0:
                 slices.append(s)
         except ValueError:
@@ -560,4 +656,5 @@ def analyze_bone_mesh(
         cortical_ratio=cortical_ratio,
         n_valid_slices=len(slices),
         pca_eigenvalues=(float(eigvals[0]), float(eigvals[1]), float(eigvals[2])),
+        cortical_mode=cortical_mode,
     )
