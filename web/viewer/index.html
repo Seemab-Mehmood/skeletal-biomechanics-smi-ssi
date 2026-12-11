@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skeletal Biomechanics Lab — 3D Morphometrics &amp; Deformity Viewer</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M22 14c-4.4 0-8 3.6-8 8 0 3.1 1.8 5.8 4.4 7.1l16.5 16.5C33.6 48.2 36.3 50 39.4 50c4.4 0 8-3.6 8-8 0-3.1-1.8-5.8-4.4-7.1L26.5 18.4C27.8 15.8 25.1 14 22 14z' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%2310b981'/%3E%3Ccircle cx='44' cy='44' r='5' fill='%23f59e0b'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Control Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22">
+            <circle cx="8" cy="8" r="4" fill="#10b981" />
+            <circle cx="20" cy="20" r="4" fill="#f59e0b" />
+            <line x1="10.5" y1="10.5" x2="17.5" y2="17.5" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="20" cy="8" r="2.2" fill="#38bdf8" opacity="0.65" />
+            <circle cx="8" cy="20" r="2.2" fill="#38bdf8" opacity="0.65" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Skeletal Biomechanics Lab</h1>
+          <p>3D Computational Morphometrics · SMI / SSI / HBCSR &amp; Deformity Synthesis</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group" role="group" aria-label="Layout Mode">
+          <span class="control-label">Layout</span>
+          <div class="segmented" id="view-mode-switch">
+            <button type="button" class="seg-btn active" data-view="anatomical" data-testid="btn-view-anatomical">Anatomical View</button>
+            <button type="button" class="seg-btn" data-view="lineup" data-testid="btn-view-lineup">Comparative Lineup</button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Color Metric">
+          <span class="control-label">Color By</span>
+          <div class="segmented" id="color-mode-switch">
+            <button type="button" class="seg-btn active" data-metric="SMI" data-testid="btn-metric-smi">SMI</button>
+            <button type="button" class="seg-btn" data-metric="SSI" data-testid="btn-metric-ssi">SSI</button>
+            <button type="button" class="seg-btn" data-metric="HBCSR" data-testid="btn-metric-hbcsr">HBCSR</button>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-secondary" id="btn-focus-selected" data-testid="btn-focus-selected" title="Focus camera on selected bone">Focus Bone</button>
+          <button type="button" class="btn btn-secondary" id="btn-reset-camera" data-testid="btn-reset-camera" title="Reset camera to full skeleton view">Reset View</button>
+          <button type="button" class="btn btn-secondary" id="btn-wireframe" data-testid="btn-wireframe" title="Toggle wireframe overlay">Wireframe</button>
+          <button type="button" class="btn btn-primary" id="btn-upload-files" data-testid="btn-upload-files" title="Load custom STL, OBJ, or CSV files">Load STL/OBJ/CSV</button>
+          <input type="file" id="file-input" multiple accept=".stl,.obj,.csv" hidden />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Lab Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Dataset Summary + Clickable Bone Inventory -->
+      <aside class="panel panel-left">
+        <div class="panel-section compact-stats">
+          <div class="stat-chip">
+            <span class="stat-label">Bones</span>
+            <span class="stat-value mono" id="stat-bone-count" data-testid="stat-bone-count">0</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">Axial λ<sub>ref</sub></span>
+            <span class="stat-value mono" id="stat-lambda-ref" data-testid="stat-lambda-ref">—</span>
+          </div>
+          <div class="stat-chip stat-chip-wide">
+            <span class="stat-label">Max |SMI·SSI − 1|</span>
+            <span class="stat-value mono text-emerald" id="stat-reciprocity-err" data-testid="stat-reciprocity-err">0.00e+0</span>
+          </div>
+        </div>
+
+        <div class="panel-section region-filters">
+          <div class="section-head">
+            <h2>Skeletal Elements</h2>
+            <span class="badge badge-subtle" id="list-count-badge">0 shown</span>
+          </div>
+          <div class="filter-pills" id="region-filter-bar">
+            <button type="button" class="pill active" data-region="all">All</button>
+            <button type="button" class="pill" data-region="axial">Axial</button>
+            <button type="button" class="pill" data-region="girdle">Girdle</button>
+            <button type="button" class="pill" data-region="upper_limb">Upper</button>
+            <button type="button" class="pill" data-region="lower_limb">Lower</button>
+          </div>
+        </div>
+
+        <div class="bone-list" id="bone-list" data-testid="bone-list" role="listbox" aria-label="Skeletal Elements">
+          <!-- Populated dynamically from skeletal_metrics.csv -->
+        </div>
+      </aside>
+
+      <!-- Center 3D WebGL Viewport -->
+      <section class="viewport-wrap" id="viewport-wrap">
+        <canvas id="viewport-canvas" data-testid="viewport-canvas"></canvas>
+
+        <!-- Top-Left HUD Status -->
+        <div class="hud hud-top-left">
+          <div class="hud-pill">
+            <span class="status-dot" id="scene-status-dot"></span>
+            <span id="hud-mode-text">Anatomical View · Colored by SMI</span>
+          </div>
+          <div class="hud-hover hidden" id="hover-tooltip"></div>
+        </div>
+
+        <!-- Bottom-Left Scientific Colorbar Legend -->
+        <div class="hud hud-bottom-left colorbar-card" id="colorbar-card" data-testid="colorbar-card">
+          <div class="colorbar-header">
+            <span class="colorbar-title" id="colorbar-title">Skeletal Mobility Index (SMI)</span>
+            <span class="colorbar-formula mono" id="colorbar-formula">λ / λ<sub>ref</sub></span>
+          </div>
+          <div class="colorbar-track-wrap">
+            <div class="colorbar-bar" id="colorbar-gradient"></div>
+            <div class="colorbar-ref-marker" id="colorbar-ref-marker" title="Axial Reference Baseline = 1.00">
+              <span class="marker-tick"></span>
+              <span class="marker-label mono">ref 1.0</span>
+            </div>
+            <div class="colorbar-selected-marker hidden" id="colorbar-selected-marker" title="Selected Bone Value">
+              <span class="selected-diamond"></span>
+            </div>
+          </div>
+          <div class="colorbar-scale mono">
+            <span id="colorbar-min">0.50</span>
+            <span id="colorbar-mid" class="colorbar-mid-label">ref = 1.00</span>
+            <span id="colorbar-max">3.00</span>
+          </div>
+          <div class="colorbar-captions">
+            <span id="colorbar-low-desc">Axial Stability</span>
+            <span id="colorbar-high-desc">Appendicular Mobility</span>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Quick Info / Active Deformity Badge -->
+        <div class="hud hud-bottom-right">
+          <div class="hud-pill deform-indicator hidden" id="viewport-deform-badge" data-testid="viewport-deform-badge">
+            Deformity Active
+          </div>
+          <div class="hud-hint">
+            Left-drag: Orbit · Right-drag: Pan · Scroll: Zoom · Click bone: Inspect
+          </div>
+        </div>
+
+        <!-- Drag & Drop File Overlay -->
+        <div class="drop-overlay hidden" id="drop-overlay">
+          <div class="drop-card">
+            <div class="drop-icon">⬡</div>
+            <h3>Drop Bone Meshes or Metrics CSV</h3>
+            <p>Supports local <code>.stl</code>, <code>.obj</code> meshes and <code>skeletal_metrics.csv</code></p>
+          </div>
+        </div>
+
+        <!-- Initial Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+          <div class="loading-card">
+            <div class="spinner"></div>
+            <p id="loading-message">Loading skeletal meshes &amp; morphometrics…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Morphometrics Inspector, Deformity Lab, Export -->
+      <aside class="panel panel-right">
+        <!-- 1. Morphometric Inspector Card -->
+        <section class="card inspector-card" id="inspector-card" data-testid="inspector-card">
+          <div class="inspector-header">
+            <div>
+              <div class="inspector-title-row">
+                <h2 id="insp-bone-name" data-testid="insp-bone-name">Select a Bone</h2>
+                <span class="badge badge-region" id="insp-region" data-testid="insp-region">—</span>
+                <span class="badge badge-ref hidden" id="insp-axial-badge">AXIAL REF</span>
+              </div>
+              <div class="inspector-sub mono" id="insp-bone-id" data-testid="insp-bone-id">Click any mesh or sidebar item</div>
+            </div>
+            <button type="button" class="btn-icon" id="btn-focus-inline" title="Focus camera on this bone" aria-label="Focus camera">⌖</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-label">SMI</span>
+              <span class="kpi-val mono" id="kpi-smi" data-testid="kpi-smi">—</span>
+              <span class="kpi-delta mono" id="kpi-smi-delta" data-testid="kpi-smi-delta">baseline</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">SSI</span>
+              <span class="kpi-val mono" id="kpi-ssi" data-testid="kpi-ssi">—</span>
+              <span class="kpi-delta mono" id="kpi-ssi-delta" data-testid="kpi-ssi-delta">baseline</span>
+            </div>
+            <div class="kpi-box kpi-invariant">
+              <span class="kpi-label">SMI × SSI</span>
+              <span class="kpi-val mono text-emerald" id="kpi-product" data-testid="kpi-product">—</span>
+              <span class="kpi-delta mono" id="kpi-product-check">reciprocity</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">HBCSR</span>
+              <span class="kpi-val mono" id="kpi-hbcsr" data-testid="kpi-hbcsr">—</span>
+              <span class="kpi-delta mono" id="kpi-hbcsr-delta" data-testid="kpi-hbcsr-delta">baseline</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="metrics-table" id="metrics-table" data-testid="metrics-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th class="num">Baseline</th>
+                  <th class="num">Live</th>
+                  <th class="num">Δ</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-tbody">
+                <!-- Populated on bone selection -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Real-Time Osteological Deformity Simulator -->
+        <section class="card deform-card" id="deform-card" data-testid="deform-card">
+          <div class="card-head">
+            <div>
+              <h3>Osteological Deformity Lab</h3>
+              <p class="card-sub">Real-time 3D mesh &amp; structural index synthesis</p>
+            </div>
+            <div class="segmented segmented-sm" id="deform-scope-switch">
+              <button type="button" class="seg-btn active" data-scope="selected" data-testid="scope-selected">Selected</button>
+              <button type="button" class="seg-btn" data-scope="all" data-testid="scope-all">All Bones</button>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Presets:</span>
+            <button type="button" class="chip-btn" data-preset="healthy">Healthy</button>
+            <button type="button" class="chip-btn" data-preset="rickets">Rickets</button>
+            <button type="button" class="chip-btn" data-preset="osteoporosis">Osteopenia</button>
+            <button type="button" class="chip-btn" data-preset="dysplasia">Shortened</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="slider-bowing">Shaft Bowing</label>
+              <span class="slider-readout mono" id="val-bowing" data-testid="val-bowing">0.0% · 0.0°</span>
+            </div>
+            <input
+              type="range"
+              id="slider-bowing"
+              data-testid="slider-bowing"
+              min="0"
+              max="40"
+              step="0.5"
+              value="0"
+            />
+            <div class="slider-scale mono"><span>0%</span><span>Midshaft curvature</span><span>40%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="slider-shortening">Longitudinal Shortening</label>
+              <span class="slider-readout mono" id="val-shortening" data-testid="val-shortening">0.0%</span>
+            </div>
+            <input
+              type="range"
+              id="slider-shortening"
+              data-testid="slider-shortening"
+              min="0"
+              max="40"
+              step="0.5"
+              value="0"
+            />
+            <div class="slider-scale mono"><span>0%</span><span>PC1 axial compression</span><span>40%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="slider-thinning">Cortical Thinning</label>
+              <span class="slider-readout mono" id="val-thinning" data-testid="val-thinning">0.0%</span>
+            </div>
+            <input
+              type="range"
+              id="slider-thinning"
+              data-testid="slider-thinning"
+              min="0"
+              max="60"
+              step="0.5"
+              value="0"
+            />
+            <div class="slider-scale mono"><span>0%</span><span>Radial wall / κ thinning</span><span>60%</span></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-reset-selected" data-testid="btn-reset-selected">Reset Selected</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-all" data-testid="btn-reset-all">Reset All</button>
+          </div>
+        </section>
+
+        <!-- 3. AI Training Dataset Export Controls -->
+        <section class="card export-card" id="export-card" data-testid="export-card">
+          <div class="card-head">
+            <div>
+              <h3>AI Training Dataset Export</h3>
+              <p class="card-sub">Download deformed 3D geometry &amp; paired labels</p>
+            </div>
+            <div class="segmented segmented-sm" id="export-scope-switch">
+              <button type="button" class="seg-btn active" data-export-scope="selected" data-testid="export-scope-selected">Selected</button>
+              <button type="button" class="seg-btn" data-export-scope="scene" data-testid="export-scope-scene">Full Scene</button>
+            </div>
+          </div>
+
+          <div class="export-buttons">
+            <button type="button" class="btn btn-export" id="btn-export-stl" data-testid="btn-export-stl">
+              <span>Deformed Mesh</span>
+              <span class="ext-tag">.STL</span>
+            </button>
+            <button type="button" class="btn btn-export" id="btn-export-obj" data-testid="btn-export-obj">
+              <span>Deformed Mesh</span>
+              <span class="ext-tag">.OBJ</span>
+            </button>
+            <button type="button" class="btn btn-export btn-export-accent" id="btn-export-csv" data-testid="btn-export-csv">
+              <span>Export Deformed Metrics</span>
+              <span class="ext-tag">.CSV</span>
+            </button>
+          </div>
+          <div class="export-status mono" id="export-status" data-testid="export-status">Ready for dataset export</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

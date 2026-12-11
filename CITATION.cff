@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "A Dimensionless Skeletal Mobility-Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton"
+message: "If you use this software, synthetic 3D osteological dataset, or dimensionless biomechanical framework, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: Mehmood
+    given-names: Seemab
+  - name: "Computational Skeletal Biomechanics Consortium"
+repository-code: "https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi"
+url: "https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-11"
+keywords:
+  - skeletal biomechanics
+  - dimensional analysis
+  - Buckingham-Pi theorem
+  - Skeletal Mobility Index
+  - Skeletal Stability Index
+  - cross-sectional geometry
+  - computational morphometrics
+  - osteological deformation
+  - synthetic AI datasets
+preferred-citation:
+  type: article
+  title: "A Dimensionless Skeletal Mobility-Stability Index (SMI/SSI) and Comparative Structural Ratios Across the Human Skeleton"
+  authors:
+    - family-names: Mehmood
+      given-names: Seemab
+    - name: "Computational Skeletal Biomechanics Consortium"
+  year: 2026
+  url: "https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi"

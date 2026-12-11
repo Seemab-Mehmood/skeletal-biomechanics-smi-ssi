@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+\usepackage{hyperref}
+
+\definecolor{linkNavy}{HTML}{1A4B7C}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkNavy,
+  urlcolor=linkNavy,
+  pdftitle={Title Page - A Dimensionless Skeletal Mobility-Stability Index (SMI/SSI)},
+  pdfauthor={Seemab Mehmood}
+}
+
+\newcommand{\RepoURL}{https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi}
+\newcommand{\LiveViewerURL}{https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/}
+
+\IfFileExists{tables/metrics_macros.tex}{%
+  \input{tables/metrics_macros.tex}%
+}{%
+  \input{../tables/metrics_macros.tex}%
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+
+\begin{document}
+
+\begin{center}
+  {\footnotesize\textsc{Wiley Biomechanics --- Separate Manuscript Title Page}}\\[5pt]
+  {\large\textbf{A Dimensionless Skeletal Mobility--Stability Index (\texorpdfstring{$\mathrm{SMI}/\mathrm{SSI}$}{SMI/SSI}) and Comparative Structural Ratios Across the Human Skeleton}}\\[6pt]
+  \rule{\textwidth}{0.6pt}
+\end{center}
+
+\textbf{Short Running Title (43 characters, $\le 50$ limit):}\\
+\texttt{Skeletal Mobility-Stability Index (SMI/SSI)}
+
+\textbf{Article Type:} Original Research Article
+
+\textbf{Target Journals (Wiley Musculoskeletal \& Computational Biomechanics Portfolio):}\\
+\textit{Journal of Orthopaedic Research} (primary) / \textit{International Journal for Numerical Methods in Biomedical Engineering} (alternative)
+
+\medskip
+\textbf{Author Information:}\\
+\begin{tabular}{@{}ll@{}}
+  \textbf{Author:} & Seemab Mehmood$^{1,*}$ \\
+  \textbf{ORCID iD:} & \textit{[Insert verified 16-digit ORCID iD, e.g., 0000-0000-0000-0000]} \\
+  \textbf{Affiliation ($^1$):} & Computational Skeletal Biomechanics Laboratory \\
+  & \textit{[Insert Department, Institution, Street Address, City, Postal Code, Country]} \\
+\end{tabular}
+
+\medskip
+\textbf{Corresponding Author ($^*$):}\\
+Seemab Mehmood\\
+Computational Skeletal Biomechanics Laboratory, \textit{[Insert Institution and Address]}\\
+Email: \textit{[Insert institutional email address]} \quad$\cdot$\quad GitHub: \texttt{@Seemab-Mehmood}
+
+\medskip
+\textbf{Manuscript Statistics:}
+\begin{center}
+\small
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Metric & Value & Metric & Value \\
+\midrule
+Structured Abstract Word Count & 226 words (limit: 250) & Figures & 2 (vector TikZ) \\
+Main Text Word Count & 4,439 words & Tables & 3 (\texttt{booktabs}) \\
+Analyzed Skeletal Elements & \NumBones{} (\NumAxialRef{} axial ref.) & References & 14 \\
+Max Reciprocity Residual & \MaxReciprocityErr{} & Keywords & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{Keywords:} skeletal biomechanics; dimensional analysis; cross-sectional geometry; computational morphometrics; osteological deformation; synthetic medical imaging datasets.
+
+\medskip
+\textbf{Author Contributions (CRediT):}\\
+\textbf{Seemab Mehmood:} Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Data Curation, Writing -- Original Draft, Writing -- Review \& Editing, Visualization, Supervision, Project Administration.
+
+\textbf{Funding Statement:}\\
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\textbf{Conflict of Interest Statement:}\\
+The author declares no conflicts of interest or competing financial interests.
+
+\textbf{Ethics Approval Statement:}\\
+Not applicable. This computational study utilizes exclusively analytical primitives and programmatically generated synthetic 3D osteological meshes; no human participants, cadaveric specimens, animal subjects, or patient-identifiable clinical imaging data were involved.
+
+\textbf{Data and Code Availability Statement:}\\
+All source code, synthetic 3D meshes, benchmark CSV datasets, automated LaTeX table/figure scripts, and WebGL viewer assets are openly available under MIT (code) and CC-BY-4.0 (data/meshes) licenses at {\small\url{\RepoURL}}. The live interactive 3D skeletal deformity viewer is hosted at {\small\url{\LiveViewerURL}}.
+
+\end{document}
