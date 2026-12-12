@@ -934,7 +934,7 @@ def generate_tradeoff_figure(rows: Sequence[Dict[str, Any]]) -> str:
                 anchor = "west"
             else:
                 anchor = "west" if above else "east"
-            if py + dy > H - 0.25:
+            if py + dy > H - 0.12:
                 dy = -0.26
             if py + dy < 0.35:
                 dy = 0.26
@@ -1295,17 +1295,17 @@ def generate_ct_validation_figure(
         lines.append(rf"\fill[regAxial, draw=white, line width=0.3pt] ({px:.3f},{py_s:.3f}) circle (2.1pt);")
         lines.append(rf"\fill[regLower, draw=white, line width=0.3pt] ({px:.3f},{py_h:.3f}) circle (2.1pt);")
         if item["bone_id"] == "rib_vii":
-            lines.append(rf"\draw[black!45, very thin] ({px:.3f},{py_h:.3f}) -- ({px-0.55:.3f},{py_h-0.02:.3f});")
-            lines.append(rf"\node[anchor=east, font=\tiny, fill=white, inner sep=1pt] at ({px-0.55:.3f},{py_h-0.02:.3f}) {{Rib VII ($+359\%$)}};")
+            lines.append(rf"\draw[black!45, very thin] ({px:.3f},{py_h:.3f}) -- ({px-0.30:.3f},{py_h+0.02:.3f});")
+            lines.append(rf"\node[anchor=east, font=\tiny, fill=white, inner sep=1pt] at ({px-0.30:.3f},{py_h+0.02:.3f}) {{Rib VII ($+359\%$)}};")
         elif item["bone_id"] == "metatarsal_i":
-            lines.append(rf"\draw[black!45, very thin] ({px:.3f},{py_h:.3f}) -- ({px-0.65:.3f},{py_h-0.28:.3f});")
-            lines.append(rf"\node[anchor=east, font=\tiny, fill=white, inner sep=1pt] at ({px-0.65:.3f},{py_h-0.28:.3f}) {{MT1 ($+318\%$)}};")
+            lines.append(rf"\draw[black!45, very thin] ({px:.3f},{py_h:.3f}) -- ({px-0.50:.3f},{py_h-0.24:.3f});")
+            lines.append(rf"\node[anchor=east, font=\tiny, fill=white, inner sep=1pt] at ({px-0.50:.3f},{py_h-0.24:.3f}) {{MT1 ($+318\%$)}};")
         elif item["bone_id"] == "humerus":
             lines.append(rf"\draw[black!45, very thin] ({px:.3f},{py_h:.3f}) -- ({px-0.38:.3f},{py_h+0.44:.3f});")
             lines.append(rf"\node[anchor=east, font=\tiny, fill=white, inner sep=1pt] at ({px-0.38:.3f},{py_h+0.44:.3f}) {{Limbs ($+70\%$--$95\%$)}};")
 
     lines.extend([
-        rf"\node[anchor=north west, font=\tiny, text=regLower!85!black, align=left] at (0.12,{H-0.12:.2f}) {{\textbf{{$\Delta\mathrm{{HBCSR}}$:}}\\$\frac{{1+\kappa^2}}{{1-\kappa^2}}-1$ ($\ge 4/f_c\times$)}};",
+        rf"\node[anchor=north west, font=\tiny, text=regLower!85!black, align=left] at (0.12,{H-0.12:.2f}) {{\textbf{{$\Delta\mathrm{{HBCSR}}$:}}\\$\frac{{1+\kappa^2}}{{1-\kappa^2}}-1$\\($\ge 4/f_c\times$ gain)}};",
         rf"\node[anchor=south west, font=\tiny, text=regAxial] at (0.12,{y0+0.10:.3f}) {{\textbf{{$\Delta\mathrm{{SMI}}$:}} $(1+\kappa^2)^{{-1/2}}-1$}};",
         rf"\draw[black!85, semithick] (0,0) rectangle ({W:.2f},{H:.2f});",
         rf"\node[below=14pt, font=\footnotesize] at ({W/2:.2f},0) {{Medullary Ratio, $\kappa = r_i / r_o = \sqrt{{1 - f_c}}$}};",

@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=0.72in]{geometry}
+\usepackage[margin=0.68in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -29,7 +29,7 @@
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3.2pt}
+\setlength{\parskip}{2.8pt}
 \small
 
 \begin{document}
@@ -66,15 +66,15 @@ Email: \textit{[Insert institutional email address]} \quad$\cdot$\quad GitHub: \
 \medskip
 \textbf{Manuscript Statistics:}
 \begin{center}
-\small
+\footnotesize
 \begin{tabular}{@{}lrlr@{}}
 \toprule
 Metric & Value & Metric & Value \\
 \midrule
-Structured Abstract Word Count & $\le 235$ words (limit: 250) & Figures & 3 (vector TikZ) \\
-Main Text Word Count & $\sim 4{,}560$ words & Tables & 4 (\texttt{booktabs}) \\
-Evaluated Database Entries & \NumValidationRows{} (\NumDatabases{} cohorts, \ImpTotalBones{} MR bones) & References & 36 (Crossref-verified) \\
-Max Reciprocity Residual & \MaxRecipErrAllDB{} & Keywords & 6 \\
+Structured Abstract & $\le 235$ words (limit: 250) & Figures & 3 (TikZ / 300-DPI PNG) \\
+Main Text Word Count & $\sim 5{,}800$ words & Tables & 4 (LaTeX / native Word) \\
+Evaluated Real 3D Meshes & 139 (\NumDatabases{} cohorts, \NumValidationRows{} rows) & References & 36 (Crossref-verified) \\
+Max Reciprocity Residual & \MaxRecipErrAllDB{} & Keywords & 6 (+ Plain-Language Box) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -96,6 +96,6 @@ The author declares no conflicts of interest or competing financial interests.
 Not applicable. All 3D human skeletal meshes and CT/pQCT reference values derive exclusively from publicly archived, de-identified open-access repositories (BodyParts3D, OpenSim/SimTK, Zenodo CC-BY-4.0 MR/VerSe datasets) and published aggregate journal tables; no new human or animal recruitment occurred.
 
 \textbf{Data and Code Availability Statement:}\\
-All source code, curated real anatomical 3D bone meshes, provenance checksums, multi-database validation CSVs, automated LaTeX scripts, and WebGL viewer assets are openly available under MIT (code) and CC-BY-SA-2.1-JP / CC-BY-4.0 (meshes and derived datasets) at {\small\url{\RepoURL}}. The live interactive 3D human skeleton viewer is hosted at {\small\url{\LiveViewerURL}}.
+All source code, real anatomical 3D bone meshes, provenance checksums, multi-database validation CSVs, automated LaTeX/Word scripts ({\footnotesize\nolinkurl{generate_tables.py}}, {\footnotesize\nolinkurl{generate_docx.py}}), and WebGL viewer assets are openly available under MIT (code) and CC-BY-SA-2.1-JP / CC-BY-4.0 (meshes/datasets) at {\footnotesize\url{\RepoURL}}. Live 3D viewer: {\footnotesize\url{\LiveViewerURL}}.
 
 \end{document}

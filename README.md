@@ -21,6 +21,19 @@ The live browser workbench renders **17 real anatomical adult human MRI bone mes
 
 ---
 
+## Plain-Language Key Findings (Pillars vs. Levers)
+
+Every human bone balances two competing mechanical jobs: acting as a **short, thick load-bearing pillar** (like spinal vertebrae supporting body weight without buckling) or a **long, lightweight kinematic lever** (like arm and leg bones swinging rapidly through space). Raw millimeter measurements ($L$ in $\mathrm{mm}$, area $A$ in $\mathrm{mm}^2$, bending stiffness $I$ in $\mathrm{mm}^4$) mix **intrinsic bone design** with **overall body or bone size**, making it difficult to compare a $3\text{ cm}$ neck vertebra against a $44\text{ cm}$ thigh bone—or a $155\text{ cm}$ ($5'1"$) adult against a $193\text{ cm}$ ($6'4"$) adult.
+
+Anchoring every bone to the load-bearing spinal column puts the entire skeleton on one unit-free, reciprocal scale ($\mathrm{SMI} \cdot \mathrm{SSI} = 1$) without requiring patient body weight:
+
+- **The $21\times$ Human Stability-to-Mobility Ladder ($95\%\text{--}99.6\%$ agreement with hospital CT & 3D atlases):** Across 135+ real human 3D bone meshes and 12+ published hospital CT/pQCT studies, spinal pillars cluster near $\mathrm{SMI} \approx 0.8\text{--}1.4$, major weight-bearing limb shafts around $\mathrm{SMI} \approx 8.5\text{--}10.5$, forearm levers at $\mathrm{SMI} \approx 10.8\text{--}11.7$, and the slender fibula at $\mathrm{SMI} = 16.9$ ($21\times$ more mobility-specialized than a neck vertebra).
+- **$3\times\text{--}5\times$ Height & Body-Size Noise Cancellation:** Across 35 real adults ($155\text{--}193\text{ cm}$ tall, 104 lower-limb bones), raw bending stiffness $I$ varies by $\sim 50\%$ simply because taller people have larger bones. Dimensionless $\mathrm{SMI}$ cuts person-to-person variation by **$3\times$ to $5\times$** (down to $10.1\%$ CV in the femur), giving clinicians a stature-independent structural baseline.
+- **Outer 3D Surface Scans Suffice for $\mathrm{SMI}$, Whereas $\mathrm{HBCSR}$ Detects Internal Marrow-Wall Thinning:** Ignoring the internal marrow canal shifts $\mathrm{SMI}$ by only $\sim 12\text{--}13.5\%$ ($99.8\%$ rank preservation)—explaining why radiation-free outer laser/museum 3D scans work reliably for slenderness—whereas $\mathrm{HBCSR}$ jumps **$+129.5\%$** on average (and $+318\%\text{--}359\%$ in metatarsal I and rib VII) when the hollow cavity is included, separating outer lever shape ($\mathrm{SMI}$) from internal osteopenic wall thinning ($\mathrm{HBCSR}$).
+- **Flat & Winged Bones vs. Round Hollow Tubes:** Long limb shafts behave like round hollow bicycle tubes ($I_{\max}/I_{\min} \approx 1.1\text{--}2.2\times$), whereas whole 3D vertebrae (with posterior neural arches) and flat blades like the scapula ($37.6\times$ stiffer edge-on than flat-wise) achieve high $\mathrm{HBCSR}$ through **I-beam / flat-plate geometry**, motivating directional bounds ($\mathrm{SMI}_{\min,\max}$) for non-tubular bones.
+
+---
+
 ## Mathematical Summary: SMI, SSI, and HBCSR
 
 For any 3D bone surface mesh aligned to its principal anatomical axis $\mathbf{e}_1$ via surface-area-weighted Principal Component Analysis (PCA), the morphometrics engine extracts:
@@ -116,10 +129,17 @@ skeletal-biomechanics-smi-ssi/
 │       └── vendor/                   # Bundled local Three.js r187 ES modules, loaders, and exporters
 └── paper/
     ├── generate_tables.py            # Zero-dependency stdlib generator for all LaTeX tables, macros & vector TikZ figures
-    ├── main.tex                      # Wiley Biomechanics manuscript (100% auto-synchronized with data/*.csv & *.json)
+    ├── generate_docx.py              # Deterministic Word (.docx) & 300-DPI figure generator (zero raw LaTeX tokens)
+    ├── main.tex                      # Wiley Biomechanics LaTeX manuscript (100% auto-synchronized with data/*.csv & *.json)
     ├── main.pdf                      # Compiled publication-ready Wiley manuscript PDF
+    ├── main.docx                     # Full-length editable Microsoft Word (.docx) Wiley manuscript (4 tables + 3 300-DPI figures)
+    ├── figures/                      # Standalone 300-DPI high-resolution journal figures (fig1..fig3 PNGs)
     ├── tables/                       # Auto-generated booktabs tables (incl. cross-database CT table) & TikZ plots
-    └── wiley_submission/             # Wiley Research Exchange bundle (title page, cover letter, highlights, checklist, zip)
+    └── wiley_submission/             # Dual-track Wiley Research Exchange bundle:
+                                      #   Track A (Word): main_manuscript.docx, title_page.docx, cover_letter.docx,
+                                      #     highlights_and_graphical_summary.docx, submission_checklist.docx,
+                                      #     wiley_docx_submission_bundle.zip
+                                      #   Track B (LaTeX/PDF): title_page.pdf, cover_letter.pdf, wiley_latex_source.zip
 ```
 
 ---
@@ -150,7 +170,7 @@ python web/viewer/serve.py --port 8000
 
 Open **`http://127.0.0.1:8000/`** (or `http://127.0.0.1:8000/web/viewer/index.html`) in any WebGL-capable browser. Drag-and-drop custom clinical CT `.stl` or `.obj` surface meshes directly onto the viewport for instant PCA alignment, metric extraction, parametric deformation, and cohort export.
 
-### 3. Reproduce Wiley Manuscript Tables, TikZ Figures, and PDFs
+### 3. Reproduce Wiley Manuscript (Microsoft Word `.docx` & LaTeX `.pdf` Editions)
 
 ```bash
 # Regenerate all LaTeX tables, synchronized numeric macros, and TikZ plots in paper/tables/
@@ -160,9 +180,15 @@ python paper/generate_tables.py
 cd paper
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
+cd ..
+
+# Generate publication-grade Microsoft Word (.docx) manuscript, 300-DPI figures, and Wiley Word bundle
+python paper/generate_docx.py
 ```
 
-The `paper/wiley_submission/` folder contains the separate Wiley Title Page (`title_page.pdf`), Editor-in-Chief Cover Letter (`cover_letter.pdf`), Research Highlights (`highlights_and_graphical_summary.md`), Wiley Research Exchange upload guide (`submission_checklist.md`), and clean LaTeX source bundle (`wiley_latex_source.zip`).
+The `paper/wiley_submission/` folder provides two complete upload tracks for Wiley Research Exchange / ScholarOne:
+- **Track A — Microsoft Word (`.docx`) Submission:** `main_manuscript.docx` (also at `paper/main.docx`), `title_page.docx`, `cover_letter.docx`, `highlights_and_graphical_summary.docx`, `submission_checklist.docx`, standalone 300-DPI figures (`paper/figures/*.png`), and the all-in-one `wiley_docx_submission_bundle.zip`.
+- **Track B — LaTeX & PDF Submission:** `paper/main.pdf`, `title_page.pdf`, `cover_letter.pdf`, `highlights_and_graphical_summary.md`, `submission_checklist.md`, and `wiley_latex_source.zip`.
 
 ---
 

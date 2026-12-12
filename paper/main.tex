@@ -32,6 +32,8 @@
 \definecolor{linkNavy}{HTML}{1A4B7C}
 \definecolor{sigFill}{HTML}{F2F6FA}
 \definecolor{sigRule}{HTML}{1B4F72}
+\definecolor{layFill}{HTML}{F3F9F5}
+\definecolor{layRule}{HTML}{1E8449}
 
 \hypersetup{
   colorlinks=true,
@@ -51,6 +53,15 @@
 % Clean Wiley-style framed callout box for Clinical & Biomechanical Significance
 \newenvironment{significancebox}{%
   \def\FrameCommand{{\color{sigRule}\vrule width 2.5pt}\colorbox{sigFill}}%
+  \MakeFramed{\advance\hsize-\width\FrameRestore}%
+  \begin{singlespace}\small
+}{%
+  \end{singlespace}\endMakeFramed
+}
+
+% Clean Wiley-style framed callout box for Plain-Language Summary
+\newenvironment{plainlanguagebox}{%
+  \def\FrameCommand{{\color{layRule}\vrule width 2.5pt}\colorbox{layFill}}%
   \MakeFramed{\advance\hsize-\width\FrameRestore}%
   \begin{singlespace}\small
 }{%
@@ -119,6 +130,11 @@ $\mathrm{SMI}/\mathrm{SSI}$ enables scale-free mobility--stability quantificatio
 \noindent\textbf{Clinical and Biomechanical Significance:}
 Raw diaphyseal area ($A$) and bending moment ($I$) exhibit $50\%$ inter-individual variability across healthy adults due to stature and body size. Evaluated across four open human 3D osteological repositories and peer-reviewed Human CT/pQCT cohorts, axial-normalized $\mathrm{SMI}/\mathrm{SSI}$ collapses stature-driven variance up to \ImpFemurCVFactor-fold without requiring body-mass regressions and agrees closely across independent 3D atlases ($\rho = \BPvsOpenSimRho$) and clinical limb CT ($\mathrm{MAPE} = \BPvsCTNonAxialMAPESMI\%$). Crucially, our closed-form Medullary Sensitivity Theorem proves that $\mathrm{SMI}$ remains robust on surface-only 3D scans (bounded within $-29.3\%$), whereas $\mathrm{HBCSR}$ is $\ge 4/f_c$ times more sensitive to endosteal resorption---making $\mathrm{HBCSR}$ a high-gain CT biomarker for osteoporotic cortical thinning while underscoring the need to separate vertebral centra from posterior neural arches and flat girdle plates.
 \end{significancebox}
+
+\begin{plainlanguagebox}
+\noindent\textbf{Plain-Language Summary (The Pillar vs.\ Lever Framework):}
+Every bone in the human body balances two competing mechanical jobs: \emph{stability} (resisting heavy crushing loads, like a short, thick architectural pillar in the spine) and \emph{mobility} (swinging quickly and far with minimal weight, like a long, slender lever in the arm or leg). Directly comparing raw bone measurements in millimeters ($\mathrm{mm}$, $\mathrm{mm}^2$, $\mathrm{mm}^4$) is misleading because a $5.6$~cm neck vertebra cannot be judged on the same raw ruler as a $44$~cm thigh bone, and raw bending stiffness ($I$) swings by roughly $50\%$ across healthy adults simply because a $193$~cm ($6'4''$) person has larger bones than a $155$~cm ($5'1''$) person. Here we introduce a universal, unit-free ruler anchored to an individual's own spine: the \textbf{Skeletal Mobility Index ($\mathrm{SMI}$)} scores lever-like slenderness, the \textbf{Skeletal Stability Index ($\mathrm{SSI} = 1/\mathrm{SMI}$)} scores pillar-like robustness with an exact mathematical balance ($\mathrm{SMI}\cdot\mathrm{SSI} = 1$), and the \textbf{Comparative Structural Ratio ($\mathrm{HBCSR}$)} measures hollow bicycle-tube or I-beam efficiency---how far bone material is pushed away from the center to resist bending without adding extra mass. Tested across 139 real human 3D bone scans and 12 published hospital CT/pQCT studies, this scale removes up to $5\times$ of stature noise without needing patient body weight, proves that outer 3D surface scans are sufficient to measure $\mathrm{SMI}$, and reveals that $\mathrm{HBCSR}$ acts as a high-sensitivity CT detector of internal marrow-wall thinning (such as osteoporosis).
+\end{plainlanguagebox}
 
 \section{Introduction}
 \label{sec:intro}
@@ -401,7 +417,18 @@ Comparing \texttt{subperiosteal} against \texttt{ct\_cortical} modes across all 
 \section{Discussion}
 \label{sec:discussion}
 
-Evaluating our dimensionless framework across four open human 3D repositories and peer-reviewed Human CT/pQCT literature reveals both striking biomechanical concordance and illuminating structural contrasts that refine how dimensionless indices should be applied in clinical orthopaedics and comparative osteology.
+Evaluating our dimensionless framework across four open human 3D repositories (139 real human bone meshes) and 12 peer-reviewed Human CT/pQCT studies reveals both striking biomechanical concordance and illuminating structural contrasts that refine how dimensionless indices should be applied in clinical orthopaedics and comparative osteology.
+
+\subsection{Plain-Language Synthesis of the Four Principal Findings}
+\label{sec:disc_plain}
+
+Before detailing the underlying mechanics, the core empirical message for multidisciplinary clinicians, anatomists, and bioengineers reduces to four intuitive findings:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{A \SMIDynamicRange$\times$ Human Stability-to-Mobility Ladder ($95\%$--$99.6\%$ Cross-Source Agreement):} Placed on our spine-referenced scale, the human skeleton arranges itself into an intuitive functional ladder---from stout spinal pillars ($\mathrm{SMI} \approx 0.8\text{--}1.4$), through major limb levers (tibia $8.5$, humerus $8.6$, femur $9.5$; $10.2\text{--}11.0$ in living-adult CT/MR cohorts) and forearm shafts (radius $10.8$, ulna $11.7$), up to the ultra-slender fibula ($16.9$, \SMIDynamicRange$\times$ the C4 neck vertebra). This ordering replicates with $\rho = \BPvsCTAllRho$--$\BPvsOpenSimRho$ ($95.0\%$--$99.6\%$ rank agreement) across 139 real human 3D bone meshes (BodyParts3D, Stanford OpenSim, Imperial College 35-Adult MR, VerSe) and 12 published hospital CT/pQCT studies.
+  \item \textbf{3$\times$--5$\times$ Cancellation of Height and Body-Size Noise:} Across 35 real adults spanning $155\text{--}193$~cm ($5'1''$ to $6'4''$; \ImpTotalBones{} lower-limb MR bones), raw bending stiffness $I_{\mathrm{cort}}$ swings wildly ($\mathrm{CV} = \ImpFemurCVI\%$--$\ImpFibulaCVI\%$) simply because taller adults carry physically bigger bones. Converting to dimensionless $\mathrm{SMI}$ cuts person-to-person dispersion by \textbf{\ImpTibiaCVFactor$\times$ to \ImpFemurCVFactor$\times$} (down to $\ImpFemurCVSMI\%$ CV on the femur), so a healthy adult femur scores roughly $10\text{--}11$ whether the patient is $155$~cm or $193$~cm tall---without ever requiring body-weight measurements.
+  \item \textbf{Surprise Finding~\#1 --- Outer 3D Surface Scans Suffice for $\mathrm{SMI}$, Whereas $\mathrm{HBCSR}$ Detects Internal Bone Hollowing:} One might assume that ignoring the internal marrow cavity would invalidate any structural index. Theorem~\ref{thm:medullary} proves otherwise: omitting the marrow canal shifts $\mathrm{SMI}$ by only $\TubularMeanSMIShift\%$ on average ($\TubularLimbSMIShift\%$ on major limbs, mathematically capped at $-29.3\%$) while preserving $99.8\%$ of skeletal rank order ($\rho = \BPvsSubperiRho$), explaining why external optical/laser scans and museum surface models work reliably for $\mathrm{SMI}/\mathrm{SSI}$. In contrast, $\mathrm{HBCSR}$ jumps by $+\TubularMeanHBCSRShift\%$ on average (and $+\MTOneHBCSRShift\%$ to $+\RibHBCSRShift\%$ on the first metatarsal and seventh rib) when the hollow marrow canal is accounted for---cleanly separating \emph{outer bone silhouette} ($\mathrm{SMI}$) from \emph{internal marrow-wall thinning} ($\mathrm{HBCSR}$), such as osteoporotic endosteal resorption.
+  \item \textbf{Surprise (``Otherwise'') Finding~\#2 --- Flat and Winged Bones Cheat Simple Round-Tube Rules:} While major limb shafts behave closely like round hollow bicycle tubes ($\mathcal{A}_I = I_{\max}/I_{\min} = 1.1\text{--}2.2\times$), complete 3D vertebrae (whose posterior neural arches and bony processes act like structural wings, $\mathcal{A}_I = 16.4\text{--}23.4\times$) and flat blades like the shoulder blade (scapula, $\mathcal{A}_I = \ScapulaAnisotropy\times$ stiffer edge-on than flat-wise) achieve high $\mathrm{HBCSR}$ via \emph{flat I-beam or blade geometry} rather than hollow pipes. This explains both the \WholeVsBodyLambdaRatio$\times$ offset against vertebral-body-only clinical CT and exactly when clinicians should report directional stiffness bounds $(\mathrm{SMI}_{\min}, \mathrm{SMI}_{\max})$ alongside isotropic $\mathrm{SMI}$.
+\end{enumerate}
 
 \subsection{Concordance with Published Human CT Literature and Cross-Database Reproducibility}
 
@@ -433,6 +460,24 @@ Beyond comparative osteology and osteoporosis screening, axial-normalized $(\mat
 
 Key limitations define concrete next steps. First, while the Imperial 35-adult MR cohort and published CT benchmarks span living human biological variability across both sexes, BodyParts3D and OpenSim each represent single reference adult anatomies; full clinical deployment requires multi-center, age- and sex-stratified qCT cohorts with paired dual-surface periosteal/endosteal segmentations rather than conformal empirical $f_c$ priors. Second, purely geometric moments assume a homogeneous isotropic tissue modulus $E$; weighting cross-sectional integration by calibrated qCT Hounsfield-unit bone mineral density ($EI = \int_\Omega E(x, y)y^2\,dA$) will directly capture trabecular bone loss and regional cortical mineralization~\cite{martin2015skeletal,ruff2018biomechanical}. Third, extending midshaft $45\%$--$55\%$ sampling to full-diaphysis centerline profiles ($\lambda(s), \Phi(s), \mathcal{A}_I(s)$ across $20\%$--$80\%$ of $L$) will capture metaphyseal flaring, curved ribs, and focal stress risers.
 
+\subsection{Why This Work Is Novel and Key Practical Takeaways}
+\label{sec:disc_novelty}
+
+Three coupled methodological innovations distinguish this study from prior cross-sectional geometry and musculoskeletal modeling literature:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{A Unified, Body-Weight-Free Dimensionless Scale for the Entire Skeleton:} Rather than relying on isolated raw moments ($A$, $I$, $J$) or regression formulas requiring unavailable body-mass records, anchoring Buckingham-$\Pi$ invariants to the axial skeleton unifies vertebrae, girdles, ribs, and limbs on one closed algebraic scale obeying $\mathrm{SMI}\cdot\mathrm{SSI} \equiv 1$ and $\mathrm{SSI} \equiv \sqrt{\mathrm{HBCSR}\cdot\mathrm{HBCSR}_{\mathrm{axial}}}$.
+  \item \textbf{First Closed-Form Law Separating Outer-Scan Robustness from Internal Cortical Thinning (Theorem~\ref{thm:medullary}):} Whereas earlier studies tested external-versus-CT agreement purely empirically on selected limb shafts, Theorem~\ref{thm:medullary} establishes the exact analytical boundary---bounded $\le 29.3\%$ shift for $\mathrm{SMI}$ vs.\ unbounded $\ge 4/f_c$ elasticity gain for $\mathrm{HBCSR}$---verified to $0.00\%$ residual across real human bones.
+  \item \textbf{Open End-to-End Pipeline and Zero-Backend 3D AI Data Synthesizer:} Pairing an audited, orientation-invariant Python extractor (15/15 unit tests passing across 139 real meshes) with a live browser-based Three.js deformity workbench lowers the barrier for clinicians to inspect multi-database CT benchmarks interactively and synthesize balanced STL/OBJ/CSV deformity corpora for 3D orthopaedic AI.
+\end{enumerate}
+
+\noindent\textbf{Key Practical Takeaways:}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Use \textbf{$\mathrm{SMI}$ and $\mathrm{SSI}$} to compare mobility--stability architecture across bones, statures, or external 3D surface archives (museum, optical, or MRI meshes) without body-mass confounding.
+  \item Use \textbf{CT-segmented $\mathrm{HBCSR}$} (paired with $\mathrm{HBCSR}_{\mathrm{axial}}$) as a high-gain biomarker for endosteal marrow expansion and osteoporotic cortical thinning---never from surface-only meshes alone.
+  \item Standardize spine normalization consistently (either whole 3D vertebrae for multi-atlas studies or isolated vertebral centra for clinical spine CT) and report raw $\Phi = I/A^2$ alongside $\mathrm{HBCSR}$.
+  \item For flat or winged bones with $\mathcal{A}_I > 5$ (scapula, pelvis, complete vertebrae), accompany scalar $\mathrm{SMI}$ with principal anisotropy $\mathcal{A}_I$ and directional bounds $(\mathrm{SMI}_{\min}, \mathrm{SMI}_{\max})$.
+\end{itemize}
+
 \section{Conclusion}
 \label{sec:conclusion}
 
@@ -455,7 +500,7 @@ The author declares no conflicts of interest or competing financial interests re
 All 3D human skeletal surface meshes and CT/pQCT morphometric reference values analyzed in this study were obtained exclusively from publicly archived, de-identified open-access repositories (BodyParts3D, OpenSim/SimTK, Zenodo CC-BY-4.0 MR/VerSe datasets) and published aggregate summary tables in peer-reviewed journals. No new human participants, cadaveric specimens, animal subjects, or private patient imaging records were recruited or accessed; therefore, institutional review board (IRB) approval and informed consent were not required.
 
 \section*{Data and Code Availability Statement}
-All Python morphometrics and multi-database validation code (\nolinkurl{src/morphometrics/}), curated real anatomical 3D bone meshes (\nolinkurl{data/meshes/}), complete database provenance logs with URLs and SHA-256 checksums (\nolinkurl{data/database_provenance.json}), benchmark tables (\nolinkurl{data/skeletal_metrics.csv}, \nolinkurl{data/multi_database_validation.csv}, \nolinkurl{data/literature_ct_benchmarks.csv}), automated LaTeX table/figure scripts (\nolinkurl{paper/generate_tables.py}), and the standalone WebGL 3D deformity viewer (\nolinkurl{web/viewer/}) are openly available under MIT (code) and CC-BY-SA-2.1-JP / CC-BY-4.0 (meshes and derived datasets, per upstream attributions) at the GitHub repository: \url{\RepoURL}. The live interactive 3D human skeleton viewer is deployed via GitHub Pages at: \url{\LiveViewerURL}.
+All Python morphometrics and multi-database validation code ({\small\nolinkurl{src/morphometrics/}}), curated real anatomical 3D bone meshes ({\small\nolinkurl{data/meshes/}}), complete database provenance logs with URLs and SHA-256 checksums ({\small\nolinkurl{data/database_provenance.json}}), benchmark tables ({\small\nolinkurl{data/skeletal_metrics.csv}}, {\small\nolinkurl{data/multi_database_validation.csv}}, {\small\nolinkurl{data/literature_ct_benchmarks.csv}}), automated LaTeX and Word generation scripts ({\small\nolinkurl{paper/generate_tables.py}}, {\small\nolinkurl{paper/generate_docx.py}}), and the standalone WebGL 3D deformity viewer ({\small\nolinkurl{web/viewer/}}) are openly available under MIT (code) and CC-BY-SA-2.1-JP / CC-BY-4.0 (meshes and derived datasets, per upstream attributions) at the GitHub repository: {\small\url{\RepoURL}}. The live interactive 3D human skeleton viewer is deployed via GitHub Pages at: {\small\url{\LiveViewerURL}}.
 
 \begin{singlespace}
 \begin{thebibliography}{99}

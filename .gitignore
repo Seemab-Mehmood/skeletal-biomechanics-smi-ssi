@@ -12,12 +12,14 @@ venv/
 ENV/
 env/
 
-# OS & editor metadata
+# OS & editor metadata (ignore Word temp lock files; keep *.docx & paper/figures/*.png tracked)
 .DS_Store
 Thumbs.db
 desktop.ini
 *.swp
 *~
+~$*.docx
+~$*.doc
 
 # LaTeX temporary build artifacts (keep *.tex, *.pdf, *.zip, *.md, *.py tracked)
 *.aux
