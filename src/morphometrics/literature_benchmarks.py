@@ -116,7 +116,7 @@ EMPIRICAL_CT_CORTICAL_PROFILES: Dict[str, EmpiricalCorticalProfile] = {
         bone_id="clavicle",
         pct_ca=0.780,
         is_tubular_diaphysis=True,
-        citation="Kumar et al. (2020) Indian J. Orthop. 54:S297-S303 (3D CT of 64 human clavicles)",
+        citation="Patted, Kumar & Halawar (2020) Indian J. Orthop. 54:S297-S303 (3D CT of 64 clavicles from 32 patients)",
         doi="10.1007/s43465-020-00223-2",
         pmcid="PMC7609512",
         notes="Narrow midshaft medullary canal (2.4 x 2.5 mm) within ~11-12 mm shaft yielding thick cortical wall (~78% CA).",
@@ -134,7 +134,7 @@ EMPIRICAL_CT_CORTICAL_PROFILES: Dict[str, EmpiricalCorticalProfile] = {
         bone_id="radius",
         pct_ca=0.720,
         is_tubular_diaphysis=True,
-        citation="Wilks et al. (2009) Bone 45:91-97; Sventeckis et al. (2024) Bone 189:117233",
+        citation="Wilks et al. (2009) Bone 45:91-97; Sventeckis et al. (2024) Bone 188:117233",
         doi="10.1016/j.bone.2009.03.660",
         pmcid="PMC2832729",
         notes="Healthy adult radial diaphysis pQCT/HR-pQCT cortical area fraction (~72%).",
@@ -345,8 +345,8 @@ def get_published_human_ct_benchmarks() -> List[LiteratureCTBenchmark]:
             doi="10.1007/s10439-017-1850-4",
             pmcid="PMC5860670",
             modality="CT & histological cross-section",
-            sample_n=40,
-            cohort_description="Adult human mid-thoracic ribs (6th/7th level, dynamic bending cohort)",
+            sample_n=76,
+            cohort_description="76 fresh PMHS donors (56M/20F, age 15-99 yr, mean 50 yr; 122 whole mid-level ribs)",
             L_mm=218.0,
             TA_mm2=70.19,
             CA_mm2=23.90,
@@ -379,7 +379,7 @@ def get_published_human_ct_benchmarks() -> List[LiteratureCTBenchmark]:
             bone_name="Radius",
             region="upper_limb",
             is_axial_ref=False,
-            study_citation="Sventeckis et al. (2024) Bone 189:117233; Wilks et al. (2009) Bone 45:91-97",
+            study_citation="Sventeckis et al. (2024) Bone 188:117233; Wilks et al. (2009) Bone 45:91-97",
             doi="10.1016/j.bone.2024.117233",
             pmcid="PMC11381143",
             modality="HR-pQCT / pQCT (diaphysis)",
@@ -470,3 +470,357 @@ def build_literature_ct_dataframe() -> pd.DataFrame:
         d["slenderness"] = slend
         rows.append(d)
     return pd.DataFrame(rows)
+
+
+HUMAN_SAMPLE_INVENTORY_COLUMNS = [
+    "cohort_id",
+    "source_category",
+    "citation",
+    "doi",
+    "pmcid",
+    "modality",
+    "population_type",
+    "anatomical_elements",
+    "unique_humans_n",
+    "bone_specimens_or_scans_n",
+    "sex_and_age_summary",
+    "role_in_study",
+    "counting_notes",
+]
+
+
+@dataclass(frozen=True)
+class HumanSampleCohort:
+    """Strictly de-duplicated human participant/donor and bone-scan record."""
+
+    cohort_id: str
+    source_category: str  # "literature_ct" or "direct_3d_database"
+    citation: str
+    doi: str
+    pmcid: str
+    modality: str
+    population_type: str  # "living", "cadaveric", or "template_derived"
+    anatomical_elements: str
+    unique_humans_n: int
+    bone_specimens_or_scans_n: int
+    sex_and_age_summary: str
+    role_in_study: str
+    counting_notes: str
+
+
+def get_human_sample_inventory() -> List[HumanSampleCohort]:
+    """Return strictly de-duplicated cohort accounting across all 12 CT studies + 4 3D databases.
+
+    Enforces zero double-counting when:
+    - A single cohort supplies multiple bones per subject (e.g., Macintosh & Stock 2019:
+      26 female controls across 24 femur + 26 tibia + 25 MT1 scans; Busscher 2010:
+      6 spines across 18 C4/T7/L3 levels; Wilks 2009: 75 controls across 150 radius/tibia scans).
+    - Two publications analyze the same cadaveric spines (Panjabi 1991a cervical + 1991b
+      thoracic = 12 unique Yale cadaveric spines, counted once).
+    - Two publications share an ethics recruitment pool (Macintosh, Pinhasi & Stock 2017
+      controls [37F under NHS 15/EE/0017 + 20M from Shaw & Stock 2009] overlap with the 26F
+      controls in Macintosh & Stock 2019 [NHS 15/EE/0017]; only the 31 incremental
+      non-overlapping controls [11F + 20M] are added).
+    - A 3D remeshing template derives from an already-counted donor (VerSe templates derived
+      from BodyParts3D = 0 incremental unique humans, 3 remeshed vertebral meshes).
+    """
+    return [
+        # --- 7 Primary 9-Bone Human CT / pQCT / HR-pQCT Benchmark Studies ---
+        HumanSampleCohort(
+            cohort_id="busscher_2010",
+            source_category="literature_ct",
+            citation="Busscher et al. (2010) Eur. Spine J. 19:1104-1114",
+            doi="10.1007/s00586-010-1326-9",
+            pmcid="PMC2900026",
+            modality="Clinical CT (whole spine)",
+            population_type="cadaveric",
+            anatomical_elements="C4, T7, L3",
+            unique_humans_n=6,
+            bone_specimens_or_scans_n=18,
+            sex_and_age_summary="6M; age 72 yr (range 55-84); height 182 cm",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="6 unique male cadaveric spines contributing 3 benchmarked levels each (6 x 3 = 18 levels; 138 C3-L5 vertebrae scanned in full study).",
+        ),
+        HumanSampleCohort(
+            cohort_id="panjabi_1991ab",
+            source_category="literature_ct",
+            citation="Panjabi et al. (1991a, 1991b) Spine 16:861-869 & 16:888-901",
+            doi="10.1097/00007632-199108000-00001",
+            pmcid="PMID:1948369;PMID:1948374",
+            modality="3D quantitative vertebral morphometry",
+            population_type="cadaveric",
+            anatomical_elements="C4, T7",
+            unique_humans_n=12,
+            bone_specimens_or_scans_n=24,
+            sex_and_age_summary="8M/4F; age 46.3 yr (range 19-59); height 167.8 cm",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="De-duplicated across Panjabi 1991a (cervical) and 1991b (thoracic), which measured the exact same 12 Yale cadaveric spines (12 C4 + 12 T7 = 24 benchmarked levels; 216 C2-T12 vertebrae total).",
+        ),
+        HumanSampleCohort(
+            cohort_id="zhou_2000",
+            source_category="literature_ct",
+            citation="Zhou et al. (2000) Eur. Spine J. 9:242-248",
+            doi="10.1007/s005860000140",
+            pmcid="PMID:10905444",
+            modality="Clinical CT (lumbar spine)",
+            population_type="living",
+            anatomical_elements="L3",
+            unique_humans_n=126,
+            bone_specimens_or_scans_n=126,
+            sex_and_age_summary="Adult M & F spinal-clinic patients (n=126)",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="126 unique living adult CT patients contributing 126 L3 vertebral measurements (378 L3-L5 vertebrae analyzed in full study).",
+        ),
+        HumanSampleCohort(
+            cohort_id="murach_2017",
+            source_category="literature_ct",
+            citation="Murach et al. (2017) Ann. Biomed. Eng. 45:2131-2142",
+            doi="10.1007/s10439-017-1850-4",
+            pmcid="PMC5860670",
+            modality="Clinical CT & histological cross-section",
+            population_type="cadaveric",
+            anatomical_elements="Rib VII (mid-level ribs)",
+            unique_humans_n=76,
+            bone_specimens_or_scans_n=122,
+            sex_and_age_summary="56M/20F; age 50 yr (range 15-99)",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="76 unique fresh PMHS donors yielding 122 whole mid-level rib cross-sections (corroborated for rib %CA by secondary study Kinkopf et al. 2026 PMC13522873, excluded from primary 12-study total).",
+        ),
+        HumanSampleCohort(
+            cohort_id="weatherholt_2015",
+            source_category="literature_ct",
+            citation="Weatherholt et al. (2015) J. Clin. Densitom. 18:199-207",
+            doi="10.1016/j.jocd.2014.10.002",
+            pmcid="PMC4425635",
+            modality="pQCT (50% humeral midshaft)",
+            population_type="living",
+            anatomical_elements="Humerus",
+            unique_humans_n=30,
+            bone_specimens_or_scans_n=30,
+            sex_and_age_summary="16M/14F; age 25.7 +/- 6.5 yr; height 173 +/- 10 cm",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="30 healthy living adult subjects benchmarked in vivo (separate 20-cadaver ex vivo torsional validation arm excluded from benchmark count).",
+        ),
+        HumanSampleCohort(
+            cohort_id="sventeckis_2024",
+            source_category="literature_ct",
+            citation="Sventeckis et al. (2024) Bone 188:117233",
+            doi="10.1016/j.bone.2024.117233",
+            pmcid="PMC11381143",
+            modality="HR-pQCT (radial diaphysis)",
+            population_type="living",
+            anatomical_elements="Radius",
+            unique_humans_n=32,
+            bone_specimens_or_scans_n=32,
+            sex_and_age_summary="32F (16 RUN, 16 SOC); age 20.6 +/- 1.2 yr; height 166.5 cm",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="32 unique living female collegiate athletes contributing 32 radial diaphysis HR-pQCT scans benchmarked.",
+        ),
+        HumanSampleCohort(
+            cohort_id="macintosh_stock_2019",
+            source_category="literature_ct",
+            citation="Macintosh & Stock (2019) Am. J. Phys. Anthropol. 168:665-679",
+            doi="10.1002/ajpa.23773",
+            pmcid="PMC6519197",
+            modality="pQCT (50% femur, tibia, MT1)",
+            population_type="living",
+            anatomical_elements="Femur, Tibia, Metatarsal I",
+            unique_humans_n=26,
+            bone_specimens_or_scans_n=75,
+            sex_and_age_summary="26F controls; age 23.2 +/- 3.8 yr; height 169.2 +/- 7.6 cm",
+            role_in_study="primary_9bone_ct_benchmark",
+            counting_notes="26 unique living female controls (NHS 15/EE/0017; total study N=71 incl. 45 athletes) de-duplicated across 3 bones: 24 midshaft femora + 26 midshaft tibiae + 25 MT1 = 75 pQCT scans.",
+        ),
+        # --- 5 Empirical Cortical Calibration & Corroboration Studies ---
+        HumanSampleCohort(
+            cohort_id="wilks_2009",
+            source_category="literature_ct",
+            citation="Wilks et al. (2009) Bone 45:91-97",
+            doi="10.1016/j.bone.2009.03.660",
+            pmcid="PMC2832729",
+            modality="pQCT (radius & tibia diaphysis)",
+            population_type="living",
+            anatomical_elements="Radius, Tibia",
+            unique_humans_n=75,
+            bone_specimens_or_scans_n=150,
+            sex_and_age_summary="32M (54 +/- 13 yr) + 43F (59 +/- 13 yr) controls",
+            role_in_study="cortical_calibration_and_corroboration",
+            counting_notes="75 unique healthy adult sedentary controls (full study N=375 incl. 300 master athletes) contributing 75 radial + 75 tibial diaphysis pQCT scans = 150 scans.",
+        ),
+        HumanSampleCohort(
+            cohort_id="macintosh_pinhasi_stock_2017",
+            source_category="literature_ct",
+            citation="Macintosh, Pinhasi & Stock (2017) Sci. Adv. 3:eaao3893",
+            doi="10.1126/sciadv.aao3893",
+            pmcid="PMC5710185",
+            modality="pQCT (50% tibial midshaft)",
+            population_type="living",
+            anatomical_elements="Tibia",
+            unique_humans_n=31,
+            bone_specimens_or_scans_n=31,
+            sex_and_age_summary="11 incremental F controls + 20M controls (Shaw & Stock 2009)",
+            role_in_study="cortical_calibration_and_corroboration",
+            counting_notes="Table 3 reports 57 living controls (37F under NHS 15/EE/0017 + 20M from Shaw & Stock 2009); strictly de-duplicated by subtracting the 26 overlapping Cambridge 15/EE/0017 females already counted in Macintosh & Stock (2019), yielding 31 incremental unique humans and 31 incremental tibial scans.",
+        ),
+        HumanSampleCohort(
+            cohort_id="patted_kumar_2020",
+            source_category="literature_ct",
+            citation="Patted, Kumar & Halawar (2020) Indian J. Orthop. 54:S297-S303",
+            doi="10.1007/s43465-020-00223-2",
+            pmcid="PMC7609512",
+            modality="3D Thoracic CT (clavicle & medullary canal)",
+            population_type="living",
+            anatomical_elements="Clavicle",
+            unique_humans_n=32,
+            bone_specimens_or_scans_n=64,
+            sex_and_age_summary="32 adult thoracic-CT patients (bilateral clavicles)",
+            role_in_study="cortical_calibration_and_corroboration",
+            counting_notes="32 unique living adult patients contributing 64 bilateral 3D CT clavicle reconstructions (zero double-counting of bilateral pairs).",
+        ),
+        HumanSampleCohort(
+            cohort_id="leiss_2026",
+            source_category="literature_ct",
+            citation="Leiss, Butler & Newman (2026) Am. J. Biol. Anthropol.",
+            doi="10.1002/ajpa.70209",
+            pmcid="PMC12884138",
+            modality="Micro-CT (50% second metacarpal)",
+            population_type="cadaveric",
+            anatomical_elements="Metacarpal",
+            unique_humans_n=46,
+            bone_specimens_or_scans_n=46,
+            sex_and_age_summary="21M/25F; ages 18-50+ yr (medieval Scottish adults)",
+            role_in_study="cortical_calibration_and_corroboration",
+            counting_notes="46 unique adult human skeletal remains contributing 46 midshaft metacarpal micro-CT scans (%CA = 67.92 +/- 7.71%).",
+        ),
+        HumanSampleCohort(
+            cohort_id="miszkiewicz_2026",
+            source_category="literature_ct",
+            citation="Miszkiewicz, Wilson, Cooke & Hardiman (2026) J. Anat.",
+            doi="10.1111/joa.70143",
+            pmcid="PMC13399104",
+            modality="Digitized micro-radiograph 2D CSG (50% femur)",
+            population_type="cadaveric",
+            anatomical_elements="Femur",
+            unique_humans_n=73,
+            bone_specimens_or_scans_n=73,
+            sex_and_age_summary="39M/34F; ages 20-50 yr (modern Australian autopsies)",
+            role_in_study="cortical_calibration_and_corroboration",
+            counting_notes="73 unique modern adult cadaveric donors contributing 73 midshaft femoral cortical cross-sections (CA/TA = 0.74 +/- 0.07).",
+        ),
+        # --- 4 Direct Open 3D Human Bone Mesh Databases ---
+        HumanSampleCohort(
+            cohort_id="bodyparts3d_dbcls",
+            source_category="direct_3d_database",
+            citation="Mitsuhashi et al. (2009) Nucleic Acids Res. 37:D782-D785 (BodyParts3D, DBCLS)",
+            doi="10.1093/nar/gkn613",
+            pmcid="PMC2686534",
+            modality="Whole-body MRI 3D polygon segmentation (STL)",
+            population_type="living",
+            anatomical_elements="All 17 canonical skeletal elements",
+            unique_humans_n=1,
+            bone_specimens_or_scans_n=17,
+            sex_and_age_summary="1 adult male volunteer (full-body MRI, 2 mm slices)",
+            role_in_study="primary_3d_mesh_dataset",
+            counting_notes="1 unique living adult male MRI donor supplying all 17 canonical watertight STL bone meshes in unified anatomical world coordinates.",
+        ),
+        HumanSampleCohort(
+            cohort_id="opensim_nmbl",
+            source_category="direct_3d_database",
+            citation="Delp et al. (2007) IEEE TBME 54:1940-1950; Rajagopal et al. (2016) IEEE TBME 63:2068-2079",
+            doi="10.1109/TBME.2016.2586891",
+            pmcid="PMC5063607",
+            modality="CT/laser-digitized musculoskeletal 3D meshes (VTP)",
+            population_type="cadaveric",
+            anatomical_elements="15 canonical bones (all except isolated sternum & rib VII)",
+            unique_humans_n=1,
+            bone_specimens_or_scans_n=15,
+            sex_and_age_summary="1 primary adult musculoskeletal reference skeleton",
+            role_in_study="cross_database_3d_validation",
+            counting_notes="1 primary digitized adult human skeleton in opensim-org/opensim-models supplying 15 individual VTP bone geometries.",
+        ),
+        HumanSampleCohort(
+            cohort_id="imperial_icl_35_mr",
+            source_category="direct_3d_database",
+            citation="Nolte et al. (2016) J. Biomech. 49:3576-3581 (Zenodo 10.5281/zenodo.167808)",
+            doi="10.5281/zenodo.167808",
+            pmcid="N/A",
+            modality="Lower-limb MRI 3D surface segmentation (STL)",
+            population_type="living",
+            anatomical_elements="Femur (n=35), Tibia (n=35), Fibula (n=34)",
+            unique_humans_n=35,
+            bone_specimens_or_scans_n=104,
+            sex_and_age_summary="22M/13F healthy volunteers; height 155-193 cm; mass 45-108 kg",
+            role_in_study="multi_subject_biological_cohort_validation",
+            counting_notes="35 unique healthy living volunteers (unilateral right side only to avoid bilateral duplication: 35 RFE femora + 35 RTF tibiae + 34 RTF fibulae = 104 3D bone meshes).",
+        ),
+        HumanSampleCohort(
+            cohort_id="verse_bp3d_remeshed",
+            source_category="direct_3d_database",
+            citation="Bigo-Balland, Feydy & Boeken (Zenodo 10.5281/zenodo.22940731; VerSe templates)",
+            doi="10.5281/zenodo.22940731",
+            pmcid="N/A",
+            modality="Loop-subdivided uniform 3D template meshes (PLY)",
+            population_type="template_derived",
+            anatomical_elements="C4, T7, L3",
+            unique_humans_n=0,
+            bone_specimens_or_scans_n=3,
+            sex_and_age_summary="Derived from BodyParts3D adult male MRI (0 new individuals)",
+            role_in_study="remeshing_invariance_validation",
+            counting_notes="0 incremental unique humans (derived from BodyParts3D donor; strictly de-duplicated to avoid double-counting) contributing 3 uniformly remeshed vertebral meshes.",
+        ),
+    ]
+
+
+def build_human_sample_inventory_dataframe() -> pd.DataFrame:
+    """Return DataFrame of all 16 strictly de-duplicated cohorts (12 CT studies + 4 3D DBs)."""
+    rows = [asdict(c) for c in get_human_sample_inventory()]
+    return pd.DataFrame(rows)[HUMAN_SAMPLE_INVENTORY_COLUMNS]
+
+
+def compute_human_sample_totals(inv_df: Optional[pd.DataFrame] = None) -> Dict[str, object]:
+    """Compute strictly de-duplicated human participant/donor and bone-scan grand totals."""
+    df = inv_df if inv_df is not None else build_human_sample_inventory_dataframe()
+
+    lit = df.loc[df["source_category"] == "literature_ct"]
+    d3d = df.loc[df["source_category"] == "direct_3d_database"]
+
+    lit_primary = lit.loc[lit["role_in_study"] == "primary_9bone_ct_benchmark"]
+    lit_calib = lit.loc[lit["role_in_study"] == "cortical_calibration_and_corroboration"]
+
+    lit_humans = int(lit["unique_humans_n"].sum())
+    lit_living = int(lit.loc[lit["population_type"] == "living", "unique_humans_n"].sum())
+    lit_cadaveric = int(lit.loc[lit["population_type"] == "cadaveric", "unique_humans_n"].sum())
+    lit_scans = int(lit["bone_specimens_or_scans_n"].sum())
+
+    d3d_humans = int(d3d["unique_humans_n"].sum())
+    d3d_living = int(d3d.loc[d3d["population_type"] == "living", "unique_humans_n"].sum())
+    d3d_cadaveric = int(d3d.loc[d3d["population_type"] == "cadaveric", "unique_humans_n"].sum())
+    d3d_meshes = int(d3d["bone_specimens_or_scans_n"].sum())
+
+    return {
+        "literature_studies_count": int(len(lit)),
+        "literature_unique_humans_n": lit_humans,
+        "literature_primary_9bone_benchmark_humans_n": int(lit_primary["unique_humans_n"].sum()),
+        "literature_primary_9bone_benchmark_scans_n": int(lit_primary["bone_specimens_or_scans_n"].sum()),
+        "literature_cortical_calibration_corroboration_humans_n": int(lit_calib["unique_humans_n"].sum()),
+        "literature_cortical_calibration_corroboration_scans_n": int(lit_calib["bone_specimens_or_scans_n"].sum()),
+        "literature_living_humans_n": lit_living,
+        "literature_cadaveric_donors_n": lit_cadaveric,
+        "literature_total_bone_scans_n": lit_scans,
+        "direct_3d_databases_count": int(len(d3d)),
+        "direct_3d_unique_humans_n": d3d_humans,
+        "direct_3d_living_humans_n": d3d_living,
+        "direct_3d_cadaveric_donors_n": d3d_cadaveric,
+        "direct_3d_total_meshes_n": d3d_meshes,
+        "grand_total_unique_humans_n": lit_humans + d3d_humans,
+        "grand_total_living_humans_n": lit_living + d3d_living,
+        "grand_total_cadaveric_donors_n": lit_cadaveric + d3d_cadaveric,
+        "grand_total_evaluated_bones_n": lit_scans + d3d_meshes,
+        "deduplication_adjustments": [
+            "Panjabi et al. (1991a) cervical and (1991b) thoracic analyzed the exact same 12 Yale cadaveric spines; counted once (12 unique donors, 24 C4/T7 levels).",
+            "Macintosh & Stock (2019, n=26 female controls) and Macintosh, Pinhasi & Stock (2017, n=37 female controls + 20 male controls) share Cambridge NHS Ethics 15/EE/0017; only the 31 incremental non-overlapping controls (11F + 20M) are added in 2017 (zero double-counting).",
+            "Multi-bone cohorts (Macintosh & Stock 2019: 26 humans / 75 scans; Busscher 2010: 6 humans / 18 levels; Wilks 2009: 75 controls / 150 scans; Patted et al. 2020: 32 patients / 64 bilateral clavicles; Imperial ICL MR: 35 volunteers / 104 right-side bones) count each human individual strictly once.",
+            "VerSe remeshed vertebra templates (Zenodo 22940731) derive from BodyParts3D; counted as 0 incremental unique humans and 3 remeshed 3D bone meshes.",
+            "Two secondary supplementary corroboration references cited in cortical notes (Luescher et al. 2019 PMC6890608, n=30 controls; Kinkopf et al. 2026 PMC13522873, n=121 skeletons) are conservatively excluded from the primary 12-study total.",
+        ],
+    }

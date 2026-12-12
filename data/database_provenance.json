@@ -1129,7 +1129,7 @@
     "clavicle": {
       "pct_ca": 0.78,
       "is_tubular_diaphysis": true,
-      "citation": "Kumar et al. (2020) Indian J. Orthop. 54:S297-S303 (3D CT of 64 human clavicles)",
+      "citation": "Patted, Kumar & Halawar (2020) Indian J. Orthop. 54:S297-S303 (3D CT of 64 clavicles from 32 patients)",
       "doi": "10.1007/s43465-020-00223-2",
       "pmcid": "PMC7609512",
       "notes": "Narrow midshaft medullary canal (2.4 x 2.5 mm) within ~11-12 mm shaft yielding thick cortical wall (~78% CA)."
@@ -1145,7 +1145,7 @@
     "radius": {
       "pct_ca": 0.72,
       "is_tubular_diaphysis": true,
-      "citation": "Wilks et al. (2009) Bone 45:91-97; Sventeckis et al. (2024) Bone 189:117233",
+      "citation": "Wilks et al. (2009) Bone 45:91-97; Sventeckis et al. (2024) Bone 188:117233",
       "doi": "10.1016/j.bone.2009.03.660",
       "pmcid": "PMC2832729",
       "notes": "Healthy adult radial diaphysis pQCT/HR-pQCT cortical area fraction (~72%)."

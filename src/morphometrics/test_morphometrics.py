@@ -39,7 +39,11 @@ from src.morphometrics.indices import (
     SCHEMA_COLUMNS,
     compute_biomechanical_indices,
 )
-from src.morphometrics.literature_benchmarks import EMPIRICAL_CT_CORTICAL_PROFILES
+from src.morphometrics.literature_benchmarks import (
+    EMPIRICAL_CT_CORTICAL_PROFILES,
+    HUMAN_SAMPLE_INVENTORY_COLUMNS,
+    compute_human_sample_totals,
+)
 from src.morphometrics.synthetic_bones import (
     build_elliptical_tube_mesh,
     build_hollow_tube_mesh,
@@ -646,3 +650,97 @@ def test_multi_database_and_ct_literature_validation() -> None:
     for bid in ("femur", "tibia", "fibula"):
         assert icl[bid]["n_subjects"] >= 30
         assert icl[bid]["cv_reduction_I_to_SMI_factor"] >= 2.5
+
+
+def test_human_sample_inventory_and_deduplicated_totals() -> None:
+    """Verify data/human_sample_inventory.csv and human_sample_totals have zero double-counting."""
+    inv_path = _PROJECT_ROOT / "data" / "human_sample_inventory.csv"
+    stats_path = _PROJECT_ROOT / "data" / "validation_summary_stats.json"
+
+    assert inv_path.exists(), f"Missing human sample inventory CSV: {inv_path}"
+    assert stats_path.exists(), f"Missing validation summary JSON: {stats_path}"
+
+    inv_df = pd.read_csv(inv_path, keep_default_na=False)
+    stats = json.loads(stats_path.read_text(encoding="utf-8"))
+
+    # Schema, row counts, and non-null / non-negative invariants
+    assert list(inv_df.columns) == HUMAN_SAMPLE_INVENTORY_COLUMNS
+    assert len(inv_df) == 16
+    assert inv_df["cohort_id"].is_unique
+    for col in HUMAN_SAMPLE_INVENTORY_COLUMNS:
+        assert (inv_df[col].astype(str).str.strip() != "").all(), f"Blank value in {col}"
+
+    humans = inv_df["unique_humans_n"].astype(int)
+    scans = inv_df["bone_specimens_or_scans_n"].astype(int)
+    assert (humans >= 0).all()
+    assert (scans > 0).all()
+
+    lit = inv_df.loc[inv_df["source_category"] == "literature_ct"]
+    d3d = inv_df.loc[inv_df["source_category"] == "direct_3d_database"]
+    assert len(lit) == 12
+    assert len(d3d) == 4
+    assert set(inv_df["source_category"].unique()) == {"literature_ct", "direct_3d_database"}
+    assert set(inv_df["population_type"].unique()) == {"living", "cadaveric", "template_derived"}
+
+    # Explicit de-duplication invariants across overlapping publications and templates
+    by_id = inv_df.set_index("cohort_id")
+    assert int(by_id.loc["panjabi_1991ab", "unique_humans_n"]) == 12
+    assert int(by_id.loc["panjabi_1991ab", "bone_specimens_or_scans_n"]) == 24
+    assert int(by_id.loc["murach_2017", "unique_humans_n"]) == 76
+    assert int(by_id.loc["murach_2017", "bone_specimens_or_scans_n"]) == 122
+    assert int(by_id.loc["macintosh_stock_2019", "unique_humans_n"]) == 26
+    assert int(by_id.loc["macintosh_stock_2019", "bone_specimens_or_scans_n"]) == 75
+    assert int(by_id.loc["macintosh_pinhasi_stock_2017", "unique_humans_n"]) == 31
+    assert int(by_id.loc["macintosh_pinhasi_stock_2017", "bone_specimens_or_scans_n"]) == 31
+    assert int(by_id.loc["patted_kumar_2020", "unique_humans_n"]) == 32
+    assert int(by_id.loc["patted_kumar_2020", "bone_specimens_or_scans_n"]) == 64
+    assert int(by_id.loc["verse_bp3d_remeshed", "unique_humans_n"]) == 0
+    assert int(by_id.loc["verse_bp3d_remeshed", "bone_specimens_or_scans_n"]) == 3
+
+    # Exact parity between CSV sums, compute_human_sample_totals(), and validation_summary_stats.json
+    assert "human_sample_totals" in stats
+    totals = stats["human_sample_totals"]
+    recomputed = compute_human_sample_totals(inv_df)
+    assert totals == recomputed
+
+    assert totals["literature_studies_count"] == 12
+    assert totals["literature_unique_humans_n"] == 565
+    assert totals["literature_primary_9bone_benchmark_humans_n"] == 308
+    assert totals["literature_primary_9bone_benchmark_scans_n"] == 427
+    assert totals["literature_cortical_calibration_corroboration_humans_n"] == 257
+    assert totals["literature_cortical_calibration_corroboration_scans_n"] == 364
+    assert (
+        totals["literature_primary_9bone_benchmark_humans_n"]
+        + totals["literature_cortical_calibration_corroboration_humans_n"]
+        == totals["literature_unique_humans_n"]
+    )
+    assert totals["literature_living_humans_n"] == 352
+    assert totals["literature_cadaveric_donors_n"] == 213
+    assert (
+        totals["literature_living_humans_n"] + totals["literature_cadaveric_donors_n"]
+        == totals["literature_unique_humans_n"]
+    )
+    assert totals["literature_total_bone_scans_n"] == 791
+
+    assert totals["direct_3d_databases_count"] == 4
+    assert totals["direct_3d_unique_humans_n"] == 37
+    assert totals["direct_3d_living_humans_n"] == 36
+    assert totals["direct_3d_cadaveric_donors_n"] == 1
+    assert totals["direct_3d_total_meshes_n"] == 139
+
+    assert totals["grand_total_unique_humans_n"] == 602
+    assert totals["grand_total_living_humans_n"] == 388
+    assert totals["grand_total_cadaveric_donors_n"] == 214
+    assert (
+        totals["grand_total_living_humans_n"] + totals["grand_total_cadaveric_donors_n"]
+        == totals["grand_total_unique_humans_n"]
+    )
+    assert totals["grand_total_evaluated_bones_n"] == 930
+    assert (
+        totals["literature_unique_humans_n"] + totals["direct_3d_unique_humans_n"]
+        == totals["grand_total_unique_humans_n"]
+    )
+    assert (
+        totals["literature_total_bone_scans_n"] + totals["direct_3d_total_meshes_n"]
+        == totals["grand_total_evaluated_bones_n"]
+    )

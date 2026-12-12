@@ -39,7 +39,9 @@ from .database_loader import (
 from .indices import AxialReference, compute_axial_reference, compute_biomechanical_indices
 from .literature_benchmarks import (
     EMPIRICAL_CT_CORTICAL_PROFILES,
+    build_human_sample_inventory_dataframe,
     build_literature_ct_dataframe,
+    compute_human_sample_totals,
 )
 
 MULTI_DB_COLUMNS = [
@@ -601,6 +603,10 @@ def run_multi_database_validation(
         for _, r in verse_merge.iterrows()
     ]
 
+    # Assemble human sample inventory and de-duplicated totals
+    human_inv_df = build_human_sample_inventory_dataframe()
+    human_sample_totals = compute_human_sample_totals(human_inv_df)
+
     # Assemble validation_summary_stats.json
     summary_stats = {
         "n_primary_bones": int(len(primary_df)),
@@ -610,6 +616,7 @@ def run_multi_database_validation(
             np.max(np.abs(primary_df["SMI"].to_numpy(dtype=np.float64) * primary_df["SSI"].to_numpy(dtype=np.float64) - 1.0))
         ),
         "max_reciprocity_error_all_databases": max_multi_recip_err,
+        "human_sample_totals": human_sample_totals,
         "axial_references": {
             "BodyParts3D_CT_Cortical": bp3d_ct_ref.as_dict(),
             "OpenSim_NMBL_CT_Cortical": os_ct_ref.as_dict(),
@@ -740,8 +747,9 @@ def run_multi_database_validation(
         },
     }
 
-    # Write all Phase 3 data outputs cleanly (preserving full IEEE-754 precision on CSVs)
+    # Write all Phase 3 & Phase 5 data outputs cleanly (preserving full IEEE-754 precision on CSVs)
     lit_df.to_csv(data_dir / "literature_ct_benchmarks.csv", index=False)
+    human_inv_df.to_csv(data_dir / "human_sample_inventory.csv", index=False)
     multi_db_df.to_csv(data_dir / "multi_database_validation.csv", index=False)
     (data_dir / "validation_summary_stats.json").write_text(
         json.dumps(summary_stats, indent=2), encoding="utf-8"
@@ -751,3 +759,45 @@ def run_multi_database_validation(
     )
 
     return primary_df, multi_db_df, summary_stats, provenance
+
+
+def refresh_human_sample_inventory(project_root: Path) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    """Regenerate ``data/human_sample_inventory.csv``, update ``data/literature_ct_benchmarks.csv``,
+    and inject ``human_sample_totals`` into ``data/validation_summary_stats.json`` offline.
+    """
+    data_dir = project_root / "data"
+    inv_df = build_human_sample_inventory_dataframe()
+    totals = compute_human_sample_totals(inv_df)
+    lit_df = build_literature_ct_dataframe()
+
+    inv_df.to_csv(data_dir / "human_sample_inventory.csv", index=False)
+    lit_df.to_csv(data_dir / "literature_ct_benchmarks.csv", index=False)
+
+    # Keep n_specimens synchronized in multi_database_validation.csv for Published_Human_CT_Lit
+    multi_path = data_dir / "multi_database_validation.csv"
+    if multi_path.exists():
+        multi_df = pd.read_csv(multi_path)
+        sample_n_map = dict(zip(lit_df["bone_id"], lit_df["sample_n"]))
+        mask = multi_df["source_database"] == "Published_Human_CT_Lit"
+        multi_df.loc[mask, "n_specimens"] = (
+            multi_df.loc[mask, "bone_id"].map(sample_n_map).astype(int)
+        )
+        multi_df.to_csv(multi_path, index=False)
+
+    stats_path = data_dir / "validation_summary_stats.json"
+    if stats_path.exists():
+        stats_dict = json.loads(stats_path.read_text(encoding="utf-8"))
+        stats_dict["human_sample_totals"] = totals
+        stats_path.write_text(json.dumps(stats_dict, indent=2), encoding="utf-8")
+
+    # Sync Patted et al. (2020) attribution in database_provenance.json if present
+    prov_path = data_dir / "database_provenance.json"
+    if prov_path.exists():
+        prov_dict = json.loads(prov_path.read_text(encoding="utf-8"))
+        if "empirical_ct_cortical_profiles" in prov_dict:
+            for bid, prof in EMPIRICAL_CT_CORTICAL_PROFILES.items():
+                if bid in prov_dict["empirical_ct_cortical_profiles"]:
+                    prov_dict["empirical_ct_cortical_profiles"][bid]["citation"] = prof.citation
+        prov_path.write_text(json.dumps(prov_dict, indent=2), encoding="utf-8")
+
+    return inv_df, totals

@@ -260,6 +260,262 @@ def load_stats_json(json_path: Optional[Path]) -> Dict[str, Any]:
     return json.loads(json_path.read_text(encoding="utf-8"))
 
 
+def load_inventory_csv(csv_path: Optional[Path]) -> List[Dict[str, Any]]:
+    if csv_path is None or not csv_path.exists():
+        return []
+    rows: List[Dict[str, Any]] = []
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
+        for raw in csv.DictReader(f):
+            rows.append({
+                "cohort_id": raw["cohort_id"].strip(),
+                "source_category": raw["source_category"].strip(),
+                "citation": raw["citation"].strip(),
+                "doi": raw["doi"].strip(),
+                "pmcid": raw["pmcid"].strip(),
+                "modality": raw["modality"].strip(),
+                "population_type": raw["population_type"].strip(),
+                "anatomical_elements": raw["anatomical_elements"].strip(),
+                "unique_humans_n": int(raw["unique_humans_n"]),
+                "bone_specimens_or_scans_n": int(raw["bone_specimens_or_scans_n"]),
+                "sex_and_age_summary": raw["sex_and_age_summary"].strip(),
+                "role_in_study": raw["role_in_study"].strip(),
+                "counting_notes": raw["counting_notes"].strip(),
+            })
+    return rows
+
+
+INVENTORY_DISPLAY_META: Dict[str, Tuple[str, str, str, str, str]] = {
+    # cohort_id -> (short_label_tex, cite_key, short_modality, short_pop, short_note)
+    "bodyparts3d_dbcls": (
+        "BodyParts3D (DBCLS)",
+        "mitsuhashi2009bodyparts3d",
+        "Whole-body MRI (STL)",
+        "Living (1M)",
+        "Primary 17-bone atlas",
+    ),
+    "opensim_nmbl": (
+        "OpenSim / SimTK NMBL",
+        "delp2007opensim,rajagopal2016fullbody",
+        "CT/laser 3D (VTP)",
+        "Cadaveric (1)",
+        "15 shared bones",
+    ),
+    "imperial_icl_35_mr": (
+        "Imperial College 35-MR",
+        "nolte2016nonlinear",
+        "Lower-limb MR (STL)",
+        "Living (22M/13F)",
+        "Right side only (35+35+34)",
+    ),
+    "verse_bp3d_remeshed": (
+        "VerSe Remeshed Templates",
+        "sekuboyina2021verse",
+        "Loop-subdiv. PLY",
+        "Derived$^{\\S}$",
+        "0 new humans (BP3D-derived)",
+    ),
+    "busscher_2010": (
+        "Busscher et al. (2010)",
+        "busscher2010spine",
+        "Clinical CT",
+        "Cadaveric (6M)",
+        "6 spines $\\times$ 3 levels",
+    ),
+    "panjabi_1991ab": (
+        "Panjabi et al. (1991a,b)",
+        "panjabi1991cervical,panjabi1991thoracic",
+        "3D Vert. Morph.",
+        "Cadaveric (8M/4F)",
+        "Same 12 spines counted once$^*$",
+    ),
+    "zhou_2000": (
+        "Zhou et al. (2000)",
+        "zhou2000lumbar",
+        "Clinical CT",
+        "Living (M/F)",
+        "126 L3 CT patients",
+    ),
+    "murach_2017": (
+        "Murach et al. (2017)",
+        "murach2017rib",
+        "CT \\& histology",
+        "Cadaveric (56M/20F)",
+        "76 PMHS donors (122 ribs)",
+    ),
+    "weatherholt_2015": (
+        "Weatherholt et al. (2015)",
+        "weatherholt2015humeral",
+        "pQCT (50\\%)",
+        "Living (16M/14F)",
+        "In vivo arm (ex vivo excl.)",
+    ),
+    "sventeckis_2024": (
+        "Sventeckis et al. (2024)",
+        "sventeckis2024bone",
+        "HR-pQCT",
+        "Living (32F)",
+        "32 collegiate F athletes",
+    ),
+    "macintosh_stock_2019": (
+        "Macintosh \\& Stock (2019)",
+        "macintosh2019athletes",
+        "pQCT (50\\%)",
+        "Living (26F)",
+        "26 controls (24+26+25 scans)",
+    ),
+    "wilks_2009": (
+        "Wilks et al. (2009)",
+        "wilks2009pqct",
+        "pQCT",
+        "Living (32M/43F)",
+        "75 controls (rad. + tib.)",
+    ),
+    "macintosh_pinhasi_stock_2017": (
+        "Macintosh et al. (2017)",
+        "macintosh2017prehistoric",
+        "pQCT (50\\%)",
+        "Living (20M/11F)",
+        "57 minus 26 overlap$^{**}$",
+    ),
+    "patted_kumar_2020": (
+        "Patted et al. (2020)",
+        "patted2020clavicle",
+        "3D Thoracic CT",
+        "Living (32)",
+        "32 patients (64 bilateral)",
+    ),
+    "leiss_2026": (
+        "Leiss et al. (2026)",
+        "leiss2026metacarpal",
+        "Micro-CT (50\\%)",
+        "Skeletal (21M/25F)",
+        "46 adult skeletons",
+    ),
+    "miszkiewicz_2026": (
+        "Miszkiewicz et al. (2026)",
+        "miszkiewicz2026femur",
+        "Micro-rad. CSG",
+        "Cadaveric (39M/34F)",
+        "73 modern autopsies",
+    ),
+}
+
+
+def generate_human_sample_inventory_table(
+    inventory_rows: Sequence[Dict[str, Any]], stats: Dict[str, Any]
+) -> str:
+    totals = stats.get("human_sample_totals", {})
+    direct_rows = [r for r in inventory_rows if r["source_category"] == "direct_3d_database"]
+    lit_prim = [
+        r for r in inventory_rows
+        if r["source_category"] == "literature_ct" and r["role_in_study"] == "primary_9bone_ct_benchmark"
+    ]
+    lit_cal = [
+        r for r in inventory_rows
+        if r["source_category"] == "literature_ct" and r["role_in_study"] != "primary_9bone_ct_benchmark"
+    ]
+
+    def fmt_row(r: Dict[str, Any]) -> str:
+        cid = r["cohort_id"]
+        label, cite_key, mod, pop, note = INVENTORY_DISPLAY_META.get(
+            cid,
+            (
+                latex_escape(r["citation"]),
+                "",
+                latex_escape(r["modality"]),
+                latex_escape(r["population_type"].capitalize()),
+                latex_escape(r["role_in_study"]),
+            ),
+        )
+        cite_str = rf"~\cite{{{cite_key}}}" if cite_key else ""
+        elems = latex_escape(
+            r["anatomical_elements"]
+            .replace("All 17 canonical skeletal elements", "All 17 elements")
+            .replace("15 canonical bones (all except isolated sternum & rib VII)", "15 bones")
+            .replace("Femur (n=35), Tibia (n=35), Fibula (n=34)", "Femur, Tibia, Fibula")
+            .replace("Rib VII (mid-level ribs)", "Rib VII (mid-ribs)")
+        )
+        return (
+            f"{label}{cite_str} & {mod} & {pop} & {elems} & "
+            f"{r['unique_humans_n']} & {r['bone_specimens_or_scans_n']} & {note} \\\\"
+        )
+
+    d_h = totals.get("direct_3d_unique_humans_n", sum(r["unique_humans_n"] for r in direct_rows))
+    d_b = totals.get("direct_3d_total_meshes_n", sum(r["bone_specimens_or_scans_n"] for r in direct_rows))
+    d_liv = totals.get("direct_3d_living_humans_n", 36)
+    d_cad = totals.get("direct_3d_cadaveric_donors_n", 1)
+
+    p_h = totals.get("literature_primary_9bone_benchmark_humans_n", sum(r["unique_humans_n"] for r in lit_prim))
+    p_b = totals.get("literature_primary_9bone_benchmark_scans_n", sum(r["bone_specimens_or_scans_n"] for r in lit_prim))
+
+    c_h = totals.get("literature_cortical_calibration_corroboration_humans_n", sum(r["unique_humans_n"] for r in lit_cal))
+    c_b = totals.get("literature_cortical_calibration_corroboration_scans_n", sum(r["bone_specimens_or_scans_n"] for r in lit_cal))
+
+    l_h = totals.get("literature_unique_humans_n", p_h + c_h)
+    l_b = totals.get("literature_total_bone_scans_n", p_b + c_b)
+    l_liv = totals.get("literature_living_humans_n", 352)
+    l_cad = totals.get("literature_cadaveric_donors_n", 213)
+
+    g_h = totals.get("grand_total_unique_humans_n", d_h + l_h)
+    g_b = totals.get("grand_total_evaluated_bones_n", d_b + l_b)
+    g_liv = totals.get("grand_total_living_humans_n", d_liv + l_liv)
+    g_cad = totals.get("grand_total_cadaveric_donors_n", d_cad + l_cad)
+
+    lines = [
+        "% Auto-generated by paper/generate_tables.py -- DO NOT EDIT MANUALLY",
+        r"\begin{table}[tbp]",
+        r"\centering",
+        r"\caption{Summary of recruited human participants, cadaveric/skeletal donors, and analyzed bone specimens across all \DirectMeshDatabases{} direct 3D mesh databases and \NumLitStudies{} published Human CT/pQCT/HR-pQCT/micro-CT studies (strictly de-duplicated across overlapping and multi-bone cohorts; source: \texttt{data/human\_sample\_inventory.csv}). Grand total spans \GrandTotalUniqueHumans{} unique human individuals (\GrandTotalLivingHumans{} living, \GrandTotalCadavericHumans{} cadaveric/skeletal) and \GrandTotalEvaluatedBones{} evaluated bone scans/3D meshes.}",
+        r"\label{tab:human_sample_inventory}",
+        r"\small",
+        r"\setlength{\tabcolsep}{3.8pt}",
+        r"\resizebox{\textwidth}{!}{%",
+        r"\begin{tabular}{llllrrl}",
+        r"\toprule",
+        r"Cohort / Published Study & Modality & Population & Elements & Unique Humans & Bone Scans / Meshes & De-Duplication Accounting \\",
+        r"\midrule",
+        r"\multicolumn{7}{l}{\textbf{A. Direct Open 3D Human Bone Mesh Databases (\DirectMeshDatabases{} Repositories)}} \\",
+        r"\midrule",
+    ]
+    for r in direct_rows:
+        lines.append(fmt_row(r))
+    lines.extend([
+        r"\addlinespace[2pt]",
+        rf"\multicolumn{{4}}{{l}}{{\textit{{Subtotal --- Direct 3D Mesh Databases ({d_liv} living, {d_cad} cadaveric)}}}} & \textbf{{{d_h}}} & \textbf{{{d_b}}} & 0 double-counted \\",
+        r"\midrule",
+        r"\multicolumn{7}{l}{\textbf{B. Primary 9-Bone Published Human CT / pQCT / HR-pQCT Benchmarks (7 Studies)}} \\",
+        r"\midrule",
+    ])
+    for r in lit_prim:
+        lines.append(fmt_row(r))
+    lines.extend([
+        r"\addlinespace[2pt]",
+        rf"\multicolumn{{4}}{{l}}{{\textit{{Subtotal --- Primary 9-Bone CT Benchmarks (7 studies)}}}} & \textbf{{{p_h}}} & \textbf{{{p_b}}} & Exact benchmark cohorts \\",
+        r"\midrule",
+        r"\multicolumn{7}{l}{\textbf{C. Published Cortical Calibration \& Corroboration Studies (5 Studies)}} \\",
+        r"\midrule",
+    ])
+    for r in lit_cal:
+        lines.append(fmt_row(r))
+    lines.extend([
+        r"\addlinespace[2pt]",
+        rf"\multicolumn{{4}}{{l}}{{\textit{{Subtotal --- Cortical Calibration \& Corroboration (5 studies)}}}} & \textbf{{{c_h}}} & \textbf{{{c_b}}} & Incremental non-overlapping \\",
+        r"\midrule",
+        rf"\multicolumn{{4}}{{l}}{{\textbf{{Published Literature Subtotal (\NumLitStudies{{}} Studies: {l_liv} living, {l_cad} cadaveric/skeletal)}}}} & \textbf{{{l_h}}} & \textbf{{{l_b}}} & Strictly de-duplicated \\",
+        rf"\multicolumn{{4}}{{l}}{{\textbf{{Grand Total (All \NumTotalCohorts{{}} Cohorts: {g_liv} living, {g_cad} cadaveric/skeletal)}}}} & \textbf{{{g_h}}} & \textbf{{{g_b}}} & \textbf{{Zero double-counting}} \\",
+        r"\bottomrule",
+        r"\end{tabular}%",
+        r"}",
+        r"\vspace{2pt}",
+        r"\begin{minipage}{\textwidth}",
+        r"\footnotesize\textit{Note:} Every human participant or donor is counted strictly once. $^\S$VerSe remeshed vertebra templates derive from BodyParts3D and add 0 incremental humans. $^*$Panjabi et al.\ (1991a, 1991b)~\cite{panjabi1991cervical,panjabi1991thoracic} measured the exact same 12 Yale cadaveric spines and are counted once (12 unique donors, 24 C4/T7 levels). $^{**}$Macintosh et al.\ (2017)~\cite{macintosh2017prehistoric} (Table~3: 37F NHS 15/EE/0017 + 20M controls) overlaps by 26 Cambridge 15/EE/0017 females already counted in Macintosh \& Stock (2019)~\cite{macintosh2019athletes}, contributing $57 - 26 = 31$ incremental unique humans. Multi-bone and bilateral cohorts (Busscher 2010: 6 spines $\times$ 3 levels; Wilks 2009: 75 controls $\times$ 2 bones; Patted et al.\ 2020: 32 patients $\times$ 2 clavicles; Imperial 35-MR: 35 right limbs) count each individual once. Two secondary supplementary notes (L\"uscher et al.\ 2019, $n=30$; Kinkopf et al.\ 2026, $n=121$) are conservatively excluded from the 12-study total.",
+        r"\end{minipage}",
+        r"\end{table}",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def ordered_regions(rows: Sequence[Dict[str, Any]]) -> List[str]:
     present = {r["region"] for r in rows}
     ordered = [reg for reg in REGION_ORDER if reg in present]
@@ -800,6 +1056,34 @@ def generate_macros(
         ])
         macros.update(val_macros)
 
+        hst = stats.get("human_sample_totals", {})
+        if hst:
+            sample_macros = OrderedDict([
+                ("NumLitStudies", str(hst.get("literature_studies_count", 12))),
+                ("LitUniqueHumans", str(hst.get("literature_unique_humans_n", 565))),
+                ("LitPrimaryHumans", str(hst.get("literature_primary_9bone_benchmark_humans_n", 308))),
+                ("LitPrimaryScans", str(hst.get("literature_primary_9bone_benchmark_scans_n", 427))),
+                ("LitCalibHumans", str(hst.get("literature_cortical_calibration_corroboration_humans_n", 257))),
+                ("LitCalibScans", str(hst.get("literature_cortical_calibration_corroboration_scans_n", 364))),
+                ("LitLivingHumans", str(hst.get("literature_living_humans_n", 352))),
+                ("LitCadavericHumans", str(hst.get("literature_cadaveric_donors_n", 213))),
+                ("LitBoneScans", str(hst.get("literature_total_bone_scans_n", 791))),
+                ("DirectMeshDatabases", str(hst.get("direct_3d_databases_count", 4))),
+                ("DirectMeshUniqueHumans", str(hst.get("direct_3d_unique_humans_n", 37))),
+                ("DirectMeshLivingHumans", str(hst.get("direct_3d_living_humans_n", 36))),
+                ("DirectMeshCadavericHumans", str(hst.get("direct_3d_cadaveric_donors_n", 1))),
+                ("DirectMeshTotalBones", str(hst.get("direct_3d_total_meshes_n", 139))),
+                ("GrandTotalUniqueHumans", str(hst.get("grand_total_unique_humans_n", 602))),
+                ("GrandTotalLivingHumans", str(hst.get("grand_total_living_humans_n", 388))),
+                ("GrandTotalCadavericHumans", str(hst.get("grand_total_cadaveric_donors_n", 214))),
+                ("GrandTotalEvaluatedBones", str(hst.get("grand_total_evaluated_bones_n", 930))),
+                ("NumTotalCohorts", str(
+                    int(hst.get("literature_studies_count", 12))
+                    + int(hst.get("direct_3d_databases_count", 4))
+                )),
+            ])
+            macros.update(sample_macros)
+
     lines = [
         "% Auto-generated by paper/generate_tables.py -- DO NOT EDIT MANUALLY",
         "% Synchronized numeric macros extracted directly from live data/ outputs",
@@ -1332,6 +1616,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     default_csv = script_dir.parent / "data" / "skeletal_metrics.csv"
     default_val_csv = script_dir.parent / "data" / "multi_database_validation.csv"
     default_stats = script_dir.parent / "data" / "validation_summary_stats.json"
+    default_inventory = script_dir.parent / "data" / "human_sample_inventory.csv"
     default_out = script_dir / "tables"
 
     parser = argparse.ArgumentParser(
@@ -1356,6 +1641,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help=f"Path to validation_summary_stats.json (default: {default_stats})",
     )
     parser.add_argument(
+        "--inventory-csv",
+        type=Path,
+        default=default_inventory,
+        help=f"Path to human_sample_inventory.csv (default: {default_inventory})",
+    )
+    parser.add_argument(
         "--out-dir",
         type=Path,
         default=default_out,
@@ -1366,6 +1657,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     rows = load_metrics(args.csv)
     val_rows = load_validation_csv(args.validation_csv)
     stats = load_stats_json(args.stats_json)
+    inv_rows = load_inventory_csv(args.inventory_csv)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     outputs = {
@@ -1382,6 +1674,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             val_rows, stats
         )
         outputs["fig_ct_validation.tex"] = generate_ct_validation_figure(val_rows, stats)
+
+    if inv_rows:
+        outputs["human_sample_inventory_table.tex"] = generate_human_sample_inventory_table(
+            inv_rows, stats
+        )
 
     for filename, content in outputs.items():
         target = args.out_dir / filename

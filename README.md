@@ -2,8 +2,8 @@
 
 [![Live 3D Viewer](https://img.shields.io/badge/Live_3D_Viewer-GitHub_Pages-0284c7?logo=webgl&logoColor=white)](https://seemab-mehmood.github.io/skeletal-biomechanics-smi-ssi/web/viewer/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)](./src/morphometrics/)
-[![Unit Tests](https://img.shields.io/badge/pytest-15%2F15_passing-16a34a)](./src/morphometrics/test_morphometrics.py)
-[![3D & CT Validation](https://img.shields.io/badge/Open_Databases-5_Cohorts_%7C_82_Rows-0d9488)](./data/multi_database_validation.csv)
+[![Unit Tests](https://img.shields.io/badge/pytest-16%2F16_passing-16a34a)](./src/morphometrics/test_morphometrics.py)
+[![Human Samples](https://img.shields.io/badge/Human_Cohort-602_Unique_Humans_%7C_930_Bones-0d9488)](./data/human_sample_inventory.csv)
 [![Algebraic Invariant](https://img.shields.io/badge/SMI_%C2%B7_SSI-1.0000000000000000-7c3aed)](./data/skeletal_metrics.csv)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-0f172a)](./LICENSE)
 [![3D Meshes: CC-BY-SA-2.1-JP](https://img.shields.io/badge/BodyParts3D_Meshes-CC--BY--SA--2.1--JP-b45309)](./LICENSE)
@@ -27,7 +27,7 @@ Every human bone balances two competing mechanical jobs: acting as a **short, th
 
 Anchoring every bone to the load-bearing spinal column puts the entire skeleton on one unit-free, reciprocal scale ($\mathrm{SMI} \cdot \mathrm{SSI} = 1$) without requiring patient body weight:
 
-- **The $21\times$ Human Stability-to-Mobility Ladder ($95\%\text{--}99.6\%$ agreement with hospital CT & 3D atlases):** Across 135+ real human 3D bone meshes and 12+ published hospital CT/pQCT studies, spinal pillars cluster near $\mathrm{SMI} \approx 0.8\text{--}1.4$, major weight-bearing limb shafts around $\mathrm{SMI} \approx 8.5\text{--}10.5$, forearm levers at $\mathrm{SMI} \approx 10.8\text{--}11.7$, and the slender fibula at $\mathrm{SMI} = 16.9$ ($21\times$ more mobility-specialized than a neck vertebra).
+- **The $21\times$ Human Stability-to-Mobility Ladder ($95\%\text{--}99.6\%$ agreement across 602 unique humans & 930 evaluated bones):** Replicated across **139** real human 3D bone meshes from **37** directly meshed subjects (4 open 3D databases) and **12** published hospital CT/pQCT/HR-pQCT/micro-CT studies recruiting **565** strictly de-duplicated human participants/donors (**791** bone scans), spinal pillars cluster near $\mathrm{SMI} \approx 0.8\text{--}1.4$, major weight-bearing limb shafts around $\mathrm{SMI} \approx 8.5\text{--}10.5$, forearm levers at $\mathrm{SMI} \approx 10.8\text{--}11.7$, and the slender fibula at $\mathrm{SMI} = 16.9$ ($21\times$ more mobility-specialized than a neck vertebra).
 - **$3\times\text{--}5\times$ Height & Body-Size Noise Cancellation:** Across 35 real adults ($155\text{--}193\text{ cm}$ tall, 104 lower-limb bones), raw bending stiffness $I$ varies by $\sim 50\%$ simply because taller people have larger bones. Dimensionless $\mathrm{SMI}$ cuts person-to-person variation by **$3\times$ to $5\times$** (down to $10.1\%$ CV in the femur), giving clinicians a stature-independent structural baseline.
 - **Outer 3D Surface Scans Suffice for $\mathrm{SMI}$, Whereas $\mathrm{HBCSR}$ Detects Internal Marrow-Wall Thinning:** Ignoring the internal marrow canal shifts $\mathrm{SMI}$ by only $\sim 12\text{--}13.5\%$ ($99.8\%$ rank preservation)—explaining why radiation-free outer laser/museum 3D scans work reliably for slenderness—whereas $\mathrm{HBCSR}$ jumps **$+129.5\%$** on average (and $+318\%\text{--}359\%$ in metatarsal I and rib VII) when the hollow cavity is included, separating outer lever shape ($\mathrm{SMI}$) from internal osteopenic wall thinning ($\mathrm{HBCSR}$).
 - **Flat & Winged Bones vs. Round Hollow Tubes:** Long limb shafts behave like round hollow bicycle tubes ($I_{\max}/I_{\min} \approx 1.1\text{--}2.2\times$), whereas whole 3D vertebrae (with posterior neural arches) and flat blades like the scapula ($37.6\times$ stiffer edge-on than flat-wise) achieve high $\mathrm{HBCSR}$ through **I-beam / flat-plate geometry**, motivating directional bounds ($\mathrm{SMI}_{\min,\max}$) for non-tubular bones.
@@ -74,7 +74,19 @@ All ingested databases, download URLs, FMA IDs, SHA-256 checksums, and open lice
 | **OpenSim / SimTK NMBL** | Stanford NMBL; Delp et al. (2007), Rajagopal et al. (2016) `doi:10.1109/TBME.2016.2586891` | `Apache-2.0` / SimTK | **15** CT/laser musculoskeletal `.vtp` bones | Cross-database mesh-source & scale invariance validation |
 | **Imperial College London 35-MR** | Zenodo `167808`; Nolte et al. (2016) `doi:10.1016/j.jbiomech.2016.09.005` | `CC-BY-4.0` | **104** lower-limb bones across **35** adults (155–193 cm) | Population stature/allometric variance cancellation |
 | **VerSe Remeshed Templates** | Zenodo `22940731`; Bigo-Balland, Feydy & Boeken | `CC-BY-4.0` | **3** Loop-subdivided vertebrae (`C4`, `T7`, `L3`) | Surface triangulation & remeshing invariance |
-| **Published Human CT / pQCT Lit.** | 12 peer-reviewed CT/pQCT studies (`data/literature_ct_benchmarks.csv`) | Open bibliographic data | **9** elements (`C4, T7, L3, Rib VII, Humerus, Radius, Femur, Tibia, MT1`) | Empirical clinical & cadaveric Human CT ground-truth benchmark |
+| **Published Human CT / pQCT Lit.** | 12 peer-reviewed CT/pQCT/HR-pQCT/micro-CT studies (`data/literature_ct_benchmarks.csv`) | Open bibliographic data | **9** elements (`565` unique humans / `791` bone scans) | Empirical clinical & cadaveric Human CT ground-truth benchmark |
+
+### Recruited Human Sample Inventory (Strictly De-Duplicated — Table 5 & `data/human_sample_inventory.csv`)
+
+Every recruited human participant and cadaveric donor across all **16 cohorts** (4 direct 3D mesh databases + 12 published Human CT/pQCT/HR-pQCT/micro-CT studies) is audited and strictly de-duplicated in [`data/human_sample_inventory.csv`](./data/human_sample_inventory.csv), [`data/validation_summary_stats.json`](./data/validation_summary_stats.json) (`human_sample_totals`), and manuscript **Table 5** (`paper/tables/human_sample_inventory_table.tex` & `paper/main.docx`):
+
+| Cohort Category | Cohorts | Unique Humans (`N`) | Living / Cadaveric Split | Evaluated Bones / Scans | De-Duplication Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Direct Open 3D Mesh Databases** | **4** | **37** | `36` living / `1` cadaveric | **139** 3D meshes | BodyParts3D (`1` / `17`), OpenSim NMBL (`1` / `15`), Imperial MR (`35` / `104`), VerSe (`0` incr. / `3` remeshed) |
+| **Published CT — Primary 9-Bone Benchmarks** | **7** | **308** | `214` living / `94` cadaveric | **427** CT/pQCT scans | Multi-bone spines/limbs counted once per donor (e.g., Panjabi 1991a,b `n=12` shared Yale spines; Macintosh & Stock 2019 `n=26` across 3 bones) |
+| **Published CT — Cortical Calibration & Corroboration** | **5** | **257** | `138` living / `119` cadaveric | **364** CT/micro-CT scans | Overlapping `n=26` NHS `15/EE/0017` controls subtracted from Macintosh et al. 2017 (`57 -> 31` incremental); bilateral scans counted once per patient |
+| **12-Study Published Human CT Subtotal** | **12** | **565** | `352` living / `213` cadaveric | **791** bone scans | Sum of all 12 peer-reviewed CT/pQCT/HR-pQCT/micro-CT cohorts with zero double-counting |
+| **Grand Total (All 16 Cohorts)** | **16** | **602** | **`388` living / `214` cadaveric** | **930** bones/meshes | **602 unique human individuals** and **930 evaluated bone scans/3D meshes** |
 
 ### Key Empirical & Theoretical Findings
 
@@ -108,15 +120,16 @@ skeletal-biomechanics-smi-ssi/
 │       ├── literature_benchmarks.py  # Verified published Human CT / pQCT / micro-CT reference benchmarks
 │       ├── validation.py             # Cross-database Spearman/Pearson/MAPE & medullary sensitivity statistics
 │       ├── synthetic_bones.py        # Analytical geometric primitives (cylinders, hollow/elliptical tubes) for unit tests
-│       ├── pipeline.py               # CLI pipeline (--full-validation) generating CSVs & provenance JSONs
+│       ├── pipeline.py               # CLI pipeline (--full-validation, --refresh-inventory) generating CSVs & JSONs
 │       ├── run_pipeline.py           # Direct script entry point
-│       ├── test_morphometrics.py     # 15 pytest analytical, SO(3) rotation, real-mesh & CT concordance tests
+│       ├── test_morphometrics.py     # 16 pytest analytical, SO(3), real-mesh, CT concordance & sample-inventory tests
 │       └── requirements.txt          # Python dependencies (numpy, pandas, scipy, trimesh, shapely, rtree, pyfqmr, pytest)
 ├── data/
 │   ├── skeletal_metrics.csv          # Primary 17-bone BodyParts3D CT-Cortical morphometric & index dataset (18 cols)
 │   ├── multi_database_validation.csv # 82-row cross-database & dual-mode validation dataset across 8 cohorts
 │   ├── literature_ct_benchmarks.csv  # Peer-reviewed Human CT / pQCT benchmark table with PMCIDs & DOIs
-│   ├── validation_summary_stats.json # Pairwise Spearman rho, log-log Pearson r, MAPE & 35-subject MR CV stats
+│   ├── human_sample_inventory.csv    # 16-cohort strictly de-duplicated human sample audit (602 humans / 930 bones)
+│   ├── validation_summary_stats.json # Pairwise Spearman rho, Pearson r, MAPE, 35-MR CV & human_sample_totals stats
 │   ├── database_provenance.json      # Per-bone FMA IDs, SHA-256 checksums, URLs, licenses & MRI world poses
 │   └── meshes/                       # 17 real anatomical BodyParts3D human bone .stl meshes + femur_sample.obj (10.09 MB)
 ├── web/
@@ -131,10 +144,10 @@ skeletal-biomechanics-smi-ssi/
     ├── generate_tables.py            # Zero-dependency stdlib generator for all LaTeX tables, macros & vector TikZ figures
     ├── generate_docx.py              # Deterministic Word (.docx) & 300-DPI figure generator (zero raw LaTeX tokens)
     ├── main.tex                      # Wiley Biomechanics LaTeX manuscript (100% auto-synchronized with data/*.csv & *.json)
-    ├── main.pdf                      # Compiled publication-ready Wiley manuscript PDF
-    ├── main.docx                     # Full-length editable Microsoft Word (.docx) Wiley manuscript (4 tables + 3 300-DPI figures)
+    ├── main.pdf                      # Compiled publication-ready 24-page Wiley manuscript PDF
+    ├── main.docx                     # Full-length editable Microsoft Word (.docx) Wiley manuscript (5 tables + 3 300-DPI figures)
     ├── figures/                      # Standalone 300-DPI high-resolution journal figures (fig1..fig3 PNGs)
-    ├── tables/                       # Auto-generated booktabs tables (incl. cross-database CT table) & TikZ plots
+    ├── tables/                       # Auto-generated booktabs tables (Tables 1–5 incl. human sample inventory) & TikZ plots
     └── wiley_submission/             # Dual-track Wiley Research Exchange bundle:
                                       #   Track A (Word): main_manuscript.docx, title_page.docx, cover_letter.docx,
                                       #     highlights_and_graphical_summary.docx, submission_checklist.docx,
@@ -146,7 +159,7 @@ skeletal-biomechanics-smi-ssi/
 
 ## Quickstart & Reproducibility
 
-### 1. Run the Morphometrics Pipeline & 15-Test Verification Suite
+### 1. Run the Morphometrics Pipeline & 16-Test Verification Suite
 
 ```bash
 # Install Python dependencies (Python 3.9+)
@@ -155,10 +168,11 @@ pip install -r src/morphometrics/requirements.txt
 # Recompute primary metrics from local real BodyParts3D meshes (offline-ready)
 python -m src.morphometrics.pipeline
 
-# Or run full multi-database ingestion & cross-validation (BodyParts3D, OpenSim, Imperial 35-MR, VerSe, Human CT Lit.)
+# Refresh de-duplicated human sample inventory (data/human_sample_inventory.csv) or run full validation
+python -m src.morphometrics.pipeline --refresh-inventory
 python -m src.morphometrics.pipeline --full-validation
 
-# Run all analytical ground-truth, SO(3) invariance, real-mesh & CT concordance tests (15/15 passing)
+# Run all analytical ground-truth, SO(3), real-mesh, CT concordance & sample-inventory tests (16/16 passing)
 pytest -v src/morphometrics/
 ```
 

@@ -27,7 +27,7 @@ Wiley Research Exchange natively accepts `.docx` manuscripts alongside standalon
 
 | Submission Portal Slot | Local File Path | Notes |
 | --- | --- | --- |
-| **Main Document (Word Manuscript)** | `paper/wiley_submission/main_manuscript.docx` (exact mirror of `paper/main.docx`) | Complete Wiley-formatted Word manuscript (Times New Roman 11 pt, 1.5× spacing, 1-inch margins, running header & page numbers): Structured Abstract (≤ 250 words), Clinical & Biomechanical Significance box, Plain-Language Summary box, Theorems 1–2, 4 native booktabs-style Word Tables (Tables 1–4), 3 embedded 300-DPI Figures (Figures 1–3), Plain-Language 4-Finding Synthesis, Novelty & Key Takeaways, all 5 mandatory Wiley end-matter sections, and 36 formatted references |
+| **Main Document (Word Manuscript)** | `paper/wiley_submission/main_manuscript.docx` (exact mirror of `paper/main.docx`) | Complete Wiley-formatted Word manuscript (Times New Roman 11 pt, 1.5× spacing, 1-inch margins, running header & page numbers): Structured Abstract (≤ 250 words), Clinical & Biomechanical Significance box, Plain-Language Summary box, Theorems 1–2, **5 native booktabs-style Word Tables (Tables 1–5 including De-Duplicated Human Sample Inventory across 602 humans / 930 bones)**, 3 embedded 300-DPI Figures (Figures 1–3), Plain-Language 4-Finding Synthesis, Novelty & Key Takeaways, all 5 mandatory Wiley end-matter sections, and 40 Crossref-verified references |
 | **Title Page (Separate Editable Word File)** | `paper/wiley_submission/title_page.docx` | Ready-to-edit 1-page Wiley Title Page with highlighted ORCID, affiliation, and email fields, 43-char running title, manuscript statistics, and full disclosure statements |
 | **Cover Letter (Editable Word File)** | `paper/wiley_submission/cover_letter.docx` | Formal 1-page editorial cover letter highlighting the Pillar-vs-Lever clinical overview, Theorems 1–2, 139 real 3D meshes + 12 hospital CT/pQCT studies, and live GitHub/Pages URLs |
 | **Standalone High-Res Figures (300 DPI)** | `paper/figures/fig1_tradeoff.png`, `paper/figures/fig2_bone_ranking.png`, `paper/figures/fig3_ct_validation.png` | Crisp 300-DPI PNG figures rendered directly from the vector TikZ sources for Wiley production/figure upload slots |
@@ -40,8 +40,8 @@ Wiley Research Exchange natively accepts `.docx` manuscripts alongside standalon
 
 | Submission Portal Slot | Local File Path | Notes |
 | --- | --- | --- |
-| **Main Document (Manuscript PDF)** | `paper/main.pdf` | Synchronized Wiley review PDF: Structured Abstract (≤ 250 words), Clinical Significance box, Plain-Language Summary box, continuous line numbers (`lineno`), 1.5× spacing, Tables 1–4, vector TikZ Figures 1–3, 36 Crossref-verified references, mandatory Wiley end-matter |
-| **LaTeX Source Files (Production)** | `paper/wiley_submission/wiley_latex_source.zip` | Self-contained clean archive (`main.tex`, `title_page.tex`, all 8 `tables/*.tex`); compiles cleanly via 2-pass `pdflatex` with zero temp clutter |
+| **Main Document (PDF)** | `paper/main.pdf` | Synchronized Wiley review PDF: Structured Abstract (≤ 250 words), Clinical Significance box, Plain-Language Summary box, continuous line numbers (`lineno`), 1.5× spacing, **Tables 1–5** (including Table 5 De-Duplicated Human Sample Inventory), vector TikZ Figures 1–3, 40 Crossref-verified references, mandatory Wiley end-matter |
+| **LaTeX Source Files (Production)** | `paper/wiley_submission/wiley_latex_source.zip` | Self-contained clean archive (`main.tex`, `title_page.tex`, all 9 `tables/*.tex`); compiles cleanly via 2-pass `pdflatex` with zero temp clutter |
 | **Title Page (PDF)** | `paper/wiley_submission/title_page.pdf` | 1-page Wiley Title Page synchronized with all live data macros |
 | **Cover Letter (PDF / MD)** | `paper/wiley_submission/cover_letter.pdf` (or `cover_letter.md`) | 1-page editorial cover letter synchronized with `.docx` |
 | **Open Code, Meshes & Provenance** | <https://github.com/Seemab-Mehmood/skeletal-biomechanics-smi-ssi> | Includes `data/database_provenance.json` (URLs, SHA-256 checksums, CC-BY-SA-2.1-JP / CC-BY-4.0 / Apache-2.0 attributions) |
@@ -51,10 +51,10 @@ Wiley Research Exchange natively accepts `.docx` manuscripts alongside standalon
 ## 4. Reproducible Rebuild Workflow (LaTeX + Word + 300-DPI Figures)
 
 ```powershell
-# 1. Verify morphometrics unit & real-database tests (15/15 passing)
+# 1. Verify morphometrics unit, real-database & human sample inventory tests (16/16 passing)
 pytest -v src/morphometrics/
 
-# 2. Regenerate all 8 synchronized LaTeX tables, macros, and TikZ figures
+# 2. Regenerate all 9 synchronized LaTeX tables, macros, and TikZ figures
 python paper/generate_tables.py
 
 # 3. Compile manuscript, title page, and cover letter PDFs (2 passes each)
@@ -72,12 +72,12 @@ python paper/generate_docx.py
 
 ---
 
-## 5. Automated Phase 4 Scientific, Word & LaTeX Audit (Verified)
+## 5. Automated Phase 5 Scientific, Human Sample, Word & LaTeX Audit (Verified)
 
-- [x] Structured Abstract strictly ≤ 250 words (**Background/Objective**, **Methods**, **Results**, **Conclusions**)
+- [x] Structured Abstract strictly ≤ 250 words (**Background/Objective**, **Methods**, **Results**, **Conclusions**) with exact de-duplicated human sample counts
 - [x] 6 Keywords + framed **Clinical and Biomechanical Significance** box + framed **Plain-Language Summary (The Pillar vs. Lever Framework)** box
 - [x] Accessible 4-Finding Plain-Language Synthesis + explicit **"Why This Work Is Novel and Key Practical Takeaways"** subsection integrated identically into both LaTeX/PDF and Word (`.docx`) editions
-- [x] All 4 Tables (Tables 1–4) and 3 Figures (Figures 1–3, vector TikZ in PDF + 300-DPI PNG in `.docx`) synchronized directly from live `data/skeletal_metrics.csv`, `data/multi_database_validation.csv`, and `data/validation_summary_stats.json`
-- [x] Multi-database evidence verified: 139 real human 3D bone meshes (BodyParts3D 17, OpenSim NMBL 15, Imperial 35-adult MR 104, VerSe 3) + 12 published Human CT/pQCT studies (max |SMI · SSI − 1| = 1.11 × 10⁻¹⁶; BP3D vs OpenSim ρ = 0.9964; non-axial Human CT MAPE_SMI = 9.0%; Imperial 35-MR 3.1×–5.0× CV collapse; Theorem 2 −13.52% bounded SMI vs +129.5% HBCSR amplification)
-- [x] Programmatic `.docx` audit verified: all 5 Word files + `main.docx` open cleanly in `python-docx`, contain 4 native tables + 3 embedded 300-DPI figures, and have **0** raw LaTeX command leaks
-- [x] Zero LaTeX errors, zero warnings, zero overfull `\hbox`, zero undefined `??` references across `main.tex`, `title_page.tex`, `cover_letter.tex`, and extracted `wiley_latex_source.zip`, and zero leftover `.aux`/`.log`/`.out` files
+- [x] All **5 Tables (Tables 1–5, including Table 5 De-Duplicated Human Sample Inventory)** and 3 Figures (Figures 1–3, vector TikZ in PDF + 300-DPI PNG in `.docx`) synchronized directly from live `data/skeletal_metrics.csv`, `data/multi_database_validation.csv`, `data/human_sample_inventory.csv`, and `data/validation_summary_stats.json`
+- [x] Strictly de-duplicated human sample totals verified across all 16 cohorts: **602 unique human individuals** (388 living, 214 cadaveric/skeletal) and **930 evaluated bone scans/3D meshes** = **565 unique humans / 791 scans** across 12 published CT/pQCT/HR-pQCT/micro-CT studies + **37 unique humans / 139 meshes** across 4 direct open 3D databases (zero double-counting; max |SMI · SSI − 1| = 1.11 × 10⁻¹⁶)
+- [x] Programmatic `.docx` audit verified: all 6 Word files open cleanly in `python-docx`, manuscript contains **5** native data tables + 3 embedded 300-DPI figures + 40 Crossref-verified references, and **0** raw LaTeX command leaks
+- [x] Zero LaTeX errors, zero warnings, zero overfull `\hbox`, zero undefined `??` references across `main.tex`, `title_page.tex`, `cover_letter.tex`, and extracted `wiley_latex_source.zip`, and zero leftover `.aux`/`.log`/`.out`/`~$*.docx` files

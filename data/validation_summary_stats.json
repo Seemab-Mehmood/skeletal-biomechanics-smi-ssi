@@ -700,5 +700,32 @@
       "SMI": 9.522,
       "HBCSR": 0.345
     }
-  ]
+  ],
+  "human_sample_totals": {
+    "literature_studies_count": 12,
+    "literature_unique_humans_n": 565,
+    "literature_primary_9bone_benchmark_humans_n": 308,
+    "literature_primary_9bone_benchmark_scans_n": 427,
+    "literature_cortical_calibration_corroboration_humans_n": 257,
+    "literature_cortical_calibration_corroboration_scans_n": 364,
+    "literature_living_humans_n": 352,
+    "literature_cadaveric_donors_n": 213,
+    "literature_total_bone_scans_n": 791,
+    "direct_3d_databases_count": 4,
+    "direct_3d_unique_humans_n": 37,
+    "direct_3d_living_humans_n": 36,
+    "direct_3d_cadaveric_donors_n": 1,
+    "direct_3d_total_meshes_n": 139,
+    "grand_total_unique_humans_n": 602,
+    "grand_total_living_humans_n": 388,
+    "grand_total_cadaveric_donors_n": 214,
+    "grand_total_evaluated_bones_n": 930,
+    "deduplication_adjustments": [
+      "Panjabi et al. (1991a) cervical and (1991b) thoracic analyzed the exact same 12 Yale cadaveric spines; counted once (12 unique donors, 24 C4/T7 levels).",
+      "Macintosh & Stock (2019, n=26 female controls) and Macintosh, Pinhasi & Stock (2017, n=37 female controls + 20 male controls) share Cambridge NHS Ethics 15/EE/0017; only the 31 incremental non-overlapping controls (11F + 20M) are added in 2017 (zero double-counting).",
+      "Multi-bone cohorts (Macintosh & Stock 2019: 26 humans / 75 scans; Busscher 2010: 6 humans / 18 levels; Wilks 2009: 75 controls / 150 scans; Patted et al. 2020: 32 patients / 64 bilateral clavicles; Imperial ICL MR: 35 volunteers / 104 right-side bones) count each human individual strictly once.",
+      "VerSe remeshed vertebra templates (Zenodo 22940731) derive from BodyParts3D; counted as 0 incremental unique humans and 3 remeshed 3D bone meshes.",
+      "Two secondary supplementary corroboration references cited in cortical notes (Luescher et al. 2019 PMC6890608, n=30 controls; Kinkopf et al. 2026 PMC13522873, n=121 skeletons) are conservatively excluded from the primary 12-study total."
+    ]
+  }
 }

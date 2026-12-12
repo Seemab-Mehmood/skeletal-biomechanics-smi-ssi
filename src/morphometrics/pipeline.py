@@ -13,6 +13,7 @@ validation against OpenSim/SimTK NMBL, VerSe remeshed vertebrae (Zenodo
 
 Usage:
     python -m src.morphometrics.pipeline
+    python -m src.morphometrics.pipeline --refresh-inventory
     python -m src.morphometrics.pipeline --full-validation --cache-dir <dir>
     python src/morphometrics/run_pipeline.py
 """
@@ -31,7 +32,7 @@ from .analyzer import analyze_bone_mesh
 from .database_loader import CANONICAL_BONES
 from .indices import SCHEMA_COLUMNS, AxialReference, compute_biomechanical_indices
 from .literature_benchmarks import EMPIRICAL_CT_CORTICAL_PROFILES
-from .validation import run_multi_database_validation
+from .validation import refresh_human_sample_inventory, run_multi_database_validation
 
 
 def get_project_root() -> Path:
@@ -127,6 +128,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="Cross-sectional mode for data/skeletal_metrics.csv (default: ct_cortical).",
     )
     parser.add_argument(
+        "--refresh-inventory",
+        action="store_true",
+        help="Offline refresh of data/human_sample_inventory.csv and human_sample_totals in data/validation_summary_stats.json.",
+    )
+    parser.add_argument(
         "--full-validation",
         action="store_true",
         help="Download/reuse official open databases and regenerate all Phase 3 validation files.",
@@ -149,6 +155,29 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.project_root is not None
         else get_project_root()
     )
+
+    if args.refresh_inventory:
+        inv_df, totals = refresh_human_sample_inventory(root)
+        print(
+            f"Refreshed data/human_sample_inventory.csv ({len(inv_df)} cohorts: "
+            f"{totals['literature_studies_count']} CT studies + "
+            f"{totals['direct_3d_databases_count']} direct 3D DBs)"
+        )
+        print(
+            f"Literature: {totals['literature_unique_humans_n']} unique humans "
+            f"({totals['literature_living_humans_n']} living, {totals['literature_cadaveric_donors_n']} cadaveric) | "
+            f"{totals['literature_total_bone_scans_n']} bone scans"
+        )
+        print(
+            f"Direct 3D DBs: {totals['direct_3d_unique_humans_n']} unique humans | "
+            f"{totals['direct_3d_total_meshes_n']} 3D meshes"
+        )
+        print(
+            f"Grand Total: {totals['grand_total_unique_humans_n']} unique humans "
+            f"({totals['grand_total_living_humans_n']} living, {totals['grand_total_cadaveric_donors_n']} cadaveric) | "
+            f"{totals['grand_total_evaluated_bones_n']} evaluated bone specimens/meshes"
+        )
+        return 0
 
     if args.full_validation:
         cache = (
